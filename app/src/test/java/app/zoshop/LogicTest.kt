@@ -1,0 +1,347 @@
+package app.zoshop
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class LogicTest {
+    @Test fun parsesQuantityAndTag() {
+        val i = parseLine("2x tej [Anya]")!!
+        assertEquals("2x Tej [Anya]", i.line())
+        assertEquals(Section.DAIRY, i.section)
+        assertEquals("500g Darált hús", parseLine("- [ ] **500g darált hús**")!!.line())
+        assertEquals("1,5 l Ásványvíz", parseLine("1,5 l ásványvíz")!!.line())
+        assertEquals("3x Alma", parseLine("3 alma")!!.line())
+        assertEquals("2x Gyümölcsjoghurt", parseLine("2 gyümölcsjoghurt")!!.line())
+        assertEquals("Kenyér", parseLine("1. Kenyér")!!.line())
+    }
+
+    @Test fun guessesSections() {
+        mapOf(
+            "Zöldborsó" to Section.FROZEN, "Vörösbor" to Section.DRINKS, "Sűrített paradicsom" to Section.PANTRY,
+            "Paradicsom" to Section.PRODUCE, "Só" to Section.PANTRY, "Almalé" to Section.DRINKS, "Csirkemell" to Section.MEAT,
+            "Vaj" to Section.DAIRY, "WC papír" to Section.HOUSEHOLD, "Valami" to Section.OTHER,
+        ).forEach { (name, s) -> assertEquals(name, s, guessSection(name)) }
+    }
+
+    @Test fun parsesAiAnswerWithHeaders() {
+        val l = parseList("Zöldség, gyümölcs:\n6x banán\n\nEgyéb:\nGyertya [Gyerek]\n## Heti lista")
+        assertEquals(listOf("6x Banán", "Gyertya [Gyerek]"), l.map { it.line() })
+    }
+
+    @Test fun mergesAndExportsInShopOrder() {
+        val l = merge(emptyList(), parseList("2x tej\nbanán\n1x tej"))
+        assertEquals("Banán\n3x Tej", export(l, false))
+        assertEquals(2, l.map { it.id }.toSet().size)
+    }
+
+    @Test fun scalesWeekAndSkipsStaples() {
+        val pancake = meals.first { it.name == "Palacsinta" }
+        val items = weekItems(listOf(pancake), 2, 2, "liszt, cukor").associateBy { it.name }
+        assertTrue("Liszt" !in items)
+        assertEquals("4x", items.getValue("Tojás").qtyText)
+        assertEquals("650ml", items.getValue("Tej").qtyText)
+    }
+
+    @Test fun promptFollowsFamily() {
+        val p = aiPrompt(Family(2, 1, "laktózmentes", "só"), listOf("Lecsó"))
+        assertTrue(listOf("2 felnőttre és 1 gyerekre", "laktózmentes", "Lecsó", "hagyd ki: só").all { it in p })
+    }
+}
+
+class SharingTest {
+    private fun state(text: String, now: Long) = stamp(State(), State(items = merge(emptyList(), parseList(text))), now)
+
+    @Test fun familyMessageCarriesTicksDeletionsAndNewItems() {
+        val a = state("2x tej\nkenyér\nalma", 1000)
+        var b = mergeShared(State(), readFamily(familyMessage(a))!!)
+        assertEquals(3, b.items.size)
+        b = stamp(b, b.copy(items = b.items.filter { it.name != "Alma" }.map { if (it.name == "Tej") it.copy(done = true) else it }), 2000)
+        b = stamp(b, b.copy(items = merge(b.items, parseList("vaj"))), 2500)
+        val back = mergeShared(a, readFamily(familyMessage(b, 3000))!!)
+        assertEquals(setOf("Tej", "Kenyér", "Vaj"), back.items.map { it.name }.toSet())
+        assertTrue(back.items.single { it.name == "Tej" }.done)
+        assertEquals(back.items.size, back.items.map { it.id }.toSet().size)
+        // Ugyanaz az üzenet kétszer sem duplikál.
+        assertEquals(back.items, mergeShared(back, readFamily(familyMessage(b, 3000))!!).items)
+    }
+
+    @Test fun sameThingAddedOnTwoPhonesStaysOne() {
+        val m = mergeShared(state("2x tej", 1000), readFamily(familyMessage(state("3x tej", 2000)))!!)
+        assertEquals(listOf("3x Tej"), m.items.map { it.line() })
+    }
+
+    @Test fun rejectsBrokenCode() = assertEquals(null, readFamily("HK1:nem-jó"))
+
+    @Test fun oldSaveStillLoads() {
+        val old = """{"items":[{"id":1,"name":"Tej","qty":2,"unit":"x","section":"DAIRY","tag":"","done":false}],"adults":3,"kids":1,"diet":"","atHome":"só","chosen":[],"history":{"Tej":1},"headers":false}"""
+        val s = fromJson(org.json.JSONObject(old))
+        assertEquals("2x Tej", s.items.single().line())
+        assertEquals(3, s.family.adults)
+        assertEquals(s, fromJson(toJson(s)))
+    }
+
+    @Test fun dietsFilterMeals() {
+        fun names(d: Diet) = meals.filter { allowed(it, setOf(d)) }.map { it.name }
+        assertTrue("Lecsó" in names(Diet.VEGETARIAN) && "Gulyásleves" !in names(Diet.VEGETARIAN))
+        assertTrue("Gulyásleves" in names(Diet.LACTOSE_FREE) && "Túrós tészta" !in names(Diet.LACTOSE_FREE))
+        assertTrue("Sült lazac zöldséggel" in names(Diet.GLUTEN_FREE) && "Bolognai spagetti" !in names(Diet.GLUTEN_FREE))
+        sampleWeeks.forEach { (_, list) -> assertTrue(list.all { n -> meals.any { it.name == n } }) }
+    }
+
+    @Test fun plentyOfGlutenAndDairyFreeMeals() {
+        val both = setOf(Diet.GLUTEN_FREE, Diet.LACTOSE_FREE)
+        val ok = meals.filter { allowed(it, both) }.map { it.name }
+        assertTrue(ok.size >= 18)
+        assertTrue(allowed(meals.single { it.name == "Csicseriborsó-curry" }, both + Diet.VEGETARIAN))
+        assertTrue(sampleWeeks.single { it.first.startsWith("Glutén") }.second.all { it in ok })
+        assertEquals(meals.size, meals.map { it.name }.toSet().size)
+        // A vega jelölés egyezzen a hozzávalókkal, és minden hozzávaló kerüljön valamelyik polcsorba.
+        meals.forEach { m -> assertEquals(m.name, m.vegetarian, Diet.VEGETARIAN.allows(m)) }
+        meals.flatMap { it.ingredients }.forEach { assertTrue(it.name, guessSection(it.name) != Section.OTHER) }
+    }
+
+    @Test fun brandTipsRespectTheDiet() {
+        assertTrue(tipFor("Trappista sajt", emptySet())!!.brand!!.startsWith("Mizo"))
+        val lactose = tipFor("Trappista sajt", setOf(Diet.LACTOSE_FREE))!!
+        assertEquals(null, lactose.brand)
+        assertTrue(lactose.type.startsWith("Laktózmentes változatot"))
+        assertTrue(tipFor("Spagetti", setOf(Diet.GLUTEN_FREE))!!.brand!!.startsWith("Le Veneziane"))
+        assertEquals(null, tipFor("Spagetti", emptySet())!!.brand)
+        assertTrue(tipFor("Tejföl", setOf(Diet.LACTOSE_FREE))!!.brand!!.startsWith("Milfina"))
+        assertTrue(tipFor("Rizs", setOf(Diet.GLUTEN_FREE))!!.brand!!.startsWith("Riceland"))
+        assertEquals(null, tipFor("WC papír", emptySet()))
+    }
+
+    @Test fun everyBuiltInIngredientHasNutrition() {
+        meals.forEach { m -> assertEquals(m.name, emptyList<String>(), nutrition(m).second) }
+        meals.forEach { m -> assertTrue(m.name, nutrition(m).first.kcal in 200.0..1300.0) }
+    }
+
+    @Test fun everyMealCanBeAdaptedToEveryDiet() {
+        val all = Diet.entries.toSet()
+        meals.forEach { m ->
+            val a = adapt(m, all)
+            all.forEach { assertTrue("${m.name} $it ${a.ingredients.map { i -> i.name }}", it.allows(a)) }
+            assertEquals(a.name, emptyList<String>(), nutrition(a).second)
+            assertTrue(a.ingredients.none { guessSection(it.name) == Section.OTHER })
+            a.ingredients.forEach { i -> assertTrue(alternatives(i.name, all).all { s -> all.all { it.accepts(s.name) } }) }
+        }
+        assertTrue(alternatives("Tejföl", emptySet()).any { it.name == "Növényi tejföl" })
+    }
+
+    @Test fun suggestsFromWhatIsAtHome() {
+        val best = ideas(meals, setOf("Paprika", "Paradicsom", "Vöröshagyma", "Tojás", "Zsemle")).first()
+        assertEquals("Lecsó", best.meal.name)
+        assertTrue(best.missing.isEmpty())
+    }
+
+    @Test fun noHalfEggs() = assertEquals("1x Tojás", withQuantity(parseLine("0,5 tojás")!!).line())
+
+    @Test fun ownRecipeScales() {
+        val m = ownMeal("Teszt", 4.0, "1 kg krumpli\n2 tojás\nsó")!!
+        assertEquals(listOf("2 kg Krumpli", "4x Tojás", "Só"), scale(m, 8, 0).map { it.line() })
+    }
+
+    @Test fun readsAiAnswers() {
+        val claude = org.json.JSONObject("""{"stop_reason":"end_turn","content":[{"type":"thinking","thinking":""},{"type":"text","text":"2x Tej"}]}""")
+        val openai = org.json.JSONObject("""{"status":"completed","output":[{"type":"reasoning"},{"type":"message","content":[{"type":"output_text","text":"2x Tej"}]}]}""")
+        assertEquals("2x Tej", claudeText(claude))
+        assertEquals("2x Tej", openAiText(openai))
+        assertTrue(errorText(401, "{}").startsWith("Hibás"))
+    }
+}
+
+class PriceTest {
+    @Test fun everyIngredientAndItsSubstitutesHaveAPrice() {
+        val all = Diet.entries.toSet()
+        (meals + meals.map { adapt(it, all) }).forEach { m ->
+            scale(m, 2, 2).forEach { assertTrue("${m.name}: ${it.name}", priceOf(it.name, it.qty, it.unit) != null) }
+        }
+    }
+
+    @Test fun unitsAndRounding() {
+        assertEquals(700, priceOf("Tej", 2.0, "l"))
+        assertEquals(833, priceOf("Tojás", 10.0, "x")!! + 3)
+        assertEquals(1235, priceOf("Csirkemell", 500.0, "g"))
+        assertEquals(null, priceOf("Sonka", 1.0, "x"))
+        assertEquals("kb. 12 300 Ft", approx(12_345))
+    }
+}
+
+class BackupTest {
+    @Test fun backupRoundTripsAndRejectsOtherFiles() {
+        val s = State(items = parseList("2x tej\n500g liszt"), pantry = setOf("Rizs"))
+        val back = readBackup(backupText(s))!!
+        assertEquals(s.items.map { it.line() }, back.items.map { it.line() })
+        assertEquals(s.pantry, back.pantry)
+        assertEquals(null, readBackup("{}"))
+        assertEquals(null, readBackup("nem json"))
+        assertEquals(null, readBackup("""{"app":"zoshop","items":[{"name":1}]}"""))
+    }
+}
+
+class WishTest {
+    @Test fun tickedWishesAndFreeTextAreJoined() {
+        assertEquals("", wishText(emptySet(), "  "))
+        assertEquals("Olcsó hét, Pénteken hal, leves is", wishText(setOf("Pénteken hal", "Olcsó hét"), " leves is "))
+    }
+}
+
+class DemoTest {
+    @Test fun sampleComesAndGoesWithoutTouchingOwnData() {
+        val own = stamp(State(), State(items = listOf(Item("Tej", 1.0, "x", Section.DAIRY, id = 1)), pantry = setOf("Rizs")), 1)
+        val loaded = stamp(own, loadDemo(own, 1_000_000_000L), 2)
+        assertTrue(loaded.items.size > 5 && loaded.chosen.isNotEmpty() && loaded.trips.size == 1)
+        assertEquals(1.0, loaded.items.single { it.name == "Tej" }.qty!!, 0.0)
+        val removed = removeDemo(loaded)
+        assertEquals(own.items, removed.items)
+        assertEquals(own.pantry, removed.pantry)
+        assertTrue(removed.chosen.isEmpty() && removed.trips.isEmpty() && removed.demo.isEmpty())
+    }
+}
+
+class ItemKcalTest {
+    @Test fun packagesAndWeights() {
+        assertEquals(1200, itemKcal("Tej", 2.0, "l"))
+        assertEquals(1200, itemKcal("Tej", 2.0, "x"))
+        assertEquals(1250, itemKcal("Darált hús", 500.0, "g"))
+        assertEquals(null, itemKcal("WC papír", 1.0, "x"))
+        parseList(sampleList).filter { it.name !in listOf("Kávé", "WC papír", "Ásványvíz") }.map(::withQuantity).forEach { assertTrue(it.name, itemKcal(it.name, it.qty, it.unit) != null) }
+    }
+}
+
+class UpdateTest {
+    private val sha = "a".repeat(64)
+    private fun json(code: Int, url: String = "https://x/ZoShop.apk") = """{"versionCode":$code,"versionName":"9","apk":"$url","sha256":"$sha"}"""
+
+    @Test fun onlyNewerHttpsReleasesCount() {
+        assertEquals(7, parseRelease(json(7), 6)!!.code)
+        assertEquals(null, parseRelease(json(6), 6))
+        assertEquals(null, parseRelease(json(7, "http://x/ZoShop.apk"), 6))
+        assertEquals(null, parseRelease("<html>", 6))
+    }
+}
+
+class LanguageTest {
+    @org.junit.After fun hungarian() { Lang.en = false }
+
+    @Test fun englishInputIsUnderstoodAndShownBack() {
+        Lang.en = true
+        val milk = parseLine("2x milk [Kids]")!!
+        assertEquals("Tej", milk.name)
+        assertEquals("Gyerek", milk.tag)
+        assertEquals("2x Milk [Kids]", milk.display())
+        assertEquals("Gluténmentes spagetti", canonical("Gluten-free spaghetti"))
+        assertTrue(!Diet.DAIRY_FREE.accepts("Cheddar cheese") && Diet.DAIRY_FREE.accepts("Plant milk"))
+        meals.flatMap { it.ingredients }.forEach { assertTrue(it.name, shown(it.name) != it.name || it.name in listOf("Bulgur", "Tofu", "Mozzarella")) }
+        meals.forEach { assertTrue(it.name, shown(it.name) != it.name) }
+    }
+}
+
+/** A 7.1 átnézésében talált hibák, hogy ne jöjjenek vissza. */
+class RegressionTest {
+    @org.junit.After fun hungarian() { Lang.en = false }
+
+    private fun item(line: String) = parseLine(line)!!
+
+    @Test fun allergensAreNotCalledFree() {
+        listOf("Egg", "Majonéz", "Nokedli").forEach { assertTrue(it, !Diet.EGG_FREE.accepts(item(it).name)) }
+        listOf("Feta", "Cheddar", "Gouda", "Mascarpone", "Ricotta", "Camembert").forEach { assertTrue(it, !Diet.DAIRY_FREE.accepts(it)) }
+        listOf("Nokedli", "Couscous", "Árpagyöngy", "Búzadara", "Noodles").forEach { assertTrue(it, !Diet.GLUTEN_FREE.accepts(it)) }
+        assertEquals("Növényi sajt", substitute(Diet.DAIRY_FREE, "Feta").name)
+        assertTrue(Diet.EGG_FREE.accepts("Növényi majonéz"))
+    }
+
+    @Test fun unknownIngredientGetsNoLabel() {
+        val m = ownMeal("Teszt", 1.0, "1 valami ismeretlen")!!
+        assertTrue(Diet.GLUTEN_FREE.allows(m) && !Diet.GLUTEN_FREE.certifies(m))
+        // A beépített ételek és mentes változataik minden hozzávalója ismert.
+        val all = Diet.entries.toSet()
+        (meals + meals.map { adapt(it, all) } + Diet.entries.flatMap { d -> meals.map { adapt(it, setOf(d)) } }).forEach {
+            assertEquals(it.name, emptyList<String>(), unknownIngredients(it))
+        }
+    }
+
+    @Test fun meatAndFishAreNotVegetarian() {
+        listOf("Tonhalkonzerv", "Tonhal konzerv", "Ham", "Bacon", "Chicken", "Halászlé kocka").forEach { assertTrue(it, !Diet.VEGETARIAN.accepts(it)) }
+        listOf("Tofu", "Növényi kolbász", "Halloumi", "Halva", "Sajt").forEach { assertTrue(it, Diet.VEGETARIAN.accepts(it)) }
+    }
+
+    @Test fun oldDeletionsLeaveTheFamilyMessage() {
+        val now = 100 * KEEP_DELETED
+        val s = State(deleted = mapOf("regi" to now - KEEP_DELETED - 1, "uj" to now - 1))
+        assertEquals(setOf("uj"), readFamily(familyMessage(s, now))!!.deleted.keys)
+    }
+
+    @Test fun unchangedEditKeepsThePortions() {
+        val f = Family(2, 2)
+        meals.forEach { m ->
+            val text = scale(m, f.adults, f.kids).joinToString("\n") { it.display() }
+            assertEquals(m, editedMeal(m, f, text))
+        }
+        Lang.en = true
+        val m = meals.first()
+        assertEquals(m, editedMeal(m, f, scale(m, 2, 2).joinToString("\n") { it.display() }))
+    }
+
+    @Test fun unitsArePricedSensibly() {
+        assertEquals(175, priceOf("Tej", 50.0, "cl"))
+        assertEquals(36, priceOf("Fokhagyma", 3.0, "gerezd"))
+        assertEquals(null, priceOf("WC papír", 2.0, "tekercs"))
+    }
+
+    @Test fun englishStaplesAreSkipped() {
+        val names = weekItems(listOf(meals.first { it.name == "Palacsinta" }), 2, 2, "flour, eggs, milk").map { it.name }
+        assertEquals(listOf("Lekvár"), names)
+    }
+
+    @Test fun numbersInNamesStayNames() {
+        assertEquals("7up", item("7up").name)
+        assertEquals("100% narancslé", item("100% narancslé").name)
+        assertEquals("0,5 kg Kenyér", item("1/2 kg kenyér").line())
+        assertEquals("500g Liszt", item("500g liszt").line())
+        assertEquals("2x Tej", item("2xtej".replace("x", "x ")).line())
+        assertEquals("0,3 kg Hús", merge(emptyList(), listOf(item("0,1 kg hús"), item("0,2 kg hús"))).single().line())
+    }
+
+    @Test fun keysMustBeAscii() {
+        assertTrue(validKey(" sk-ant-abc123_- "))
+        listOf("", "két szó", "árvíz", "a\nb").forEach { assertTrue(it, !validKey(it)) }
+    }
+}
+
+class ProductTest {
+    private val milk = State(items = parseList("2x tej")).withProduct("Tej", Product("Mizo", "ab12.jpg"))
+
+    @Test fun brandTravelsButPhotoStays() {
+        val shared = readFamily(familyMessage(milk))!!
+        assertEquals(Product("Mizo"), shared.brands["tej"])
+        assertEquals(Product("Mizo"), mergeShared(State(), shared).product("Tej"))
+        val mine = State().withProduct("Tej", Product("Saját", "cd34.jpg"))
+        assertEquals(Product("Saját", "cd34.jpg"), mergeShared(mine, shared).product("tej"))
+    }
+
+    @Test fun backupKeepsThePhotoAndRefusesForeignNames() {
+        val from = kotlin.io.path.createTempDirectory().toFile()
+        val to = kotlin.io.path.createTempDirectory().toFile()
+        java.io.File(from, "ab12.jpg").writeBytes(byteArrayOf(1, 2, 3))
+        val text = backupText(milk, from)
+        restorePhotos(text, to)
+        assertEquals(3, java.io.File(to, "ab12.jpg").length().toInt())
+        assertEquals(milk.products, readBackup(text)!!.products)
+        assertEquals("", safePhotoName("../kosar.json"))
+        restorePhotos("""{"photoData":{"../x.jpg":"AQID"}}""", to)
+        assertTrue(!java.io.File(to.parentFile, "x.jpg").exists())
+    }
+}
+
+class OwnRecipeOrderTest {
+    @Test fun ownRecipesComeFirstAndChangedBuiltInsStayInPlace() {
+        val changed = meals[1].copy(ingredients = meals[1].ingredients.drop(1))
+        val state = State(own = listOf(meals[0].copy(name = "Első"), changed, meals[0].copy(name = "Második")))
+        assertEquals(listOf("Második", "Első", meals[0].name, meals[1].name), state.allMeals.take(4).map { it.name })
+        assertEquals(changed, state.allMeals[3])
+        assertEquals(meals.size + 2, state.allMeals.size)
+    }
+}

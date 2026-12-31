@@ -1,0 +1,309 @@
+package app.zoshop
+
+import java.text.Normalizer
+import kotlin.math.ceil
+
+/** A bolt polcsorai, bejárási sorrendben. */
+enum class Section(val label: String) {
+    PRODUCE("Zöldség, gyümölcs"),
+    BAKERY("Pékáru"),
+    DAIRY("Tejtermék, hűtött"),
+    MEAT("Hús, hal"),
+    PANTRY("Tartós élelmiszer"),
+    FROZEN("Fagyasztott"),
+    DRINKS("Italok"),
+    HOUSEHOLD("Háztartás"),
+    OTHER("Egyéb"),
+}
+
+data class Item(
+    val name: String,
+    val qty: Double? = null,
+    val unit: String = "",
+    val section: Section = Section.OTHER,
+    val tag: String = "",
+    val done: Boolean = false,
+    val id: Long = 0,
+    /** Telefonok között is azonosítja a tételt; az updated dönti el, melyik változat az újabb. */
+    val uid: String = "",
+    val updated: Long = 0,
+) {
+    val qtyText: String
+        get() = qty?.let {
+            val n = if (it % 1.0 == 0.0) it.toLong().toString() else it.toString().replace('.', ',')
+            when (unit) { "x" -> "${n}x"; "g", "ml" -> "$n$unit"; else -> "$n $unit" }
+        } ?: ""
+
+    /** Ugyanez a választott nyelven. */
+    fun display(): String = copy(name = shown(name), tag = shown(tag)).line()
+
+    /** Egy sor a megosztott listában: mennyiség elöl, jelölés a végén. */
+    fun line(): String = listOf(qtyText, name, if (tag.isEmpty()) "" else "[$tag]").filter { it.isNotEmpty() }.joinToString(" ")
+}
+
+fun fold(s: String): String = Normalizer.normalize(s.lowercase(), Normalizer.Form.NFD).replace(Regex("\\p{M}"), "").trim()
+
+private val keywords: List<Pair<String, Section>> = buildList {
+    fun add(s: Section, words: String) = words.split(',').forEach { add(fold(it) to s) }
+    add(Section.PRODUCE, "kukorica,alma,banán,körte,narancs,mandarin,citrom,szőlő,eper,málna,áfonya,barack,szilva,dinnye,kivi,avokádó,paradicsom,paprika,uborka,hagyma,fokhagyma,krumpli,burgonya,répa,petrezselyem,zeller,káposzta,karfiol,brokkoli,cukkini,padlizsán,saláta,spenót,gomba,retek,cékla,tök,kapor,bazsalikom,gyümölcs,zöldség")
+    add(Section.BAKERY, "kenyér,zsemle,kifli,bagett,kalács,pékáru,pogácsa,croissant,tortilla,pita,toast")
+    add(Section.DAIRY, "halloumi,tofu,tojáspótló,tej,tejföl,tejszín,joghurt,kefir,vaj,margarin,sajt,túró,tojás,mozzarella,parmezán,trappista,krémsajt,puding,leveles tészta,friss tészta,élesztő")
+    add(Section.MEAT, "hús,csirke,csirkemell,csirkecomb,sertés,marha,pulyka,darált,kolbász,sonka,szalámi,virsli,szalonna,felvágott,hal,lazac,tonhal,tőkehal")
+    add(Section.PANTRY, "halva,bulgur,köles,szójagranulátum,liszt,cukor,só,bors,olaj,ecet,rizs,tészta,spagetti,penne,lencse,bab,csicseriborsó,konzerv,tonhalkonzerv,paradicsompüré,sűrített paradicsom,passzírozott paradicsom,pirospaprika,fűszer,méz,lekvár,müzli,zabpehely,kakaó,kávé,tea,csokoládé,csoki,keksz,chips,mustár,ketchup,majonéz,zsemlemorzsa,leveskocka,mák,dió,mogyoró,sütőpor,vaníliás cukor,savanyúság")
+    add(Section.FROZEN, "fagyasztott,mirelit,jégkrém,fagyi,pizza,halrudacska,zöldborsó,borsó")
+    add(Section.DRINKS, "víz,ásványvíz,üdítő,szörp,gyümölcslé,almalé,narancslé,sör,bor,pezsgő,kóla,ital")
+    add(Section.HOUSEHOLD, "wc papír,toalettpapír,papírtörlő,szalvéta,mosószer,öblítő,mosogató,szivacs,szemeteszsák,szappan,tusfürdő,sampon,fogkrém,fogkefe,pelenka,törlőkendő,alufólia,sütőpapír,elem,izzó,tisztító,macskaalom,kutyatáp,macskaeledel")
+}.sortedByDescending { it.first.length }
+
+/** A leghosszabb illeszkedő kulcsszó dönt; a rövid szavak (só, tej, bor) csak szó elején számítanak. */
+fun guessSection(name: String): Section {
+    val n = fold(name)
+    val words = n.split(Regex("[^a-z0-9]+"))
+    return keywords.firstOrNull { (k, _) ->
+        if (k.length <= 2) k in words else if (k.length == 3) words.any { it.startsWith(k) || it.endsWith(k) } else k in n
+    }?.second ?: Section.OTHER
+}
+
+private val tagRegex = Regex("\\[([^\\]]{1,20})\\]")
+private val qtyRegex = Regex(
+    // A szám után mértékegység vagy szóköz kell, így a „7up” és a „100% narancslé” név marad.
+    "^(\\d+/[1-9]\\d*|\\d+(?:[.,]\\d+)?)(?:\\s*(x|×|kg|dkg|g|ml|cl|dl|l|db|csomag|csom|doboz|üveg|fej|gerezd|szál|tekercs)(?![\\p{L}])\\s*|\\s+(?!%))(?=\\S)",
+    RegexOption.IGNORE_CASE,
+)
+
+/** "2x tej [Anya]", "500g darált hús", "- [ ] **Kenyér**" alakú sorból tétel. */
+fun parseLine(raw: String, fallback: Section? = null): Item? {
+    var s = raw.replace("**", "").replace("`", "").trim()
+    s = s.replace(Regex("^(?:[-*•☐☑]\\s*)?(?:\\[[ xX]?\\]\\s*)?"), "").replace(Regex("^\\d{1,2}[.)]\\s+"), "").trim()
+    val tag = tagRegex.find(s)?.groupValues?.get(1)?.trim().orEmpty()
+        .let { mapOf("Dad" to "Apa", "Mum" to "Anya", "Mom" to "Anya", "Kids" to "Gyerek")[it] ?: it }
+    s = tagRegex.replace(s, "").trim()
+    var qty: Double? = null
+    var unit = ""
+    qtyRegex.find(s)?.let { m ->
+        val parts = m.groupValues[1].replace(',', '.').split('/')
+        qty = if (parts.size == 2) parts[0].toDouble() / parts[1].toDouble() else parts[0].toDouble()
+        unit = m.groupValues[2].lowercase().let { if (it == "" || it == "×") "x" else if (it == "csom") "csomag" else it }
+        s = s.substring(m.value.length).trim()
+    }
+    if (s.isEmpty()) return null
+    val name = canonical(s.replaceFirstChar { it.uppercase() })
+    val guessed = guessSection(name)
+    return Item(name, qty, unit, if (guessed == Section.OTHER && fallback != null) fallback else guessed, tag)
+}
+
+private fun headerSection(line: String): Section? {
+    val t = fold(line.replace("#", "").replace("*", "").trim().removeSuffix(":"))
+    val english = mapOf("fruit and vegetables" to Section.PRODUCE, "bakery" to Section.BAKERY, "dairy and chilled" to Section.DAIRY, "meat and fish" to Section.MEAT, "pantry" to Section.PANTRY, "frozen" to Section.FROZEN, "drinks" to Section.DRINKS, "household" to Section.HOUSEHOLD, "other" to Section.OTHER)
+    return Section.entries.firstOrNull { fold(it.label) == t }
+        ?: english[t]
+        ?: mapOf("zoldseg-gyumolcs" to Section.PRODUCE, "tejtermek" to Section.DAIRY, "hus" to Section.MEAT, "kamra" to Section.PANTRY)[t]
+}
+
+/** Beillesztett (pl. AI-tól kapott) lista soronként; a polcsor-fejlécekből nem lesz tétel. */
+fun parseList(text: String): List<Item> {
+    var current: Section? = null
+    return text.lines().mapNotNull { line ->
+        val t = line.trim()
+        if (t.isEmpty()) return@mapNotNull null
+        headerSection(t)?.let { current = it; return@mapNotNull null }
+        if (t.endsWith(":") || t.startsWith("#")) return@mapNotNull null
+        parseLine(t, current)
+    }
+}
+
+/** Azonos név, egység és jelölés esetén összeadja a mennyiséget a meglévő, még ki nem pipált tétellel. */
+fun merge(list: List<Item>, add: List<Item>): List<Item> {
+    val out = list.toMutableList()
+    var nextId = (out.maxOfOrNull { it.id } ?: 0) + 1
+    for (item in add) {
+        val i = out.indexOfFirst { !it.done && fold(it.name) == fold(item.name) && it.unit == item.unit && it.tag == item.tag }
+        if (i < 0) out += item.copy(id = nextId++)
+        else if (item.qty != null) out[i] = out[i].copy(qty = Math.round(((out[i].qty ?: 0.0) + item.qty) * 1000) / 1000.0)
+    }
+    return out
+}
+
+/** A listán minden tételnek van mennyisége; ha nem írtak, egy darab. */
+fun withQuantity(i: Item): Item = when {
+    i.qty == null -> i.copy(qty = 1.0, unit = "x")
+    // Fél tojást nem lehet venni: a darabos mennyiség felfelé kerekül.
+    i.unit == "x" || i.unit == "db" -> i.copy(qty = ceil(i.qty - 1e-9))
+    else -> i
+}
+
+fun export(items: List<Item>, headers: Boolean): String =
+    items.filter { !it.done }.groupBy { it.section }.toSortedMap().entries.joinToString("\n") { (s, list) ->
+        (if (headers) "${shown(s.label)}:\n" else "") + list.joinToString("\n") { it.display() }
+    }
+
+// ---- Heti menü ----
+
+/** Mennyiség egy felnőtt adagra. */
+data class Ingredient(val qty: Double, val unit: String, val name: String)
+data class Meal(val name: String, val vegetarian: Boolean, val ingredients: List<Ingredient>)
+
+private fun meal(name: String, vegetarian: Boolean, vararg lines: String) = Meal(
+    name, vegetarian,
+    lines.map { val (q, u, n) = it.split(' ', limit = 3); Ingredient(q.toDouble(), u, n) },
+)
+
+val meals = listOf(
+    meal("Bolognai spagetti", false, "100 g Spagetti", "120 g Darált hús", "150 g Passzírozott paradicsom", "0.25 x Vöröshagyma", "20 g Trappista sajt"),
+    meal("Csirkepaprikás nokedlivel", false, "200 g Csirkecomb", "50 g Tejföl", "0.5 x Vöröshagyma", "100 g Liszt", "0.5 x Tojás"),
+    meal("Rántott csirke, krumplipüré", false, "150 g Csirkemell", "250 g Krumpli", "0.5 x Tojás", "30 g Zsemlemorzsa", "50 ml Tej", "15 g Vaj"),
+    meal("Gulyásleves", false, "120 g Marhahús", "150 g Krumpli", "80 g Sárgarépa", "0.5 x Vöröshagyma", "0.25 x Paprika"),
+    meal("Sült lazac zöldséggel", false, "150 g Lazac", "200 g Brokkoli", "80 g Rizs", "0.25 x Citrom"),
+    meal("Lecsó", true, "250 g Paprika", "200 g Paradicsom", "0.5 x Vöröshagyma", "2 x Tojás", "1 x Zsemle"),
+    meal("Túrós tészta", true, "100 g Tészta", "125 g Túró", "50 g Tejföl"),
+    meal("Rakott krumpli", false, "300 g Krumpli", "1.5 x Tojás", "60 g Kolbász", "100 g Tejföl"),
+    meal("Zöldséges rizottó", true, "90 g Rizs", "100 g Cukkini", "80 g Gomba", "20 g Parmezán", "0.25 x Vöröshagyma"),
+    meal("Lencsefőzelék", true, "90 g Lencse", "50 g Tejföl", "0.25 x Vöröshagyma", "1 x Tojás"),
+    meal("Palacsinta", true, "80 g Liszt", "1 x Tojás", "200 ml Tej", "40 g Lekvár"),
+    meal("Paradicsomleves, melegszendvics", true, "200 g Passzírozott paradicsom", "2 x Toast kenyér", "40 g Trappista sajt"),
+    // Glutén- és tejmentes fogások.
+    meal("Paprikás krumpli kolbásszal", false, "300 g Krumpli", "70 g Kolbász", "0.5 x Vöröshagyma", "0.25 x Paprika", "0.25 x Paradicsom"),
+    meal("Rizses hús", false, "150 g Sertéshús", "80 g Rizs", "0.5 x Vöröshagyma", "0.25 x Paprika", "50 g Zöldborsó"),
+    meal("Brassói aprópecsenye", false, "180 g Sertéshús", "300 g Krumpli", "0.5 x Vöröshagyma", "0.25 x Fokhagyma"),
+    meal("Sült csirkecomb, tepsis krumpli", false, "250 g Csirkecomb", "300 g Krumpli", "0.25 x Fokhagyma"),
+    meal("Babgulyás", false, "100 g Marhahús", "80 g Vörösbab", "100 g Sárgarépa", "100 g Krumpli", "0.5 x Vöröshagyma"),
+    meal("Töltött paprika", false, "2 x Paprika", "120 g Darált hús", "30 g Rizs", "200 g Passzírozott paradicsom", "200 g Krumpli"),
+    meal("Chili con carne rizzsel", false, "120 g Darált hús", "80 g Vörösbab", "150 g Passzírozott paradicsom", "70 g Rizs", "50 g Kukorica"),
+    meal("Csirkés zöldségragu rizzsel", false, "150 g Csirkemell", "100 g Cukkini", "80 g Sárgarépa", "0.25 x Paprika", "80 g Rizs"),
+    meal("Pulykapörkölt burgonyával", false, "180 g Pulykamell", "0.5 x Vöröshagyma", "0.25 x Paradicsom", "300 g Krumpli"),
+    meal("Tepsis tőkehal zöldséggel", false, "180 g Tőkehal", "150 g Cukkini", "200 g Krumpli", "0.25 x Citrom"),
+    meal("Krumplipaprikás", true, "350 g Krumpli", "0.5 x Vöröshagyma", "0.25 x Paprika", "0.25 x Paradicsom"),
+    meal("Rizses lecsó tojással", true, "200 g Paprika", "150 g Paradicsom", "0.5 x Vöröshagyma", "60 g Rizs", "1.5 x Tojás"),
+    meal("Csicseriborsó-curry", true, "100 g Csicseriborsó", "100 g Spenót", "150 g Passzírozott paradicsom", "0.5 x Vöröshagyma", "80 g Rizs"),
+    meal("Vegetáriánus chili", true, "100 g Vörösbab", "150 g Passzírozott paradicsom", "0.5 x Paprika", "60 g Kukorica", "70 g Rizs"),
+    meal("Tepsis zöldségek csicseriborsóval", true, "200 g Édesburgonya", "150 g Karfiol", "100 g Sárgarépa", "80 g Csicseriborsó"),
+    meal("Lencseragu rizzsel", true, "90 g Lencse", "80 g Sárgarépa", "150 g Passzírozott paradicsom", "0.5 x Vöröshagyma", "70 g Rizs"),
+)
+
+/** Egy gyerek 0,6 felnőtt adagnak számít; felfelé kerekítünk a boltban kapható lépésekre. */
+fun scale(meal: Meal, adults: Int, kids: Int): List<Item> {
+    val portions = adults + 0.6 * kids
+    return meal.ingredients.map {
+        val raw = it.qty * portions
+        val step = when (it.unit) { "g", "ml" -> 50.0; "kg", "l" -> 0.1; else -> 1.0 }
+        val qty = if (raw <= 0) null else Math.round(ceil(raw / step - 1e-9) * step * 100) / 100.0
+        Item(it.name, qty, if (qty == null) "" else it.unit, guessSection(it.name))
+    }
+}
+
+private const val DAIRY_WORDS = "tej,sajt,turo,vaj,parmezan,parmesan,joghurt,kefir,mozzarella,trappista,feta,cheddar,gouda,edami,ementali,emmental,mascarpone,ricotta,camembert,brie,gorgonzola,halloumi,provolone,ghee,milk,cheese,butter,yog,cream,whey"
+
+// Hús- és halszavak: a polcsor nem elég, mert pl. a tonhalkonzerv tartós élelmiszer.
+private val meatParts = "csirke,sertes,marha,pulyka,kacsa,barany,borju,kolbasz,sonka,szalami,virsli,szalonna,felvagott,teperto,majkrem,pastetom,lazac,tonhal,tokehal,szardinia,harcsa,pisztrang,garnela,kagylo,zselatin,bacon,chicken,beef,pork,turkey,sausage,salmon,shrimp,prawn,anchov,gelatin".split(',')
+private val meatWords = "hal,halfile,halrudacska,halaszle,hus,ham,cod,meat,fish,tuna,liba".split(',')
+
+private fun isMeat(folded: String): Boolean {
+    val words = folded.split(Regex("[^a-z0-9]+"))
+    return meatParts.any { it in folded } || words.any { it in meatWords || it.endsWith("hus") || it.endsWith("hal") }
+}
+
+enum class Diet(val label: String, private val words: String, private val exempt: String) {
+    VEGETARIAN("Húsmentes", "", "novenyi"),
+    DAIRY_FREE("Tejmentes", DAIRY_WORDS, "novenyi,plant,vegan"),
+    LACTOSE_FREE("Laktózmentes", DAIRY_WORDS, "novenyi,plant,vegan,laktozmentes,lactose-free"),
+    EGG_FREE("Tojásmentes", "tojas,egg,majonez,mayo,nokedli,galuska,tarhonya", "potlo,replacer,novenyi,plant,vegan,eggplant"),
+    GLUTEN_FREE(
+        "Gluténmentes",
+        "liszt,teszta,spagetti,penne,zsemle,kenyer,toast,kifli,tortilla,bagett,bulgur,kuszkusz,nokedli,galuska,tarhonya,couscous,arpa,buzadara,buzaliszt,buzakorpa,rozs,zabpehely,griz,kalacs,pogacsa,pita,croissant,keksz,szejtan,seitan," +
+            "flour,bread,pasta,spaghetti,wheat,noodle,barley,semolina,oats,biscuit",
+        "glutenmentes,gluten-free",
+    );
+
+    /** A hozzávaló neve alapján dönt, ezért allergiánál a címkét így is ellenőrizni kell. */
+    fun accepts(name: String): Boolean {
+        val n = fold(name)
+        if (exempt.split(',').any { it in n }) return true
+        return if (this == VEGETARIAN) !isMeat(n) && guessSection(name) != Section.MEAT else words.split(',').none { it in n }
+    }
+
+    fun allows(meal: Meal): Boolean = meal.ingredients.all { accepts(it.name) }
+
+    /** Címke csak akkor írható ki, ha minden hozzávalót ismerünk: ismeretlennél nem állítunk mentességet. */
+    fun certifies(meal: Meal): Boolean = allows(meal) && unknownIngredients(meal).isEmpty()
+}
+
+fun unknownIngredients(meal: Meal): List<String> = meal.ingredients.map { it.name }.filterNot(::isKnownIngredient)
+
+fun allowed(meal: Meal, diets: Set<Diet>): Boolean = diets.all { it.allows(meal) }
+
+/** Saját recept: a sorok a megadott adagszámra szólnak, egy felnőtt adagra osztva tároljuk. */
+fun ownMeal(name: String, portions: Double, lines: String): Meal? {
+    val ingredients = lines.lines().mapNotNull { parseLine(it) }
+        .map { Ingredient((it.qty ?: 0.0) / portions.coerceAtLeast(1.0), it.unit, it.name) }
+    if (name.isBlank() || ingredients.isEmpty()) return null
+    return Meal(name.trim(), ingredients.all { Diet.VEGETARIAN.accepts(it.name) }, ingredients)
+}
+
+val sampleWeeks = listOf(
+    "Gyors hét" to listOf("Bolognai spagetti", "Lecsó", "Túrós tészta", "Palacsinta"),
+    "Magyaros hét" to listOf("Csirkepaprikás nokedlivel", "Gulyásleves", "Rakott krumpli", "Lencsefőzelék"),
+    "Glutén- és tejmentes hét" to listOf("Rizses hús", "Sült csirkecomb, tepsis krumpli", "Csicseriborsó-curry", "Chili con carne rizzsel", "Tepsis tőkehal zöldséggel"),
+    "Húsmentes hét" to listOf("Zöldséges rizottó", "Lecsó", "Lencsefőzelék", "Paradicsomleves, melegszendvics"),
+)
+
+val sampleList = """2x Tej
+10x Tojás
+500g Darált hús
+1x Kenyér
+6x Banán [Gyerek]
+1 kg Krumpli
+2x Joghurt [Anya]
+1x Kávé [Apa]
+1x WC papír
+6x Ásványvíz"""
+
+/** A „mindig van itthon” mező nevei a tárolt (magyar) alakban, angol beírásnál is. */
+fun homeNames(atHome: String): List<String> = atHome.split(',').map { canonical(it.trim()) }.filter { it.isNotEmpty() }
+
+/** A kiválasztott ételek hozzávalói, az otthon lévő alapanyagok nélkül. */
+fun weekItems(chosen: List<Meal>, adults: Int, kids: Int, atHome: String): List<Item> {
+    val home = homeNames(atHome).map(::fold).toSet()
+    return merge(emptyList(), chosen.flatMap { scale(it, adults, kids) }.filter { fold(it.name) !in home })
+}
+
+data class Family(
+    val adults: Int = 2,
+    val kids: Int = 2,
+    val diet: String = "",
+    val atHome: String = "só, bors, olaj, liszt, cukor",
+    val diets: Set<Diet> = emptySet(),
+)
+
+/** Bepipálható AI-kérések, hogy ne kelljen gépelni. A magyar szöveg a mentett azonosító is. */
+val wishOptions = listOf(
+    "Gyors, 30 perces ételek" to "Quick meals, 30 minutes",
+    "Olcsó hét" to "A budget week",
+    "Gyerekbarát ételek" to "Kid-friendly meals",
+    "Kevesebb hús" to "Less meat",
+    "Sok zöldség" to "Plenty of vegetables",
+    "Több fehérje" to "More protein",
+    "Magyaros ételek" to "Hungarian dishes",
+    "Pénteken hal" to "Fish on Friday",
+    "Egytálételek" to "One-pot meals",
+    "Két napra főzünk" to "Cook for two days",
+    "Hétvégén süti" to "A dessert at the weekend",
+    "Iskolai tízórai" to "School snacks",
+)
+
+/** A bepipált pontok és a szabad szöveg egy kérésbe fűzve; üres, ha nincs egyik sem. */
+fun wishText(chosen: Set<String>, free: String): String =
+    (wishOptions.filter { it.first in chosen }.map { t(it.first, it.second) } + listOf(free.trim()).filter { it.isNotEmpty() }).joinToString(", ")
+
+fun aiPrompt(f: Family, chosen: List<String>): String = buildString {
+    val notes = f.diets.map { shown(it.label).lowercase() } + listOf(f.diet.trim()).filter { it.isNotEmpty() }
+    val sections = Section.entries.joinToString("; ") { shown(it.label) }
+    append(t("Készíts heti családi bevásárlólistát ${f.adults} felnőttre és ${f.kids} gyerekre. ", "Create a weekly family grocery list for ${f.adults} adults and ${f.kids} kids. "))
+    append(t("Az ételek legyenek egyszerűek", "Keep meals simple"))
+    if (notes.isNotEmpty()) append(t(", erre figyelj: ", ", taking care of: ") + notes.joinToString(", "))
+    append(". ")
+    if (chosen.isNotEmpty()) append(t("Ezek az ételek legyenek benne: ", "Include these meals: ") + chosen.joinToString(", ") { shown(it) } + ". ")
+    if (f.atHome.isNotBlank()) append(t("Ezek vannak itthon, hagyd ki: ", "We already have these, skip them: ") + f.atHome.trim() + ". ")
+    append(t("Csoportosítsd bolti polcsorok szerint ($sections), a csoport neve külön sorban, kettősponttal. ", "Group by supermarket section ($sections), with the section name on its own line followed by a colon. "))
+    append(t("Minden tétel külön sor, a mennyiség elöl (pl. 2x, 500g), a személyes kérés végén [Apa], [Anya] vagy [Gyerek]. ", "One item per line, quantity first (e.g. 2x, 500g), personal requests tagged [Dad], [Mum] or [Kids] at the end. "))
+    append(t("Csak a listát add vissza, felsorolásjelek és félkövér szöveg nélkül.", "Output only the list, with no bullet symbols or bold text."))
+}

@@ -1,0 +1,75 @@
+package app.zoshop
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+
+private val helpTopics
+    get() = listOf(
+        t("Gyors kezdés", "Quick start") to t(
+            "1. Beállítások → Család: add meg, hány felnőtt és gyerek eszik.\n2. Beállítások → Étrend: jelöld be, ha valamit kerülni kell.\n3. Ételek: jelöld ki a hét ételeit, majd Hozzávalók a listára.\n4. Lista: egészítsd ki, és a boltban koppintással pipálj.\n5. A végén: Vásárlás kész.\nKipróbálni a Kezdőlap → Minta betöltése gombbal lehet; a Minta törlése csak a mintát veszi ki.",
+            "1. Settings → Family: say how many adults and children eat.\n2. Settings → Diet: tick anything to avoid.\n3. Meals: pick the week's meals, then add the ingredients to the list.\n4. List: add what is missing and tap items off in the shop.\n5. At the end: Finish trip.\nTry it with Home → Load sample; Remove sample takes out only the sample.",
+        ),
+        t("Lista", "List") to t(
+            "A tételek bolti polcsorok szerint, kártyákon vannak. A fejlécre koppintva a kártya összecsukható, a színes körrel átszínezhető.\nKoppintás vagy jobbra húzás: kosárba, illetve vissza.\nBalra húzás: törlés. Az alsó sávban rövid ideig visszavonható.\nCeruza: mennyiség (− és +), név, kinek kell, polcsor, márka, fotó és vásárlási tanács.\nA márkát és a fotót a termék nevéhez jegyzi meg.\nVásárlás kész: a kipipált tételek a korábbi vásárlások közé kerülnek (az utolsó 30 marad meg).\n⋮ menü: korábbi vásárlások (Újra a listára), lista beillesztése, sima lista küldése.\nA Lista fülön a kijelző nem kapcsol le.",
+            "Items sit on cards in supermarket order. Tap a card header to fold it, tap the coloured dot to recolour it.\nTap or swipe right: into the basket, or back.\nSwipe left: delete. The bar at the bottom offers Undo for a short time.\nPencil: quantity (− and +), name, who it is for, aisle, brand, photo and a buying tip.\nBrand and photo are remembered for that product name.\nFinish trip: ticked items move to past trips (the last 30 are kept).\n⋮ menu: past trips (Add again), paste a list, send a plain list.\nThe screen stays on while the List tab is open.",
+        ),
+        t("Beírás és diktálás", "Typing and dictation") to t(
+            "Példák: 2x tej · 500g darált hús · 1,5 l ásványvíz · 1/2 kg kenyér · 3 alma\nTöbb tétel egyszerre: vesszővel vagy „és” szóval.\nMennyiség nélkül 1 darab. Darabáruból nincs fél: felfelé kerekít.\nAz azonos tétel mennyisége összeadódik.\nBeírás előtt választhatsz: Közös, Apa, Anya, Gyerek.\nÜres mezőnél a gomb mikrofon.\nA korábban vett dolgok gombként ajánlkoznak a mező fölött.",
+            "Examples: 2x milk · 500g minced meat · 1,5 l mineral water · 1/2 kg bread · 3 apples\nSeveral items at once: separate them with commas or “and”.\nNo quantity means one. Pieces are never halved: they round up.\nThe same item adds up.\nBefore typing you can pick Shared, Dad, Mum or Kids.\nWhen the field is empty the button is a microphone.\nThings you bought before are offered as buttons above the field.",
+        ),
+        t("Ételek és receptek", "Meals and recipes") to t(
+            "Koppints egy ételre a kijelöléséhez. A Minta gombok kész heteket jelölnek ki.\nA mennyiségek a családra szólnak (1 gyerek = 0,6 felnőtt adag).\nRészletek: tápérték, ár; hozzávalóra koppintva csere; Hozzávalók átírása.\nA módosítás saját változat lesz; az eredeti visszaállítható.\n+ Saját recept (a lista tetején): név, adagszám, soronként egy hozzávaló. A saját receptek elöl állnak.\nHozzávalók a listára: a mindig itthon lévők kimaradnak.\nMit főzzek…: pipáld be, ami van; a hiányzókat egy gombbal listára teheted.",
+            "Tap a meal to pick it. The Sample buttons pick a ready-made week.\nAmounts are for your family (1 child = 0.6 adult serving).\nDetails: nutrition and price; tap an ingredient to swap it; Edit ingredients.\nA change becomes your own version; the original can be restored.\n+ Own recipe (at the top): name, servings, one ingredient per line. Your own recipes come first.\nAdd ingredients to list: things always at home are skipped.\nWhat can I cook: tick what you have; add the missing ones with one button.",
+        ),
+        t("Étrend és mentes jelölés", "Diet and free-from labels") to t(
+            "Étrendek: húsmentes, tejmentes, laktózmentes, tojásmentes, gluténmentes.\nA bekapcsolt étrendhez az ételek átalakítva jelennek meg (pl. növényi tejföl).\nMentes címke csak akkor látszik, ha az app minden hozzávalót ismer. Ismeretlennél az „Ellenőrizd a hozzávalókat” figyelmeztetés jön.\nAllergiánál mindig olvasd el a csomagolást.",
+            "Diets: vegetarian, dairy-free, lactose-free, egg-free, gluten-free.\nWith a diet on, meals are shown adapted (e.g. plant sour cream).\nA free-from label appears only when the app knows every ingredient. Otherwise you see “Check the ingredients”.\nWith an allergy, always read the packaging.",
+        ),
+        t("AI tervező", "AI planner") to t(
+            "Beállítások → AI tervező: válassz Claude vagy ChatGPT szolgáltatót, írd be a saját kulcsodat, Kulcs mentése. A mező utána üres marad.\nÉtelek → Tervezze meg az AI: koppints a kérésekre, írj vagy diktálj, majd Kérem a listát.\nA válasz előbb megjelenik ellenőrzésre; csak a Hozzáadás után kerül a listára.\nKulcs nélkül: Küldés appnak, majd a választ a ⋮ → Lista beillesztése pontban add hozzá.\nA hívást a szolgáltató számlázza.",
+            "Settings → AI planner: choose Claude or ChatGPT, enter your own key, Save key. The field stays empty afterwards.\nMeals → Let AI plan it: tap your wishes, type or dictate, then Get the list.\nThe answer is shown for review first; it reaches the list only after Add.\nWithout a key: Send to app, then paste the answer with ⋮ → Paste a list.\nThe provider bills the calls.",
+        ),
+        t("Családi megosztás", "Family sharing") to t(
+            "Lista → megosztás ikon: küldd el az üzenetet. A másik telefonon oszd meg a ZoShoppal, vagy másold ki az egészet, és ⋮ → Lista beillesztése.\nTételenként az újabb változat marad; a pipa és a törlés is átmegy.\nA törlést az app 30 napig viszi tovább.\nKulcs és családi beállítás nincs az üzenetben.\nHa az üzenetküldő kettévágja a hosszú üzenetet, a kód sérült lesz: küldd e-mailben.",
+            "List → share icon: send the message. On the other phone share it to ZoShop, or copy all of it and use ⋮ → Paste a list.\nThe newer version of each item wins; ticks and deletions carry over.\nDeletions are passed on for 30 days.\nNo keys or family settings are in the message.\nIf your messenger splits a long message the code breaks: send it by e-mail.",
+        ),
+        t("Mentés és visszaállítás", "Backup and restore") to t(
+            "Beállítások → Biztonsági mentés → Mentés fájlba. Válassz helyet (pl. felhőmappa).\nVisszaállítás fájlból: előtte megmutatja, mi van benne; utána visszavonható.\nAz API-kulcs nincs a mentésben.",
+            "Settings → Backup → Back up to file. Choose a place (e.g. a cloud folder).\nRestore from file: it shows what is inside first, and can be undone afterwards.\nAPI keys are not in the backup.",
+        ),
+        t("Widget, megjelenés, nyelv", "Widget, look and language") to t(
+            "Widget: hosszan nyomj a kezdőképernyőn → Widgetek → ZoShop. A tételre koppintva pipál, a címre koppintva megnyitja az appot.\nBeállítások → Megjelenés: világos, sötét vagy rendszer szerinti téma, fő szín.\nBeállítások → Nyelv: Auto, Magyar, English.",
+            "Widget: long-press the home screen → Widgets → ZoShop. Tap an item to tick it, tap the title to open the app.\nSettings → Appearance: light, dark or system theme, accent colour.\nSettings → Nyelv / Language: Auto, Magyar, English.",
+        ),
+        t("Frissítés és hibák", "Updates and problems") to t(
+            "Induláskor megnézi, van-e új verzió; Beállítások → Frissítés alatt kézzel is.\nA telepítést a telefon veled hagyatja jóvá; az adatok megmaradnak.\nNincs diktálás: telepíts vagy engedélyezz beszédfelismerőt.\nAI-hiba: ellenőrizd az internetet, a kulcsot és a keretet.",
+            "It checks for a new version at start; you can also check under Settings → Updates.\nYour phone asks you to approve the install; your data is kept.\nNo dictation: install or enable a speech recogniser.\nAI error: check your connection, key and quota.",
+        ),
+        t("Fontos", "Important") to t(
+            "A mentes jelölés a hozzávalók nevéből készül: allergiánál olvasd el a csomagolást. Az ár és a tápérték becslés.",
+            "Free-from labels come from ingredient names: with an allergy, read the packaging. Prices and nutrition are estimates.",
+        ),
+    )
+
+/** Témakörök; koppintásra nyílnak, hogy a hosszabb leírás is áttekinthető maradjon. */
+@Composable
+fun HelpContent() {
+    var open by rememberSaveable { mutableStateOf(0) }
+    helpTopics.forEachIndexed { i, (title, text) ->
+        Column(Modifier.fillMaxWidth()) {
+            Text(
+                (if (open == i) "▾ " else "▸ ") + title,
+                Modifier.fillMaxWidth().clickable { open = if (open == i) -1 else i }.padding(vertical = 10.dp),
+                style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold,
+            )
+            if (open == i) Text(text, style = MaterialTheme.typography.bodyMedium)
+        }
+    }
+}

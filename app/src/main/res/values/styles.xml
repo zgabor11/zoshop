@@ -1,0 +1,6 @@
+<resources>
+    <style name="Theme.Kosar" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/bg</item>
+    </style>
+    <color name="bg">#F6FBF3</color>
+</resources>
