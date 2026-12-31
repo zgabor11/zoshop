@@ -11,10 +11,10 @@
 ## Magyar
 
 <p>
-<img src="images/hu/home.png" width="200" alt="Kezdőlap">
-<img src="images/hu/list.png" width="200" alt="Bevásárlólista">
-<img src="images/hu/meals.png" width="200" alt="Heti ételek">
-<img src="images/hu/dark.png" width="200" alt="Sötét téma">
+<img src="docs/images/hu/home.png" width="200" alt="Kezdőlap">
+<img src="docs/images/hu/list.png" width="200" alt="Bevásárlólista">
+<img src="docs/images/hu/meals.png" width="200" alt="Heti ételek">
+<img src="docs/images/hu/dark.png" width="200" alt="Sötét téma">
 </p>
 
 *A képek mintaadatokkal készültek.*
@@ -88,19 +88,35 @@ A későbbi verziókat az app maga ajánlja fel. iPhone-on nem fut.
 - **7.1** – Súgó az appban.
 - **7.0** – Mintaadatok, kalória a listán, fájlba mentés, négy fül.
 
+### Fordítás forrásból
+
+JDK 17 vagy újabb és Android SDK kell (az `ANDROID_HOME` változó vagy a `local.properties` mutasson rá).
+
+```sh
+./gradlew testDebugUnitTest assembleRelease
+```
+
+A kész APK a gépen lévő debug kulccsal van aláírva, ezért a hivatalos telepítést nem tudja frissíteni.
+
+Mappák: `app/` az alkalmazás és a tesztek, `docs/` leírások és képek, `scripts/` kiadás.
+
+### Licenc
+
+[MIT](LICENSE)
+
 ### Dokumentáció
 
-[Felhasználói kézikönyv](FELHASZNALOI_KEZIKONYV.md) · [Követelmények](REQUIREMENTS.md)
+[Felhasználói kézikönyv](docs/FELHASZNALOI_KEZIKONYV.md) · [Követelmények](docs/REQUIREMENTS.md)
 
 ---
 
 ## English
 
 <p>
-<img src="images/en/home.png" width="200" alt="Home">
-<img src="images/en/list.png" width="200" alt="Shopping list">
-<img src="images/en/meals.png" width="200" alt="Meals">
-<img src="images/en/details.png" width="200" alt="Meal details">
+<img src="docs/images/en/home.png" width="200" alt="Home">
+<img src="docs/images/en/list.png" width="200" alt="Shopping list">
+<img src="docs/images/en/meals.png" width="200" alt="Meals">
+<img src="docs/images/en/details.png" width="200" alt="Meal details">
 </p>
 
 *Screenshots use sample data.*
@@ -174,6 +190,22 @@ The app offers later versions itself. It does not run on iPhone.
 - **7.1** – Help inside the app.
 - **7.0** – Sample data, calories on the list, file backup, four tabs.
 
+### Build from source
+
+You need JDK 17 or newer and the Android SDK (point `ANDROID_HOME` or `local.properties` to it).
+
+```sh
+./gradlew testDebugUnitTest assembleRelease
+```
+
+The APK is signed with your own debug key, so it cannot update the official install.
+
+Folders: `app/` the app and its tests, `docs/` manuals and images, `scripts/` release.
+
+### License
+
+[MIT](LICENSE)
+
 ### Documentation
 
-[User manual](USER_MANUAL.md) · [Requirements](REQUIREMENTS.md)
+[User manual](docs/USER_MANUAL.md) · [Requirements](docs/REQUIREMENTS.md)

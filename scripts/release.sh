@@ -1,10 +1,10 @@
 #!/bin/sh
-# Kiadás: ./release.sh https://a-letoltesi-hely/mappa
+# Kiadás: scripts/release.sh https://a-letoltesi-hely/mappa
 # A dist/ mappa két fájlját (ZoShop.apk, update.json) kell oda feltölteni.
 set -e
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."
 base="${1%/}"
-"${GRADLE:-$HOME/Android/gradle-9.9.4/bin/gradle}" -q assembleRelease "-PupdateUrl=$base/update.json"
+"${GRADLE:-./gradlew}" -q assembleRelease "-PupdateUrl=$base/update.json"
 mkdir -p dist
 cp app/build/outputs/apk/release/app-release.apk dist/ZoShop.apk
 code=$(sed -n 's/.*versionCode = \([0-9]*\).*/\1/p' app/build.gradle.kts)
