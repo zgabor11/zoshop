@@ -1,41 +1,179 @@
-# ZoShop – felhasználói kézikönyv
+# ZoShop – felhasználói kézikönyv (7.2)
 
-## Első lépések
+## Tartalom
+1. [Telepítés és frissítés](#1-telepítés-és-frissítés)
+2. [Az első lépések](#2-az-első-lépések)
+3. [Kezdőlap](#3-kezdőlap)
+4. [Bevásárlólista](#4-bevásárlólista)
+5. [Beírás és diktálás](#5-beírás-és-diktálás)
+6. [Heti ételek](#6-heti-ételek)
+7. [Étrend és mentes jelölés](#7-étrend-és-mentes-jelölés)
+8. [Mi van itthon?](#8-mi-van-itthon)
+9. [AI tervező](#9-ai-tervező)
+10. [Családi megosztás](#10-családi-megosztás)
+11. [Mentés és visszaállítás](#11-mentés-és-visszaállítás)
+12. [Widget](#12-widget)
+13. [Beállítások](#13-beállítások)
+14. [Ha valami nem működik](#14-ha-valami-nem-működik)
+15. [Adataid](#15-adataid)
+
+## 1. Telepítés és frissítés
+Android 10 vagy újabb kell. Töltsd le a [ZoShop.apk](https://github.com/zgabor11/zoshop/releases/latest/download/ZoShop.apk) fájlt, nyisd meg, és ha a telefon kéri, engedélyezd a telepítést ebből a forrásból.
+
+Induláskor az app megnézi, van-e új verzió. Ha van, **Frissítés** vagy **Később** közül választhatsz. A telepítést a telefon még egyszer jóváhagyatja veled, az adataid megmaradnak. Kézzel: **Beállítások → Frissítés → Frissítés keresése**.
+
+## 2. Az első lépések
 Az app négy fülből áll: **Kezdőlap**, **Ételek**, **Lista**, **Beállítások**.
-A Kezdőlapon a **Minta betöltése** gomb példaadatokat tölt be; a **Minta törlése** csak ezeket veszi ki.
 
+1. **Beállítások → Család:** hány felnőtt és gyerek eszik.
+2. **Beállítások → Étrend:** amit kerülni kell.
+3. **Ételek:** a hét ételeinek kijelölése, majd **Hozzávalók a listára**.
+4. **Lista:** kiegészítés, a boltban pipálás.
+5. **Vásárlás kész.**
+
+## 3. Kezdőlap
 <img src="kep-kezdolap.png" width="240" alt="Kezdőlap">
 
-## Lista
-- Írd be lent, például: `2x tej, 500g darált hús`, vagy koppints a mikrofonra.
-- A Közös / Apa / Anya / Gyerek gombbal jelöld, kinek kell.
-- Koppintás a soron: kosárba. Jobbra húzás: kosárba. Balra húzás: törlés (visszavonható).
-- Ceruza: név, mennyiség, polcsor módosítása és vásárlási tanács.
-- **Vásárlás kész**: a kosárban lévők a korábbi vásárlásokba kerülnek (⋮ menü).
-- A sorok alatti ár és kalória becslés.
+- **Bevásárlólista:** hány tétel van hátra és mennyi a becsült ára.
+- **Ételek a családnak:** a kijelölt ételek, és ételötlet az itthoniakból.
+- **Próbáld ki:** a **Minta betöltése** listát, heti ételeket, itthoni alapanyagokat és egy korábbi vásárlást tölt be. A **Minta törlése** csak ezeket veszi ki, a saját tételeid maradnak.
+- **Család:** a létszám és az étrend, egy gombbal a Beállításokhoz.
 
-<img src="kep-lista.png" width="240" alt="Bevásárlólista">
+## 4. Bevásárlólista
+<img src="kep-lista.png" width="240" alt="Bevásárlólista"> <img src="kep-szerkeszto.png" width="240" alt="Tétel szerkesztése">
 
-## Ételek
-- Jelöld ki a hét ételeit, majd **Hozzávalók a listára**.
-- **Részletek**: tápérték, hozzávaló cseréje vagy átírása.
-- **Mit főzzek abból, ami itthon van?** Pipáld be az alapanyagokat.
-- **Tervezze meg az AI**: koppints a kívánt pontokra vagy diktáld be a kérést.
-- **+ Saját recept**: saját étel felvétele.
+**Felépítés.** Fent a haladás („3 / 10 a kosárban”) és a becsült végösszeg, mögötte, hogy hány tételhez volt ár. A tételek polcsoronként kártyákon vannak: zöldség és gyümölcs, pékáru, tejtermék, hús és hal, tartós élelmiszer, fagyasztott, italok, háztartás, egyéb.
 
-<img src="kep-etelek.png" width="240" alt="Heti ételek">
+**Műveletek**
 
-## Beállítások
-- **Család**: létszám. **Étrend**: mentes beállítások, válogatósság, ami mindig van itthon.
-- **Megjelenés**, **Nyelv**.
-- **AI tervező**: válassz szolgáltatót, írd be a saját API-kulcsodat, majd **Kulcs mentése**.
-- **Biztonsági mentés**: mentés fájlba és visszaállítás.
-- **Frissítés**: új verzió keresése.
+| Mozdulat | Mi történik |
+|---|---|
+| Koppintás a soron | Kosárba kerül, vagy visszakerül |
+| Jobbra húzás | Ugyanez |
+| Balra húzás | Törlés; rövid ideig **Visszavonás** |
+| Ceruza | Szerkesztő |
+| Koppintás a kártya fejlécén | Összecsukás, kinyitás |
+| Koppintás a színes körön | A polcsor színe |
 
-<img src="kep-beallitasok.png" width="240" alt="Beállítások">
+A **Visszavonás** csak a törölt (vagy lezárt) tételeket hozza vissza; amit közben felvettél, megmarad.
 
-## Megosztás a családdal
-A Lista fülön a megosztás ikon üzenetet készít. A másik telefonon oszd meg az üzenetet a ZoShoppal; a két lista összefésülődik.
+**Szerkesztő.** A − és + gomb a mennyiséget lépteti (grammnál és millilitérnél 100-zal, kilónál és liternél 0,5-tel, egyébként 1-gyel). A szövegmezőben a név és a mennyiség is átírható. Alatta: kinek kell, melyik polcsor, és a **Mit érdemes venni?** tanács. Ahol márka is szerepel, az egy 2014–2018 közötti Nébih-teszt eredménye; a termék azóta változhatott.
 
-## Fontos
-A mentes jelölés a hozzávalók nevéből készül: allergia esetén mindig olvasd el a csomagolást. Az árak és tápértékek tájékoztató becslések.
+**Márka és fotó.** A szerkesztőben beírhatod a kedvelt márkát, és a **📷 Fotó** vagy **🖼 Galéria** gombbal kis képet tehetsz a termékhez, majd **Mentés**. A márka és a kép a listán a tétel mellett látszik, és legközelebb is ott lesz, ha ugyanazt a terméket veszed fel. A fotó a telefonon marad; a családi üzenettel csak a márka megy át (ha a másik telefonon még nincs beállítva), a fájlba mentés viszont a fotót is viszi.
+
+**Vásárlás kész.** A kosárban lévő tételek a korábbi vásárlások közé kerülnek (az utolsó 30 marad meg).
+
+**⋮ menü:** *Korábbi vásárlások* (**Újra a listára**), *Lista beillesztése*, *Sima lista küldése (Keep)*.
+
+Amíg a Lista fül nyitva van, a kijelző nem kapcsol le.
+
+## 5. Beírás és diktálás
+
+| Ezt írod | Ez lesz |
+|---|---|
+| `2x tej` | 2x Tej |
+| `3 alma` | 3x Alma |
+| `500g darált hús` | 500g Darált hús |
+| `1,5 l ásványvíz` | 1,5 l Ásványvíz |
+| `1/2 kg kenyér` | 0,5 kg Kenyér |
+| `kenyér` | 1x Kenyér |
+| `6 banán [Gyerek]` | 6x Banán, Gyerek jelöléssel |
+
+- Ismert mértékegységek: x, kg, dkg, g, ml, cl, dl, l, db, csomag, doboz, üveg, fej, gerezd, szál, tekercs.
+- Több tétel vesszővel, új sorral vagy „és” szóval. Ha egy névben „és” van, szerkesztőben javítsd.
+- Darabáruból nincs fél: 0,5 tojás 1 lesz.
+- Az azonos nevű, egységű és jelölésű tétel mennyisége összeadódik.
+- A mező fölött a gyakran vett dolgok gombként ajánlkoznak.
+- Üres mezőnél a gomb mikrofon: mondd be a tételeket.
+
+## 6. Heti ételek
+<img src="kep-etelek.png" width="240" alt="Heti ételek"> <img src="kep-reszletek.png" width="240" alt="Étel részletei">
+
+- Koppints egy ételre a kijelöléséhez.
+- **Minta:** Gyors hét, Magyaros hét, Glutén- és tejmentes hét, Húsmentes hét. A minta a kijelölést lecseréli.
+- A kártyán: tápérték egy felnőtt adagra, a hozzávalók becsült ára a családnak, a mennyiségek.
+- **Mennyiségek:** 1 felnőtt = 1 adag, 1 gyerek = 0,6 adag; grammot 50-re, darabot egészre kerekít felfelé.
+- **Részletek:** koppints egy hozzávalóra, és cserejavaslatot kapsz. A **Hozzávalók átírása** soronként szerkeszthető; a változatlanul hagyott sorok adagja nem módosul.
+- A módosítás saját változatként mentődik; **Eredeti recept visszaállítása** bármikor.
+- **+ Saját recept** (a lista tetején): név, adagszám, soronként egy hozzávaló (pl. `500g csirkemell`). A saját receptek a lista elején állnak, a legújabb legfelül.
+- **Hozzávalók a listára:** a Beállításokban „mindig itthon”-ként megadottak kimaradnak.
+
+A kalóriában a főzéshez használt olaj és zsír nincs benne (1 evőkanál olaj kb. 120 kcal).
+
+## 7. Étrend és mentes jelölés
+**Beállítások → Étrend:** Húsmentes, Tejmentes, Laktózmentes, Tojásmentes, Gluténmentes. Több is bekapcsolható.
+
+Az ételek ilyenkor átalakítva jelennek meg, például:
+
+| Étrend | Csere |
+|---|---|
+| Gluténmentes | gluténmentes változat; bulgur helyett köles |
+| Laktózmentes | laktózmentes változat |
+| Tejmentes | növényi tejital, tejföl, sajt, margarin, joghurt; túró helyett tofu |
+| Tojásmentes | tojáspótló; majonéz helyett növényi majonéz |
+| Húsmentes | szójagranulátum, növényi kolbász, tofu |
+
+**Mikor látszik mentes címke?** Csak ha az app az étel minden hozzávalóját ismeri, és egyik sem tiltott. Ismeretlen hozzávalónál nincs címke, bekapcsolt étrendnél pedig figyelmeztetést látsz: *Ellenőrizd a hozzávalókat*.
+
+> **Allergia esetén:** a jelölés a hozzávalók nevéből készül, nem a termék összetevőlistájából. Mindig olvasd el a csomagolást.
+
+## 8. Mi van itthon?
+<img src="kep-itthon.png" width="240" alt="Mi van itthon">
+
+A Kezdőlapon vagy az Ételek fülön: **Mit főzzek abból, ami itthon van?** Pipáld be az alapanyagokat. Az app legfeljebb hat ételt ajánl, azzal az eggyel kezdve, amelyhez a legkevesebb hiányzik. A **Hiányzók a listára** gomb felveszi őket.
+
+## 9. AI tervező
+<img src="kep-ai.png" width="240" alt="AI tervező">
+
+**Beállítás.** **Beállítások → AI tervező:** válassz Claude vagy ChatGPT szolgáltatót, írd vagy illeszd be a saját API-kulcsodat, majd **Kulcs mentése**. A mező ezután üres marad, és „✓ A kulcs el van mentve” látszik. A modell neve átírható.
+
+**Használat.** **Ételek → ✨ Tervezze meg az AI:**
+1. Koppints a kérésekre (pl. Olcsó hét, Pénteken hal).
+2. Ha kell, írj vagy diktálj külön kérést.
+3. **Kérem a listát.** Ez akár pár percig is tarthat; a telefon elforgatása nem szakítja meg.
+4. A lista ellenőrzésre megjelenik; a **Hozzáadás** teszi a listára.
+
+**Kulcs nélkül:** **Küldés appnak**, majd a kapott választ a Lista fülön **⋮ → Lista beillesztése**.
+
+**Mit kap a szolgáltató?** A létszámot, az étrendet, a válogatósságot, a kijelölt ételeket, az itthon lévő alapanyagokat és a kérésedet. A hívás a saját kulcsod számlájára megy.
+
+## 10. Családi megosztás
+**Küldés:** Lista fül → megosztás ikon → válassz üzenetküldőt.
+**Fogadás:** a másik telefonon oszd meg az üzenetet a ZoShoppal, vagy másold ki az egész üzenetet, és **⋮ → Lista beillesztése**. Ezután **Összefésülés**.
+
+- Tételenként az újabb változat marad; a pipa is átmegy.
+- Ha ketten ugyanazt vették fel, egy tétel lesz belőle.
+- A törlés 30 napig megy tovább az üzenetekkel. Ha egy telefon ennél régebben kapott listát, a törölt tétel visszajöhet.
+- A saját receptek is átmennek; a már meglévő nevű receptet az üzenet nem írja felül.
+- API-kulcs és családi beállítás nincs az üzenetben.
+- Ha az üzenetküldő a hosszú üzenetet több részre vágja, a kód sérült lesz: küldd e-mailben.
+
+## 11. Mentés és visszaállítás
+**Beállítások → Biztonsági mentés → Mentés fájlba**, majd válassz helyet. Visszaállításkor az app előbb megmutatja, mi van a fájlban; a csere után **Visszaállítás visszavonása** elérhető, amíg a képernyőn maradsz. Az API-kulcs nem kerül a mentésbe: új telefonon újra be kell írni.
+
+## 12. Widget
+Nyomj hosszan a kezdőképernyőn → **Widgetek** → **ZoShop**. A widget a még meg nem vett tételeket mutatja. Tételre koppintva kipipálja, a címre koppintva megnyitja az appot.
+
+## 13. Beállítások
+<img src="kep-beallitasok.png" width="240" alt="Beállítások"> <img src="kep-sugo.png" width="240" alt="Súgó">
+
+- **Súgó:** témakörönként nyitható leírás az appban.
+- **Család:** felnőttek és gyerekek száma.
+- **Étrend:** mentes beállítások; válogatósság (az AI veszi figyelembe); ami mindig van itthon (vesszővel).
+- **Megjelenés:** rendszer, világos vagy sötét téma; fő szín (a „Háttérkép” Android 12-től); polcsorszínek visszaállítása; polcsor-fejlécek a sima listában.
+- **Nyelv:** Auto, Magyar, English.
+- **AI tervező**, **Családi megosztás**, **Biztonsági mentés**, **Frissítés**.
+
+## 14. Ha valami nem működik
+
+| Jelenség | Mit tegyél |
+|---|---|
+| Nem indul a diktálás | Telepíts vagy engedélyezz beszédfelismerőt (pl. Google) |
+| „Hibás API-kulcs” | Írd be újra; lehet, hogy hiányosan másolódott be |
+| „Elfogyott a keret” | Ellenőrizd a szolgáltatónál a kereted |
+| „Nem sikerült elérni a szolgáltatót” | Ellenőrizd az internetet |
+| „A családi kód sérült vagy hiányos” | Kérd újra, vagy küldjétek e-mailben |
+| Nem ajánl frissítést | Beállítások → Frissítés → Frissítés keresése |
+
+## 15. Adataid
+Az appnak nincs szervere, fiókja, reklámja és követése. Az adatok a telefonon vannak; ha az Android biztonsági mentése be van kapcsolva, a lista és a beállítások abba is bekerülhetnek. Az API-kulcs titkosítva, a biztonsági mentésekből kihagyva tárolódik. Az app törlése az adatokat is törli, ezért előtte ments fájlba.

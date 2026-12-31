@@ -1,44 +1,179 @@
 # ZoShop
 
-Családi bevásárlólista és heti menütervező Androidra. · Family shopping list and weekly meal planner for Android.
+**Családi bevásárlólista és heti menütervező Androidra.** · **Family shopping list and weekly meal planner for Android.**
 
-**[Letöltés / Download ZoShop.apk](https://github.com/zgabor11/zoshop/releases/latest/download/ZoShop.apk)**
+**[⬇ Letöltés / Download ZoShop.apk](https://github.com/zgabor11/zoshop/releases/latest/download/ZoShop.apk)** · Android 10+
 
-## Képernyők · Screenshots
+[Magyar](#magyar) · [English](#english)
 
-<p>
-<img src="kep-kezdolap.png" width="240" alt="Kezdőlap · Home">
-<img src="kep-lista.png" width="240" alt="Bevásárlólista · Shopping list">
-<img src="kep-etelek.png" width="240" alt="Heti ételek, sötét téma · Meals, dark theme">
-<img src="kep-beallitasok.png" width="240" alt="Beállítások · Settings">
-</p>
-
-*Mintaadatok, magyar felület. · Sample data, Hungarian interface.*
+---
 
 ## Magyar
 
-- Bevásárlólista bolti polcsorok szerint, mennyiséggel, családtag-jelöléssel, diktálással
-- Heti ételek kalóriával, makrókkal és becsült árral; „Mit főzzek abból, ami itthon van?”
-- Glutén-, tej-, laktóz- és tojásmentes, illetve húsmentes átalakítás
-- Internet nélkül is működik; nincs fiók, reklám és követés
-- Magyar és angol felület, világos és sötét téma, kezdőképernyős widget
-- Családi megosztás üzenetben, mentés és visszaállítás fájlba
-- AI tervező saját Claude vagy ChatGPT API-kulccsal (nem kötelező)
+<p>
+<img src="kep-kezdolap.png" width="200" alt="Kezdőlap">
+<img src="kep-lista.png" width="200" alt="Bevásárlólista">
+<img src="kep-etelek.png" width="200" alt="Heti ételek">
+<img src="kep-sotet.png" width="200" alt="Sötét téma">
+</p>
 
-**Telepítés:** töltsd le a `ZoShop.apk` fájlt az Android telefonon, nyisd meg, és engedélyezd a telepítést ebből a forrásból. A Play Protect figyelmeztethet, mert az app nem a Play Áruházból származik. A későbbi verziókat az app maga ajánlja fel.
+*A képek mintaadatokkal készültek.*
+
+### Mire való?
+
+A ZoShop egy helyen kezeli azt, amit a család hetente átgondol: mit főzzünk, mit kell hozzá venni, ki mit kért, és nagyjából mennyibe kerül. Nincs hozzá fiók és szerver: az adatok a telefonon vannak, a lista internet nélkül is működik.
+
+### Mit tud?
+
+**Bevásárlólista**
+- Tételek bolti polcsorok szerint, bejárási sorrendben, színes kártyákon
+- Beírás szabadon („2x tej, 500g darált hús és kenyér”) vagy diktálással
+- Jelölés, hogy ki kérte: Apa, Anya, Gyerek
+- Koppintásra pipa, balra húzásra törlés, visszavonással
+- Becsült ár és kalória tételenként, becsült végösszeg
+- Termékenként saját márka és kis fotó
+- Vásárlási tanács, ahol van: közzétett Nébih-kóstolótesztek eredménye (évszámmal)
+- Korábbi vásárlások, egy koppintással újra a listára
+
+**Heti ételek**
+- 28 beépített étel kalóriával, makrókkal és becsült árral
+- A mennyiségek a család létszámára szólnak
+- Saját receptek, a beépítettek átírása és hozzávalók cseréje
+- „Mit főzzek abból, ami itthon van?”
+- Húsmentes, tejmentes, laktózmentes, tojásmentes és gluténmentes átalakítás
+
+**Család**
+- Lista elküldése üzenetben, összefésülés a másik telefonon
+- Mentés fájlba és visszaállítás
+- Kezdőképernyős widget
+- Magyar és angol felület, világos és sötét téma, választható színek
+
+**AI tervező (nem kötelező)**
+- Saját Claude vagy ChatGPT API-kulccsal
+- Koppintható kérések, szabad szöveg vagy diktálás
+- A kapott lista előbb ellenőrizhető
+
+### Telepítés
+
+1. Az Android telefonon nyisd meg a [letöltési linket](https://github.com/zgabor11/zoshop/releases/latest/download/ZoShop.apk).
+2. Nyisd meg a letöltött `ZoShop.apk` fájlt.
+3. Ha a telefon kéri, engedélyezd a telepítést ebből a forrásból (böngésző vagy fájlkezelő).
+4. A Play Protect figyelmeztethet, mert az app nem a Play Áruházból származik.
+
+A későbbi verziókat az app maga ajánlja fel. iPhone-on nem fut.
+
+### Öt lépés az első héthez
+
+1. **Beállítások → Család:** felnőttek és gyerekek száma.
+2. **Beállítások → Étrend:** ha valamit kerülni kell.
+3. **Ételek:** jelöld ki a hét ételeit, majd **Hozzávalók a listára**.
+4. **Lista:** írd hozzá, ami még kell; a boltban koppintással pipálj.
+5. **Vásárlás kész.**
+
+### Gyakori kérdések
+
+**Kell hozzá internet?** A listához és az ételekhez nem. A frissítés kereséséhez és az AI tervezőhöz igen; a diktáláshoz a telefon beszédfelismerőjétől függ.
+
+**Szinkronizál a két telefon magától?** Nem. A megosztás üzenettel történik.
+
+**Mennyire pontosak az árak?** Tájékoztató becslések. Ahol van, a KSH 2026. novemberi országos átlagából indulnak.
+
+**Megbízhatok a „mentes” jelölésben?** Allergiánál nem egyedül: a jelölés a hozzávalók nevéből készül, a csomagolást mindig olvasd el.
+
+**Fizetős?** Az app nem. Az AI tervező hívásait a választott szolgáltató a saját kulcsodon számlázza.
+
+### Változások
+
+- **7.2** – Szigorúbb mentes jelölés (ismeretlen hozzávalónál nincs címke), teljesebb hús-, tej-, tojás- és gluténszólista; javított árak (cl, gerezd), angol „mindig itthon” mező, rövidebb családi üzenet, biztonságosabb visszavonás; az AI-válasz elforgatáskor sem vész el; márka és fotó a termékekhez; részletes súgó.
+- **7.1** – Súgó az appban.
+- **7.0** – Mintaadatok, kalória a listán, fájlba mentés, négy fül.
+
+### Dokumentáció
 
 [Felhasználói kézikönyv](FELHASZNALOI_KEZIKONYV.md) · [Követelmények](REQUIREMENTS.md)
 
+---
+
 ## English
 
-- Shopping list grouped by supermarket section, with quantities, family-member tags and dictation
-- Weekly meals with calories, macros and estimated prices; “What can I cook from what I have?”
-- Gluten-, dairy-, lactose- and egg-free or vegetarian adaptation
-- Works offline; no account, ads or tracking
-- Hungarian and English interface, light and dark theme, home-screen widget
-- Family sharing by message, backup and restore to a file
-- Optional AI planner with your own Claude or ChatGPT API key
+<p>
+<img src="en-home.png" width="200" alt="Home">
+<img src="en-list.png" width="200" alt="Shopping list">
+<img src="en-meals.png" width="200" alt="Meals">
+<img src="en-details.png" width="200" alt="Meal details">
+</p>
 
-**Install:** download `ZoShop.apk` on your Android phone, open it and allow installs from that source. Play Protect may warn you because the app does not come from the Play Store. The app offers later versions itself.
+*Screenshots use sample data.*
+
+### What is it for?
+
+ZoShop keeps in one place what a family works out every week: what to cook, what to buy for it, who asked for what, and roughly what it costs. There is no account and no server: the data lives on the phone and the list works offline.
+
+### Features
+
+**Shopping list**
+- Items grouped by supermarket section, in walking order, on coloured cards
+- Free typing (“2x milk, 500g minced meat and bread”) or dictation
+- Tags for who asked: Dad, Mum, Kids
+- Tap to tick, swipe left to delete, with undo
+- Estimated price and calories per item, estimated total
+- Your own brand and a small photo per product
+- Buying tips, where available: published Hungarian food authority taste tests (with the year)
+- Past trips, added again with one tap
+
+**Weekly meals**
+- 28 built-in meals with calories, macros and estimated price
+- Amounts scale to your family
+- Own recipes, edit built-in ones, swap ingredients
+- “What can I cook from what I have?”
+- Vegetarian, dairy-, lactose-, egg- and gluten-free adaptation
+
+**Family**
+- Send the list as a message and merge it on the other phone
+- Back up to a file and restore
+- Home-screen widget
+- Hungarian and English interface, light and dark theme, choice of colours
+
+**AI planner (optional)**
+- With your own Claude or ChatGPT API key
+- Tappable wishes, free text or dictation
+- You review the list before it is added
+
+### Install
+
+1. On your Android phone open the [download link](https://github.com/zgabor11/zoshop/releases/latest/download/ZoShop.apk).
+2. Open the downloaded `ZoShop.apk`.
+3. If asked, allow installs from that source (browser or file manager).
+4. Play Protect may warn you because the app is not from the Play Store.
+
+The app offers later versions itself. It does not run on iPhone.
+
+### Five steps to your first week
+
+1. **Settings → Family:** number of adults and children.
+2. **Settings → Diet:** anything to avoid.
+3. **Meals:** pick the week's meals, then **Add ingredients to list**.
+4. **List:** add what else you need; tap items off in the shop.
+5. **Finish trip.**
+
+### FAQ
+
+**Does it need the internet?** Not for the list and meals. Yes for update checks and the AI planner; dictation depends on your phone's speech recogniser.
+
+**Do two phones sync by themselves?** No. Sharing is by message.
+
+**How accurate are the prices?** Rough estimates, starting from Hungarian statistics office national averages of November 2026 where available. They are in forints.
+
+**Can I rely on the free-from labels?** Not on their own if you have an allergy: they come from ingredient names, so always read the packaging.
+
+**Is it paid?** The app is not. The AI provider bills calls made with your key.
+
+### What changed
+
+- **7.2** – Stricter free-from labels (none for unknown ingredients), fuller meat, dairy, egg and gluten word lists; fixed prices (cl, garlic cloves), English “always at home” field, shorter family message, safer undo; the AI answer survives rotation; brand and photo per product; detailed help.
+- **7.1** – Help inside the app.
+- **7.0** – Sample data, calories on the list, file backup, four tabs.
+
+### Documentation
 
 [User manual](USER_MANUAL.md) · [Requirements](REQUIREMENTS.md)
