@@ -31,7 +31,8 @@ A ZoShop egy helyen kezeli azt, amit a család hetente átgondol: mit főzzünk,
 - Jelölés, hogy ki kérte: Apa, Anya, Gyerek
 - Koppintásra pipa, balra húzásra törlés, visszavonással
 - Becsült ár és kalória tételenként, becsült végösszeg
-- Termékenként saját márka és kis fotó
+- Termékenként saját márka és kis fotó, fotó híján alapikon
+- Metrikus vagy angolszász mértékegység; forint, euró, dollár vagy font
 - Vásárlási tanács, ahol van: közzétett Nébih-kóstolótesztek eredménye (évszámmal)
 - Korábbi vásárlások, egy koppintással újra a listára
 
@@ -84,6 +85,7 @@ A későbbi verziókat az app maga ajánlja fel. iPhone-on nem fut.
 
 ### Változások
 
+- **7.3** – Választható mértékegység és pénznem, alapikonok a termékekhez.
 - **7.2** – Szigorúbb mentes jelölés (ismeretlen hozzávalónál nincs címke), teljesebb hús-, tej-, tojás- és gluténszólista; javított árak (cl, gerezd), angol „mindig itthon” mező, rövidebb családi üzenet, biztonságosabb visszavonás; az AI-válasz elforgatáskor sem vész el; márka és fotó a termékekhez; részletes súgó.
 - **7.1** – Súgó az appban.
 - **7.0** – Mintaadatok, kalória a listán, fájlba mentés, négy fül.
@@ -133,7 +135,8 @@ ZoShop keeps in one place what a family works out every week: what to cook, what
 - Tags for who asked: Dad, Mum, Kids
 - Tap to tick, swipe left to delete, with undo
 - Estimated price and calories per item, estimated total
-- Your own brand and a small photo per product
+- Your own brand and a small photo per product, with a default icon otherwise
+- Metric or US units; forints, euros, dollars or pounds
 - Buying tips, where available: published Hungarian food authority taste tests (with the year)
 - Past trips, added again with one tap
 
@@ -178,7 +181,7 @@ The app offers later versions itself. It does not run on iPhone.
 
 **Do two phones sync by themselves?** No. Sharing is by message.
 
-**How accurate are the prices?** Rough estimates, starting from Hungarian statistics office national averages of November 2026 where available. They are in forints.
+**How accurate are the prices?** Rough estimates, starting from Hungarian statistics office national averages of November 2026 where available. They are in forints, and can be shown in euros, dollars or pounds.
 
 **Can I rely on the free-from labels?** Not on their own if you have an allergy: they come from ingredient names, so always read the packaging.
 
@@ -186,6 +189,7 @@ The app offers later versions itself. It does not run on iPhone.
 
 ### What changed
 
+- **7.3** – Choice of units and currency, default product icons.
 - **7.2** – Stricter free-from labels (none for unknown ingredients), fuller meat, dairy, egg and gluten word lists; fixed prices (cl, garlic cloves), English “always at home” field, shorter family message, safer undo; the AI answer survives rotation; brand and photo per product; detailed help.
 - **7.1** – Help inside the app.
 - **7.0** – Sample data, calories on the list, file backup, four tabs.

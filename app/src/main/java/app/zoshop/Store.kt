@@ -34,6 +34,10 @@ data class State(
     val headers: Boolean = false,
     val theme: Theme = Theme.SYSTEM,
     val language: Language = Language.SYSTEM,
+    val imperial: Boolean = false,
+    val currency: Currency = Currency.HUF,
+    /** A kézzel átírt árfolyamok, forintban. */
+    val rates: Map<Currency, Double> = emptyMap(),
     val accent: Accent = Accent.GREEN,
     /** Polcsor -> a választott szín sorszáma a palettán. */
     val colors: Map<Section, Int> = emptyMap(),

@@ -14,7 +14,7 @@ fun portions(f: Family): Double = f.adults + 0.6 * f.kids
 fun forWhom(f: Family): String = t("${f.adults + f.kids} főre (${f.adults} felnőtt, ${f.kids} gyerek)", "${f.adults + f.kids} people (${f.adults} adults, ${f.kids} kids)")
 
 fun amounts(meal: Meal, f: Family): List<String> =
-    scale(meal, f.adults, f.kids).map { listOf(it.qtyText, shown(it.name).lowercase()).filter(String::isNotEmpty).joinToString(" ") }
+    scale(meal, f.adults, f.kids).map { listOf(it.shownQty, shown(it.name).lowercase()).filter(String::isNotEmpty).joinToString(" ") }
 
 /** Az átírt sorokból recept; a változatlan sor megtartja az eredeti, kerekítetlen mennyiséget. */
 fun editedMeal(original: Meal, f: Family, text: String): Meal? {

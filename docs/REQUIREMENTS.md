@@ -1,4 +1,4 @@
-# ZoShop – követelmények · requirements (7.2)
+# ZoShop – követelmények · requirements (7.3)
 
 [Magyar](#magyar) · [English](#english)
 
@@ -37,6 +37,8 @@ Család (felnőttek és gyerekek) heti étkezésének és bevásárlásának ter
 - F8a. Termékenként márka és kis fotó (kamera vagy galéria), a fájlba mentés része; a családi üzenet csak a márkát viszi.
 
 **Ételek**
+- F8b. Metrikus vagy angolszász mértékegység és Ft, €, $, £ pénznem, átírható árfolyammal; a tárolt adat nem változik.
+- F8c. Saját fotó híján a termék fajtájára utaló ikon.
 - F9. Beépített ételek és saját receptek, a család létszámára számolva.
 - F10. Tápérték egy felnőtt adagra, hozzávalók becsült ára.
 - F11. Hozzávaló cseréje és átírása, az eredeti visszaállítható; változatlan sor adagja nem módosul.
@@ -108,6 +110,8 @@ Planning a family's (adults and children) weekly meals and shopping on one or mo
 - F8a. Brand and small photo per product (camera or gallery), included in backups; family messages carry only the brand.
 
 **Meals**
+- F8b. Metric or US units and Ft, €, $, £ with an editable rate; stored data does not change.
+- F8c. An icon for the kind of product when there is no photo.
 - F9. Built-in meals and own recipes, scaled to the family.
 - F10. Nutrition per adult serving, estimated ingredient price.
 - F11. Swap and edit ingredients, restore the original; untouched lines keep their serving size.

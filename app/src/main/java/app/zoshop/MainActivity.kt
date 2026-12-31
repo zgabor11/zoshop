@@ -24,6 +24,7 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) take(intent)
         setContent {
             Lang.en = store.state.language.english
+            Units.apply(store.state)
             val dark = when (store.state.theme) {
                 Theme.LIGHT -> false
                 Theme.DARK -> true

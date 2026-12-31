@@ -25,6 +25,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -241,6 +243,7 @@ internal fun FamilyScreen(store: Store) {
             Language.entries.forEach { l -> FilterChip(selected = s.language == l, onClick = { store.update { it.copy(language = l) } }, label = { Text(l.label) }) }
         }
       }
+      Group(t("Mértékegység és pénznem", "Units and currency")) { UnitSettings(store) }
       Group(t("AI tervező", "AI planner")) { AiSettings() }
       Heading(t("Adatok", "Data"))
       Group(t("Családi megosztás", "Family sharing")) {
@@ -251,6 +254,27 @@ internal fun FamilyScreen(store: Store) {
       }
       Group(t("Biztonsági mentés", "Backup")) { BackupSection(store) }
       Group(t("Frissítés", "Updates")) { UpdatePrompt(manual = true) }
+    }
+}
+
+@Composable
+private fun UnitSettings(store: Store) {
+    val s = store.state
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FilterChip(selected = !s.imperial, onClick = { store.update { it.copy(imperial = false) } }, label = { Text(t("Metrikus (g, l)", "Metric (g, l)")) })
+        FilterChip(selected = s.imperial, onClick = { store.update { it.copy(imperial = true) } }, label = { Text(t("Angolszász (lb, fl oz)", "US (lb, fl oz)")) })
+    }
+    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Currency.entries.forEach { c -> FilterChip(selected = s.currency == c, onClick = { store.update { it.copy(currency = c) } }, label = { Text("${c.name} (${c.symbol})") }) }
+    }
+    if (s.currency != Currency.HUF) {
+        var rate by remember(s.currency) { mutableStateOf(s.rate(s.currency).toString()) }
+        OutlinedTextField(rate, { v ->
+            rate = v
+            v.replace(',', '.').toDoubleOrNull()?.takeIf { it > 0 && it.isFinite() }?.let { r -> store.update { it.copy(rates = it.rates + (s.currency to r)) } }
+        }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(t("1 ${s.currency.name} hány forint", "Forints per 1 ${s.currency.name}")) },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
+        Text(t("Alapértelmezés: MNB, 2026. december 30. Az árfolyam nem frissül magától.", "Default: Hungarian National Bank, 30 December 2026. The rate does not update itself."), style = MaterialTheme.typography.bodySmall)
     }
 }
 

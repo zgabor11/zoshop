@@ -50,6 +50,9 @@ fun toJson(s: State): JSONObject = JSONObject()
     .put("headers", s.headers)
     .put("theme", s.theme.name)
     .put("language", s.language.name)
+    .put("imperial", s.imperial)
+    .put("currency", s.currency.name)
+    .put("rates", JSONObject(s.rates.mapKeys { it.key.name }))
     .put("accent", s.accent.name)
     .put("colors", JSONObject(s.colors.mapKeys { it.key.name }))
     .put("own", JSONArray(s.own.map(::meal)))
@@ -73,6 +76,9 @@ fun fromJson(j: JSONObject): State {
         history = history?.keys()?.asSequence()?.associateWith { history.getInt(it) } ?: emptyMap(),
         headers = j.optBoolean("headers"),
         language = Language.valueOf(j.optString("language", Language.SYSTEM.name)),
+        imperial = j.optBoolean("imperial"),
+        currency = Currency.valueOf(j.optString("currency", Currency.HUF.name)),
+        rates = j.optJSONObject("rates")?.let { r -> r.keys().asSequence().associate { Currency.valueOf(it) to r.getDouble(it) } } ?: emptyMap(),
         theme = Theme.valueOf(j.optString("theme", Theme.SYSTEM.name)),
         accent = Accent.valueOf(j.optString("accent", Accent.GREEN.name)),
         colors = j.optJSONObject("colors")?.let { c -> c.keys().asSequence().associate { Section.valueOf(it) to c.getInt(it) } } ?: emptyMap(),

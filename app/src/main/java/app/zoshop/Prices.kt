@@ -52,6 +52,7 @@ fun priceOf(name: String, qty: Double?, unit: String): Int? {
 
 /** Kerekített, jelölten becsült összeg: a forintpontosság itt félrevezető lenne. */
 fun approx(forint: Int): String {
+    if (Units.currency != Currency.HUF) return t("kb. ", "approx. ") + money(forint)
     val rounded = if (forint < 1000) (forint + 5) / 10 * 10 else (forint + 50) / 100 * 100
     return t("kb. ", "approx. ") + "%,d".format(java.util.Locale.US, rounded).replace(',', ' ') + " Ft"
 }
@@ -62,7 +63,7 @@ fun totalPrice(items: List<Item>): Pair<Int, Int> {
     return known.sum() to known.size
 }
 
-fun priceNote() = t(
+fun priceNote(): String = t(
     "Az árak tájékoztatók: ahol van, KSH országos átlag (2026. november), a többi saját becslés. A bolti ár eltérhet.",
     "Prices are a rough guide: Hungarian statistics office national averages (November 2026) where available, otherwise our own estimates. Shop prices differ.",
-)
+) + if (Units.currency == Currency.HUF) "" else t(" Átváltva: 1 ${Units.currency.symbol} = ${Units.rate} Ft.", " Converted at 1 ${Units.currency.symbol} = ${Units.rate} Ft.")

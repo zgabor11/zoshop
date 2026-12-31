@@ -345,3 +345,64 @@ class OwnRecipeOrderTest {
         assertEquals(meals.size + 2, state.allMeals.size)
     }
 }
+
+class UnitsTest {
+    @org.junit.After fun reset() { Units.apply(State()); Lang.en = false }
+
+    private fun imperial() { Lang.en = true; Units.apply(State(imperial = true)) }
+
+    @Test fun typedUsUnitsAreStoredMetric() {
+        val items = parseList("2 lb potatoes\n8 oz cheese\n12 fl oz milk\n1 gal water")
+        assertEquals(listOf("kg", "g", "ml", "l"), items.map { it.unit })
+        assertEquals(listOf(0.907, 227.0, 355.0, 3.785), items.map { it.qty })
+        imperial()
+        assertEquals(listOf("2 lb", "8 oz", "12 fl oz", "4 qt"), items.map { it.shownQty })
+    }
+
+    @Test fun metricItemsAreShownInUsUnitsAndUnchangedOnesKeepTheirAmount() {
+        val flour = Item("Liszt", 500.0, "g")
+        imperial()
+        assertEquals("1.1 lb", flour.shownQty)
+        assertEquals(flour, keepQuantity(flour, parseLine(flour.display())!!.copy(section = flour.section)))
+        assertEquals("1.6 lb", stepped(flour, 1).shownQty)
+        assertEquals("500g Flour", Item("Liszt", 500.0, "g").let { Units.apply(State()); it.display() })
+    }
+
+    @Test fun unchangedRecipeSurvivesEditingInUsUnits() {
+        imperial()
+        val meal = meals.first()
+        val text = scale(meal, 2, 2).joinToString("\n") { it.display() }
+        assertEquals(meal, editedMeal(meal, Family(), text))
+    }
+
+    @Test fun pricesFollowTheCurrencyAndRate() {
+        assertEquals("kb. 9 600 Ft", approx(9600))
+        Units.apply(State(currency = Currency.EUR, rates = mapOf(Currency.EUR to 400.0)))
+        assertEquals("kb. 24,00 €", approx(9600))
+        Lang.en = true
+        assertEquals("approx. €24.00", approx(9600))
+    }
+
+    @Test fun settingsSurviveSaving() {
+        val state = State(imperial = true, currency = Currency.GBP, rates = mapOf(Currency.GBP to 440.0))
+        val back = readBackup(backupText(state))!!
+        assertEquals(state.imperial to state.rates, back.imperial to back.rates)
+        assertEquals(Currency.GBP, back.currency)
+    }
+}
+
+class IconTest {
+    @Test fun knownProductsGetTheirOwnIcon() {
+        val expected = mapOf(
+            "Tej" to "🥛", "Tejföl" to "🥣", "Kenyér" to "🍞", "Banán" to "🍌", "Vöröshagyma" to "🧅", "Fokhagyma" to "🧄",
+            "Paradicsom" to "🍅", "Tojás" to "🥚", "Sör" to "🍺", "Só" to "🧂", "Bor" to "🍷", "Ásványvíz" to "💧",
+            "Csirkemell" to "🍗", "Zöldborsó" to "🫛", "Trappista sajt" to "🧀",
+        )
+        expected.forEach { (name, icon) -> assertEquals(name, icon, iconFor(name, guessSection(name))) }
+    }
+
+    @Test fun unknownProductsFallBackToTheAisle() {
+        assertEquals("🛒", iconFor("Valami", Section.OTHER))
+        assertEquals("🥤", iconFor("Izotóniás", Section.DRINKS))
+    }
+}

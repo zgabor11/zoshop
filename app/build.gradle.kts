@@ -11,8 +11,8 @@ android {
         applicationId = "app.zoshop"
         minSdk = 29
         targetSdk = 36
-        versionCode = 17
-        versionName = "7.2"
+        versionCode = 18
+        versionName = "7.3"
         // Ide kerül az update.json címe; üresen az app nem keres frissítést. Lásd release.sh.
         buildConfigField("String", "UPDATE_URL", "\"${project.findProperty("updateUrl") ?: ""}\"")
     }

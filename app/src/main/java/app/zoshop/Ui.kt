@@ -38,6 +38,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
@@ -299,7 +301,9 @@ private fun ItemRow(item: Item, product: Product?, diets: Set<Diet>, toggle: () 
         Checkbox(checked = item.done, onCheckedChange = null, Modifier.padding(12.dp))
         val style = if (item.done) MaterialTheme.typography.titleMedium.copy(textDecoration = TextDecoration.LineThrough, color = MaterialTheme.colorScheme.outline)
         else MaterialTheme.typography.titleMedium
+        // A saját fotó felülírja az alapikont; az ikont a képernyőolvasó nem olvassa fel külön.
         if (!product?.photo.isNullOrEmpty()) Photo(product!!.photo, Modifier.padding(end = 10.dp).size(48.dp))
+        else Box(Modifier.padding(end = 10.dp).size(48.dp).clearAndSetSemantics {}, contentAlignment = Alignment.Center) { Text(iconFor(item.name, item.section), fontSize = 28.sp) }
         Column(Modifier.weight(1f).padding(vertical = 6.dp)) {
             Text(shown(item.name), style = style)
             if (!product?.brand.isNullOrEmpty()) Text(product!!.brand, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
@@ -317,7 +321,7 @@ private fun ItemRow(item: Item, product: Product?, diets: Set<Diet>, toggle: () 
             shown(item.tag), Modifier.background(tagColor(item.tag).copy(alpha = 0.18f), RoundedCornerShape(8.dp)).padding(horizontal = 8.dp, vertical = 2.dp),
             style = MaterialTheme.typography.labelMedium, color = tagColor(item.tag),
         )
-        if (item.qtyText.isNotEmpty()) Text(item.qtyText, style = style.copy(fontWeight = FontWeight.Bold), modifier = Modifier.padding(start = 8.dp))
+        if (item.qtyText.isNotEmpty()) Text(item.shownQty, style = style.copy(fontWeight = FontWeight.Bold), modifier = Modifier.padding(start = 8.dp))
         IconButton(onClick = edit) { Icon(Icons.Default.Edit, t("${shown(item.name)} módosítása", "Edit ${shown(item.name)}"), tint = MaterialTheme.colorScheme.outline) }
     }
 }
@@ -376,17 +380,16 @@ private fun AddBar(store: Store) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun EditSheet(store: Store, item: Item, remove: () -> Unit, close: () -> Unit) {
-    var line by remember(item.id) { mutableStateOf(listOf(item.qtyText, shown(item.name)).filter { it.isNotEmpty() }.joinToString(" ")) }
+    var line by remember(item.id) { mutableStateOf(listOf(item.shownQty, shown(item.name)).filter { it.isNotEmpty() }.joinToString(" ")) }
     var section by remember(item.id) { mutableStateOf(item.section) }
     var who by remember(item.id) { mutableStateOf(item.tag) }
     var brand by rememberSaveable(item.id) { mutableStateOf(store.state.product(item.name)?.brand.orEmpty()) }
     var photo by rememberSaveable(item.id) { mutableStateOf(store.state.product(item.name)?.photo.orEmpty()) }
     fun step(direction: Int) {
         val p = parseLine(line) ?: return
-        val unit = p.unit.ifEmpty { "x" }
-        val size = when (unit) { "g", "ml" -> 100.0; "kg", "l" -> 0.5; else -> 1.0 }
-        val qty = ((p.qty ?: 0.0) + direction * size).coerceAtLeast(size)
-        line = "${p.copy(qty = qty, unit = unit).qtyText} ${shown(p.name)}"
+        // A léptetés a mező tartalmából indul; változatlan mennyiségnél a tárolt, pontos értékből.
+        val next = stepped(keepQuantity(item, p), direction)
+        line = "${next.shownQty} ${shown(next.name)}"
     }
     ModalBottomSheet(onDismissRequest = close, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).navigationBarsPadding(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -416,7 +419,8 @@ private fun EditSheet(store: Store, item: Item, remove: () -> Unit, close: () ->
             }
             Button(
                 onClick = {
-                    parseLine(line)?.let { p ->
+                    parseLine(line)?.let { typed ->
+                        val p = keepQuantity(item, typed)
                         val changed = item.copy(name = p.name, qty = p.qty, unit = p.unit, section = section, tag = who)
                         store.update { s -> s.copy(items = s.items.map { if (it.id == item.id) changed else it }).withProduct(changed.name, Product(brand.trim(), photo)) }
                     }

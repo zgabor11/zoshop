@@ -56,6 +56,7 @@ class KosarWidget : GlanceAppWidget() {
         val store = Kosar.store(context)
         provideContent {
             Lang.en = store.state.language.english
+            Units.apply(store.state)
             GlanceTheme { Content(store.state.items.filter { !it.done }.sortedBy { it.section }, store.state.colors) }
         }
     }
@@ -79,7 +80,7 @@ class KosarWidget : GlanceAppWidget() {
                     ) {
                         val (day, night) = swatch(item.section, colors)
                         Box(GlanceModifier.size(10.dp).cornerRadius(5.dp).background(ColorProvider(Color(day), Color(night)))) {}
-                        Text(listOf(item.qtyText, shown(item.name)).filter { it.isNotEmpty() }.joinToString(" "), GlanceModifier.padding(start = 8.dp), style = text, maxLines = 1)
+                        Text(listOf(item.shownQty, shown(item.name)).filter { it.isNotEmpty() }.joinToString(" "), GlanceModifier.padding(start = 8.dp), style = text, maxLines = 1)
                     }
                 }
             }

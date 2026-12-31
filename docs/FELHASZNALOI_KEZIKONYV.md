@@ -1,4 +1,4 @@
-# ZoShop – felhasználói kézikönyv (7.2)
+# ZoShop – felhasználói kézikönyv (7.3)
 
 ## Tartalom
 1. [Telepítés és frissítés](#1-telepítés-és-frissítés)
@@ -60,6 +60,8 @@ A **Visszavonás** csak a törölt (vagy lezárt) tételeket hozza vissza; amit 
 **Szerkesztő.** A − és + gomb a mennyiséget lépteti (grammnál és millilitérnél 100-zal, kilónál és liternél 0,5-tel, egyébként 1-gyel). A szövegmezőben a név és a mennyiség is átírható. Alatta: kinek kell, melyik polcsor, és a **Mit érdemes venni?** tanács. Ahol márka is szerepel, az egy 2014–2018 közötti Nébih-teszt eredménye; a termék azóta változhatott.
 
 **Márka és fotó.** A szerkesztőben beírhatod a kedvelt márkát, és a **📷 Fotó** vagy **🖼 Galéria** gombbal kis képet tehetsz a termékhez, majd **Mentés**. A márka és a kép a listán a tétel mellett látszik, és legközelebb is ott lesz, ha ugyanazt a terméket veszed fel. A fotó a telefonon marad; a családi üzenettel csak a márka megy át (ha a másik telefonon még nincs beállítva), a fájlba mentés viszont a fotót is viszi.
+
+**Alapikonok.** Amíg nincs saját fotód, a tétel mellett a fajtájára utaló ikon látszik (például 🥛 🍞 🍌). Nem márkás termékfotó; a saját fotó felülírja.
 
 **Vásárlás kész.** A kosárban lévő tételek a korábbi vásárlások közé kerülnek (az utolsó 30 marad meg).
 
@@ -161,6 +163,7 @@ Nyomj hosszan a kezdőképernyőn → **Widgetek** → **ZoShop**. A widget a m�
 - **Család:** felnőttek és gyerekek száma.
 - **Étrend:** mentes beállítások; válogatósság (az AI veszi figyelembe); ami mindig van itthon (vesszővel).
 - **Megjelenés:** rendszer, világos vagy sötét téma; fő szín (a „Háttérkép” Android 12-től); polcsorszínek visszaállítása; polcsor-fejlécek a sima listában.
+- **Mértékegység és pénznem:** metrikus (g, l) vagy angolszász (lb, oz, fl oz, qt); Ft, €, $ vagy £. Az adatok nem változnak, csak a megjelenítés. Beírni bármelyik rendszerben lehet (pl. `2 lb krumpli`). Az árfolyam alapértéke a Magyar Nemzeti Bank 2026. december 30-i adata (1 € = 363,62 Ft, 1 $ = 342,75 Ft, 1 £ = 435,50 Ft), magától nem frissül, de átírható. A tápértékben a fehérje, szénhidrát és zsír grammban marad.
 - **Nyelv:** Auto, Magyar, English.
 - **AI tervező**, **Családi megosztás**, **Biztonsági mentés**, **Frissítés**.
 

@@ -1,4 +1,4 @@
-# ZoShop – user manual (7.2)
+# ZoShop – user manual (7.3)
 
 ## Contents
 1. [Install and update](#1-install-and-update)
@@ -60,6 +60,8 @@ There are four tabs: **Home**, **Meals**, **List**, **Settings**.
 **Editor.** − and + step the quantity (100 for g and ml, 0.5 for kg and l, otherwise 1). Name and quantity can be retyped. Below: who it is for, the section, and **What to buy**. Where a brand is named, it comes from a Hungarian food authority test of 2014–2018; the product may have changed.
 
 **Brand and photo.** In the editor you can type the brand you like and add a small picture with **📷 Camera** or **🖼 Gallery**, then **Save**. Both show next to the item, and again the next time you add that product. The photo stays on the phone; a family message carries only the brand (unless the other phone already has one), while a backup file includes the photo.
+
+**Default icons.** Until you add a photo, an icon for the kind of product is shown (for example 🥛 🍞 🍌). These are not brand photos; your own photo replaces them.
 
 **Finish trip** moves the basket to past trips (the last 30 are kept).
 
@@ -161,6 +163,7 @@ Long-press the home screen → **Widgets** → **ZoShop**. It shows what is stil
 - **Family:** adults and children.
 - **Diet:** free-from options; picky eating (used by the AI); always at home (comma separated).
 - **Appearance:** system, light or dark; accent colour (Wallpaper needs Android 12); reset aisle colours; aisle headers in the plain list.
+- **Units and currency:** metric (g, l) or US (lb, oz, fl oz, qt); Ft, €, $ or £. Only the display changes, not your data. You can type in either system (e.g. `2 lb potatoes`). Default rates are the Hungarian National Bank's of 30 December 2026 (1 € = 363.62 Ft, 1 $ = 342.75 Ft, 1 £ = 435.50 Ft); they do not update themselves but can be edited. Protein, carbs and fat stay in grams.
 - **Language**, **AI planner**, **Family sharing**, **Backup**, **Updates**.
 
 ## 14. Troubleshooting
