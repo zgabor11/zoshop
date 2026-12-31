@@ -32,7 +32,7 @@ Az app négy fülből áll: **Kezdőlap**, **Ételek**, **Lista**, **Beállítá
 5. **Vásárlás kész.**
 
 ## 3. Kezdőlap
-<img src="kep-kezdolap.png" width="240" alt="Kezdőlap">
+<img src="images/hu/home.png" width="240" alt="Kezdőlap">
 
 - **Bevásárlólista:** hány tétel van hátra és mennyi a becsült ára.
 - **Ételek a családnak:** a kijelölt ételek, és ételötlet az itthoniakból.
@@ -40,7 +40,7 @@ Az app négy fülből áll: **Kezdőlap**, **Ételek**, **Lista**, **Beállítá
 - **Család:** a létszám és az étrend, egy gombbal a Beállításokhoz.
 
 ## 4. Bevásárlólista
-<img src="kep-lista.png" width="240" alt="Bevásárlólista"> <img src="kep-szerkeszto.png" width="240" alt="Tétel szerkesztése">
+<img src="images/hu/list.png" width="240" alt="Bevásárlólista"> <img src="images/hu/edit.png" width="240" alt="Tétel szerkesztése">
 
 **Felépítés.** Fent a haladás („3 / 10 a kosárban”) és a becsült végösszeg, mögötte, hogy hány tételhez volt ár. A tételek polcsoronként kártyákon vannak: zöldség és gyümölcs, pékáru, tejtermék, hús és hal, tartós élelmiszer, fagyasztott, italok, háztartás, egyéb.
 
@@ -87,7 +87,7 @@ Amíg a Lista fül nyitva van, a kijelző nem kapcsol le.
 - Üres mezőnél a gomb mikrofon: mondd be a tételeket.
 
 ## 6. Heti ételek
-<img src="kep-etelek.png" width="240" alt="Heti ételek"> <img src="kep-reszletek.png" width="240" alt="Étel részletei">
+<img src="images/hu/meals.png" width="240" alt="Heti ételek"> <img src="images/hu/details.png" width="240" alt="Étel részletei">
 
 - Koppints egy ételre a kijelöléséhez.
 - **Minta:** Gyors hét, Magyaros hét, Glutén- és tejmentes hét, Húsmentes hét. A minta a kijelölést lecseréli.
@@ -118,12 +118,12 @@ Az ételek ilyenkor átalakítva jelennek meg, például:
 > **Allergia esetén:** a jelölés a hozzávalók nevéből készül, nem a termék összetevőlistájából. Mindig olvasd el a csomagolást.
 
 ## 8. Mi van itthon?
-<img src="kep-itthon.png" width="240" alt="Mi van itthon">
+<img src="images/hu/pantry.png" width="240" alt="Mi van itthon">
 
 A Kezdőlapon vagy az Ételek fülön: **Mit főzzek abból, ami itthon van?** Pipáld be az alapanyagokat. Az app legfeljebb hat ételt ajánl, azzal az eggyel kezdve, amelyhez a legkevesebb hiányzik. A **Hiányzók a listára** gomb felveszi őket.
 
 ## 9. AI tervező
-<img src="kep-ai.png" width="240" alt="AI tervező">
+<img src="images/hu/ai.png" width="240" alt="AI tervező">
 
 **Beállítás.** **Beállítások → AI tervező:** válassz Claude vagy ChatGPT szolgáltatót, írd vagy illeszd be a saját API-kulcsodat, majd **Kulcs mentése**. A mező ezután üres marad, és „✓ A kulcs el van mentve” látszik. A modell neve átírható.
 
@@ -155,7 +155,7 @@ A Kezdőlapon vagy az Ételek fülön: **Mit főzzek abból, ami itthon van?** P
 Nyomj hosszan a kezdőképernyőn → **Widgetek** → **ZoShop**. A widget a még meg nem vett tételeket mutatja. Tételre koppintva kipipálja, a címre koppintva megnyitja az appot.
 
 ## 13. Beállítások
-<img src="kep-beallitasok.png" width="240" alt="Beállítások"> <img src="kep-sugo.png" width="240" alt="Súgó">
+<img src="images/hu/settings.png" width="240" alt="Beállítások"> <img src="images/hu/help.png" width="240" alt="Súgó">
 
 - **Súgó:** témakörönként nyitható leírás az appban.
 - **Család:** felnőttek és gyerekek száma.

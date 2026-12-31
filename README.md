@@ -11,10 +11,10 @@
 ## Magyar
 
 <p>
-<img src="kep-kezdolap.png" width="200" alt="Kezdőlap">
-<img src="kep-lista.png" width="200" alt="Bevásárlólista">
-<img src="kep-etelek.png" width="200" alt="Heti ételek">
-<img src="kep-sotet.png" width="200" alt="Sötét téma">
+<img src="images/hu/home.png" width="200" alt="Kezdőlap">
+<img src="images/hu/list.png" width="200" alt="Bevásárlólista">
+<img src="images/hu/meals.png" width="200" alt="Heti ételek">
+<img src="images/hu/dark.png" width="200" alt="Sötét téma">
 </p>
 
 *A képek mintaadatokkal készültek.*
@@ -97,10 +97,10 @@ A későbbi verziókat az app maga ajánlja fel. iPhone-on nem fut.
 ## English
 
 <p>
-<img src="en-home.png" width="200" alt="Home">
-<img src="en-list.png" width="200" alt="Shopping list">
-<img src="en-meals.png" width="200" alt="Meals">
-<img src="en-details.png" width="200" alt="Meal details">
+<img src="images/en/home.png" width="200" alt="Home">
+<img src="images/en/list.png" width="200" alt="Shopping list">
+<img src="images/en/meals.png" width="200" alt="Meals">
+<img src="images/en/details.png" width="200" alt="Meal details">
 </p>
 
 *Screenshots use sample data.*

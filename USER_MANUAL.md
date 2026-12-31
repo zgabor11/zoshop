@@ -34,7 +34,7 @@ There are four tabs: **Home**, **Meals**, **List**, **Settings**.
 5. **Finish trip.**
 
 ## 3. Home
-<img src="en-home.png" width="240" alt="Home">
+<img src="images/en/home.png" width="240" alt="Home">
 
 - **Shopping list:** how many items are left and their estimated price.
 - **Family meals:** picked meals, and ideas from what you have.
@@ -42,7 +42,7 @@ There are four tabs: **Home**, **Meals**, **List**, **Settings**.
 - **Family:** headcount and diet, with a shortcut to Settings.
 
 ## 4. Shopping list
-<img src="en-list.png" width="240" alt="Shopping list"> <img src="en-edit.png" width="240" alt="Editing an item">
+<img src="images/en/list.png" width="240" alt="Shopping list"> <img src="images/en/edit.png" width="240" alt="Editing an item">
 
 **Layout.** At the top: progress (“3 / 10 in the basket”) and the estimated total, with the number of items that had a price. Items sit on cards by section: fruit and vegetables, bakery, dairy and chilled, meat and fish, pantry, frozen, drinks, household, other.
 
@@ -89,7 +89,7 @@ The screen stays on while the List tab is open.
 Common ingredients typed in English are recognised, so sections, prices and diets work for them.
 
 ## 6. Weekly meals
-<img src="en-meals.png" width="240" alt="Meals"> <img src="en-details.png" width="240" alt="Meal details">
+<img src="images/en/meals.png" width="240" alt="Meals"> <img src="images/en/details.png" width="240" alt="Meal details">
 
 - Tap a meal to pick it.
 - **Sample:** quick, Hungarian, gluten and dairy-free, or vegetarian week. It replaces your picks.
@@ -118,12 +118,12 @@ Cooking oil and fat are not counted (1 tbsp of oil is about 120 kcal).
 > **With an allergy:** labels come from ingredient names, not from a product's ingredient list. Always read the packaging.
 
 ## 8. What do you have?
-<img src="en-pantry.png" width="240" alt="What do you have">
+<img src="images/en/pantry.png" width="240" alt="What do you have">
 
 On Home or Meals: **What can I cook from what I have?** Tick your ingredients. Up to six meals are suggested, those missing least first. **Add missing to list** adds the rest.
 
 ## 9. AI planner
-<img src="en-ai.png" width="240" alt="AI planner">
+<img src="images/en/ai.png" width="240" alt="AI planner">
 
 **Set up.** **Settings → AI planner:** choose Claude or ChatGPT, enter your own API key, **Save key**. The field stays empty afterwards and a confirmation is shown. The model name can be changed.
 
@@ -155,7 +155,7 @@ On Home or Meals: **What can I cook from what I have?** Tick your ingredients. U
 Long-press the home screen → **Widgets** → **ZoShop**. It shows what is still to buy. Tap an item to tick it, tap the title to open the app.
 
 ## 13. Settings
-<img src="en-settings.png" width="240" alt="Settings"> <img src="en-help.png" width="240" alt="Help">
+<img src="images/en/settings.png" width="240" alt="Settings"> <img src="images/en/help.png" width="240" alt="Help">
 
 - **Help:** topics that open one at a time.
 - **Family:** adults and children.
