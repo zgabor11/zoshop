@@ -4,6 +4,17 @@ Családi bevásárlólista és heti menütervező Androidra. · Family shopping 
 
 **[Letöltés / Download ZoShop.apk](https://github.com/zgabor11/zoshop/releases/latest/download/ZoShop.apk)**
 
+## Képernyők · Screenshots
+
+<p>
+<img src="kep-kezdolap.png" width="240" alt="Kezdőlap · Home">
+<img src="kep-lista.png" width="240" alt="Bevásárlólista · Shopping list">
+<img src="kep-etelek.png" width="240" alt="Heti ételek, sötét téma · Meals, dark theme">
+<img src="kep-beallitasok.png" width="240" alt="Beállítások · Settings">
+</p>
+
+*Mintaadatok, magyar felület. · Sample data, Hungarian interface.*
+
 ## Magyar
 
 - Bevásárlólista bolti polcsorok szerint, mennyiséggel, családtag-jelöléssel, diktálással
