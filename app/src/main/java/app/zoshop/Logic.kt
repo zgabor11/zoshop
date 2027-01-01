@@ -29,6 +29,8 @@ data class Item(
     val updated: Long = 0,
     /** Ki tette a kosárba; üres, amíg nincs kipipálva vagy nincs név megadva. */
     val by: String = "",
+    /** Melyik bevásárlólistán van; üres az alaplista. */
+    val list: String = "",
 ) {
     val qtyText: String
         get() = qty?.let {
@@ -66,10 +68,16 @@ fun guessSection(name: String): Section {
     }?.second ?: Section.OTHER
 }
 
+/** A darab egységesen „x”, hogy a „2 db tej” és a „2x tej” összeadódjon. */
+private val unitAliases = mapOf(
+    "" to "x", "×" to "x", "db" to "x", "pcs" to "x", "pc" to "x", "csom" to "csomag", "pack" to "csomag", "packs" to "csomag",
+    "box" to "doboz", "boxes" to "doboz", "bottle" to "üveg", "bottles" to "üveg",
+)
+
 private val tagRegex = Regex("\\[([^\\]]{1,20})\\]")
 private val qtyRegex = Regex(
     // A szám után mértékegység vagy szóköz kell, így a „7up” és a „100% narancslé” név marad.
-    "^(\\d+/[1-9]\\d*|\\d+(?:[.,]\\d+)?)(?:\\s*(x|×|fl ?oz|lbs|lb|oz|cups|cup|pt|qt|gal|kg|dkg|g|ml|cl|dl|l|db|csomag|csom|doboz|üveg|fej|gerezd|szál|tekercs)(?![\\p{L}])\\s*|\\s+(?!%))(?=\\S)",
+    "^(\\d+/[1-9]\\d*|\\d+(?:[.,]\\d+)?)(?:\\s*(x|×|fl ?oz|lbs|lb|oz|cups|cup|pt|qt|gal|kg|dkg|g|ml|cl|dl|l|db|pcs|pc|packs|pack|boxes|box|bottles|bottle|csomag|csom|doboz|üveg|fej|gerezd|szál|tekercs)(?![\\p{L}])\\s*|\\s+(?!%))(?=\\S)",
     RegexOption.IGNORE_CASE,
 )
 
@@ -85,7 +93,7 @@ fun parseLine(raw: String, fallback: Section? = null): Item? {
     qtyRegex.find(s)?.let { m ->
         val parts = m.groupValues[1].replace(',', '.').split('/')
         qty = if (parts.size == 2) parts[0].toDouble() / parts[1].toDouble() else parts[0].toDouble()
-        unit = m.groupValues[2].lowercase().let { if (it == "" || it == "×") "x" else if (it == "csom") "csomag" else it }
+        unit = m.groupValues[2].lowercase().let { unitAliases[it] ?: it }
         imperialUnits[unit.replace(" ", "")]?.let { (metric, factor) ->
             qty = tidy(qty!! * factor, metric)
             unit = metric
@@ -123,7 +131,7 @@ fun merge(list: List<Item>, add: List<Item>): List<Item> {
     val out = list.toMutableList()
     var nextId = (out.maxOfOrNull { it.id } ?: 0) + 1
     for (item in add) {
-        val i = out.indexOfFirst { !it.done && fold(it.name) == fold(item.name) && it.unit == item.unit && it.tag == item.tag }
+        val i = out.indexOfFirst { !it.done && it.list == item.list && fold(it.name) == fold(item.name) && it.unit == item.unit && it.tag == item.tag }
         if (i < 0) out += item.copy(id = nextId++)
         else if (item.qty != null) out[i] = out[i].copy(qty = Math.round(((out[i].qty ?: 0.0) + item.qty) * 1000) / 1000.0)
     }

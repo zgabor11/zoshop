@@ -10,12 +10,12 @@ private fun <T> JSONArray?.map(f: (JSONObject) -> T): List<T> = if (this == null
 private fun JSONArray?.strings(): List<String> = if (this == null) emptyList() else List(length()) { getString(it) }
 
 private fun item(i: Item) = JSONObject().put("id", i.id).put("name", i.name).put("qty", i.qty ?: JSONObject.NULL)
-    .put("unit", i.unit).put("section", i.section.name).put("tag", i.tag).put("done", i.done).put("uid", i.uid).put("updated", i.updated).put("by", i.by)
+    .put("unit", i.unit).put("section", i.section.name).put("tag", i.tag).put("done", i.done).put("uid", i.uid).put("updated", i.updated).put("by", i.by).put("list", i.list)
 
 private fun item(o: JSONObject) = Item(
     o.getString("name"), if (o.isNull("qty")) null else o.getDouble("qty"), o.optString("unit"),
     Section.valueOf(o.getString("section")), o.optString("tag"), o.optBoolean("done"), o.optLong("id"),
-    o.optString("uid").ifEmpty { java.util.UUID.randomUUID().toString() }, o.optLong("updated"), o.optString("by").take(20),
+    o.optString("uid").ifEmpty { java.util.UUID.randomUUID().toString() }, o.optLong("updated"), o.optString("by").take(20), o.optString("list").take(30),
 )
 
 fun itemJson(i: Item): JSONObject = item(i)
@@ -33,15 +33,15 @@ private fun meal(o: JSONObject) = Meal(
 
 private fun products(map: Map<String, Product>, photos: Boolean): JSONObject = JSONObject().also { o ->
     map.forEach { (name, p) ->
-        val entry = JSONObject().put("brand", p.brand)
+        val entry = JSONObject().put("brand", p.brand).put("type", p.type)
         if (photos) entry.put("photo", p.photo).put("t", p.updated)
-        if (photos || p.brand.isNotEmpty()) o.put(name, entry)
+        if (photos || p.brand.isNotEmpty() || p.type.isNotEmpty()) o.put(name, entry)
     }
 }
 
 private fun products(o: JSONObject?): Map<String, Product> = o?.keys()?.asSequence()?.associateWith {
     val p = o.getJSONObject(it)
-    Product(p.optString("brand").take(60), safePhotoName(p.optString("photo")), p.optLong("t"))
+    Product(p.optString("brand").take(60), safePhotoName(p.optString("photo")), p.optLong("t"), p.optString("type").take(60))
 } ?: emptyMap()
 
 private fun longs(o: JSONObject?): Map<String, Long> = o?.keys()?.asSequence()?.associateWith { o.getLong(it) } ?: emptyMap()
@@ -64,6 +64,8 @@ fun toJson(s: State): JSONObject = JSONObject()
     .put("own", JSONArray(s.own.map(::meal)))
     .put("trips", JSONArray(s.trips.map { JSONObject().put("time", it.time).put("lines", JSONArray(it.lines)) }))
     .put("deleted", JSONObject(s.deleted))
+    .put("list", s.list)
+    .put("lists", JSONArray(s.lists))
     .put("products", products(s.products, true))
     .put("pantry", JSONArray(s.pantry.toList()))
     .put("wishes", JSONArray(s.wishes.toList()))
@@ -92,6 +94,8 @@ fun fromJson(j: JSONObject): State {
         own = j.optJSONArray("own").map(::meal),
         trips = j.optJSONArray("trips").map { Trip(it.getLong("time"), it.getJSONArray("lines").strings()) },
         deleted = longs(j.optJSONObject("deleted")),
+        list = j.optString("list"),
+        lists = j.optJSONArray("lists").strings(),
         products = products(j.optJSONObject("products")),
         pantry = j.optJSONArray("pantry").strings().toSet(),
         wishes = j.optJSONArray("wishes").strings().toSet(),
@@ -113,7 +117,7 @@ fun familyMessage(s: State, now: Long = System.currentTimeMillis()): String {
         .put("products", products(s.products.filterKeys { k -> s.items.any { fold(it.name) == k } }, false))
     val bytes = java.io.ByteArrayOutputStream()
     GZIPOutputStream(bytes).use { it.write(json.toString().toByteArray()) }
-    return t("Bevásárlólista", "Shopping list") + ":\n${export(s.items, false)}\n\n" + t("Oszd meg ezt az üzenetet a ZoShoppal:", "Share this message to ZoShop:") + "\n" +
+    return t("Bevásárlólista", "Shopping list") + ":\n${export(s.listItems, false)}\n\n" + t("Oszd meg ezt az üzenetet a ZoShoppal:", "Share this message to ZoShop:") + "\n" +
         FAMILY_PREFIX + Base64.getEncoder().encodeToString(bytes.toByteArray())
 }
 
@@ -149,7 +153,7 @@ fun mergeShared(mine: State, other: Shared): State {
         var i = items.indexOfFirst { it.uid == theirs.uid }
         // Ketten külön vették fel ugyanazt: egy tétel legyen, közös azonosítóval.
         if (i < 0) i = items.indexOfFirst {
-            !it.done && !theirs.done && fold(it.name) == fold(theirs.name) && it.unit == theirs.unit && it.tag == theirs.tag
+            !it.done && !theirs.done && it.list == theirs.list && fold(it.name) == fold(theirs.name) && it.unit == theirs.unit && it.tag == theirs.tag
         }
         if (i < 0) items += theirs.copy(id = nextId++)
         else {
@@ -160,11 +164,11 @@ fun mergeShared(mine: State, other: Shared): State {
     }
     val own = mine.own + other.own.filter { o -> mine.own.none { it.name == o.name } }
     // Ami nálam már be van állítva, marad.
-    val brands = other.brands.filter { mine.products[it.key]?.brand.isNullOrEmpty() }
+    val brands = other.brands.filter { mine.products[it.key]?.let { p -> p.brand.isEmpty() && p.type.isEmpty() } != false }
         .mapValues { (name, p) ->
             val old = mine.products[name]
             // Újabb időbélyeg, hogy a közös listára is felmenjen.
-            if (p.brand.isEmpty()) old ?: Product() else (old ?: Product()).copy(brand = p.brand, updated = if (old == null) 0 else old.updated + 1)
+            if (p.brand.isEmpty() && p.type.isEmpty()) old ?: Product() else (old ?: Product()).copy(brand = p.brand, type = p.type, updated = if (old == null) 0 else old.updated + 1)
         }
     return mine.copy(items = items.filter { (deleted[it.uid] ?: -1) < it.updated }, deleted = deleted, own = own, products = mine.products + brands)
 }

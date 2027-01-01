@@ -147,6 +147,17 @@ A **Részletek** alján ott az **Elkészítés**; a **Leírás átírása** gomb
 
 A recept a saját receptjei között jelenik meg, és a **saját** bevásárlólistáját készítheti el belőle. A listád, a beállításaid és a családi közös lista nem megy át. Akinek nincs ZoShopja, vagy már elment, annak **Küldés üzenetben**: olvasható receptet kap hozzávalókkal, elkészítéssel és a letöltési linkkel. Azonos nevű receptet nem ír felül.
 
+### Diktálás egyben, mentett listák, egységek
+**🎤** után sorold fel az egészet: „két kiló krumpli tej és tíz tojás” három tétel lesz. Ha valamit rosszul bont, mondj közé „és”-t.
+
+**Több lista:** a Kezdőlap **Listáim** kártyáján és a Lista fül tetején választasz. **Listák kezelése** (vagy Lista ⋮ → Listáim): új lista, a mostani mentése új néven, másik lista tételeinek **hozzáadása** vagy a mostani **lecserélése**, törlés. A közös családi listán a listák neve és tartalma a többieknél is megjelenik (üres lista akkor, amikor tétel kerül rá). A család minden telefonján legyen legalább 7.7-es verzió, különben a régebbi app egybemossa a listákat.
+
+**✨ AI** (Lista fül): mi hol szokott lenni, milyen típust vegyél, mivel helyettesíthető. A saját Claude- vagy ChatGPT-kulcsod kell hozzá; egy konkrét bolt elrendezését nem ismeri, a válaszát ellenőrizd.
+
+**Márka és típus:** a ceruzánál két külön mező, pl. márka „Szentkirályi”, típus/kiszerelés „szénsavmentes, 1,5 l”.
+
+**Mértékegység:** a tétel ceruzájánál válassz: db, kg, dkg, g, l, dl, ml, csomag, doboz, üveg.
+
 ## 8. Mi van itthon?
 <img src="images/hu/pantry.png" width="240" alt="Mi van itthon">
 

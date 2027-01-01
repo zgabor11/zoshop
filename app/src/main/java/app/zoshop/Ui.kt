@@ -57,6 +57,8 @@ fun App(store: Store, shared: String?, sharedDone: () -> Unit, keepScreenOn: (Bo
     var importing by rememberSaveable { mutableStateOf<String?>(null) }
     var menu by remember { mutableStateOf(false) }
     var pastTrips by remember { mutableStateOf(false) }
+    var savingList by remember { mutableStateOf(false) }
+    var savedLists by remember { mutableStateOf(false) }
     val context = LocalContext.current
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -80,11 +82,13 @@ fun App(store: Store, shared: String?, sharedDone: () -> Unit, keepScreenOn: (Bo
                         IconButton(onClick = { share(context, familyMessage(store.state)) }) { Icon(Icons.Default.Share, t("Megosztás a családdal", "Share with family")) }
                         IconButton(onClick = { menu = true }) { Icon(Icons.Default.MoreVert, t("Továbbiak", "More")) }
                         DropdownMenu(menu, { menu = false }) {
+                            DropdownMenuItem(text = { Text(t("Mentés új néven", "Save as a new list")) }, onClick = { menu = false; savingList = true })
+                            DropdownMenuItem(text = { Text(t("Listáim", "My lists")) }, onClick = { menu = false; savedLists = true })
                             DropdownMenuItem(text = { Text(t("Korábbi vásárlások", "Past trips")) }, onClick = { menu = false; pastTrips = true })
                             DropdownMenuItem(text = { Text(t("Lista beillesztése", "Paste a list")) }, onClick = { menu = false; importing = "" })
                             DropdownMenuItem(
                                 text = { Text(t("Sima lista küldése (Keep)", "Send plain list (Keep)")) },
-                                onClick = { menu = false; share(context, export(store.state.items, store.state.headers)) },
+                                onClick = { menu = false; share(context, export(store.state.listItems, store.state.headers)) },
                             )
                         }
                     }
@@ -112,6 +116,8 @@ fun App(store: Store, shared: String?, sharedDone: () -> Unit, keepScreenOn: (Bo
     }
     UpdatePrompt(manual = false)
     if (pastTrips) TripsDialog(store) { pastTrips = false }
+    if (savingList) NameListDialog(store, copy = true) { savingList = false }
+    if (savedLists) ListsDialog(store, { savedLists = false }) { tab = 2 }
     importing?.takeIf { INVITE_PREFIX in it }?.let { JoinDialog(store, it) { importing = null } }
     importing?.takeIf { RECIPE_PREFIX in it }?.let { RecipeImportDialog(store, it) { importing = null } }
     importing?.takeIf { INVITE_PREFIX !in it && RECIPE_PREFIX !in it }?.let { text ->
@@ -182,7 +188,8 @@ private fun ListScreen(store: Store, undoable: (String, () -> Unit) -> Unit) {
     var coloring by remember { mutableStateOf<Section?>(null) }
     var closed by rememberSaveable { mutableStateOf(listOf<String>()) }
     val haptic = LocalHapticFeedback.current
-    val items = store.state.items
+    val items = store.state.listItems
+    var asking by rememberSaveable { mutableStateOf(false) }
     val open = items.filter { !it.done }
     val done = items.filter { it.done }
     fun toggle(item: Item) {
@@ -192,6 +199,11 @@ private fun ListScreen(store: Store, undoable: (String, () -> Unit) -> Unit) {
     fun remove(item: Item) = undoable(t("${shown(item.name)} törölve", "${shown(item.name)} deleted")) { store.delete(item.id) }
 
     Column(Modifier.fillMaxSize()) {
+        Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Box(Modifier.weight(1f)) { ListChips(store) }
+            FilledTonalButton(onClick = { asking = true }) { Text("✨ AI") }
+        }
+        if (asking) AskDialog(store) { asking = false }
         if (items.isNotEmpty()) {
             Column(Modifier.padding(horizontal = 16.dp)) {
                 Text(t("${done.size} / ${items.size} a kosárban", "${done.size} / ${items.size} in the basket"), style = MaterialTheme.typography.labelLarge)
@@ -311,7 +323,8 @@ private fun ItemRow(item: Item, product: Product?, diets: Set<Diet>, toggle: () 
         Column(Modifier.weight(1f).padding(vertical = 6.dp)) {
             Text(shown(item.name), style = style)
             if (item.done && item.by.isNotEmpty()) Text("✓ ${shown(item.by)} · ${clock(item.updated)}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-            if (!product?.brand.isNullOrEmpty()) Text(product!!.brand, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
+            val wanted = listOf(product?.brand.orEmpty(), product?.type.orEmpty()).filter { it.isNotEmpty() }.joinToString(" · ")
+            if (wanted.isNotEmpty()) Text(wanted, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.tertiary)
             // A sorban csak a lényeg: mentes figyelmeztetés vagy tesztgyőztes; a teljes tanács a szerkesztőben.
             val tip = if (item.done) null else tipFor(item.name, diets)
             // Saját márka mellett a teszteredmény a szerkesztőben marad.
@@ -326,7 +339,10 @@ private fun ItemRow(item: Item, product: Product?, diets: Set<Diet>, toggle: () 
             shown(item.tag), Modifier.background(tagColor(item.tag).copy(alpha = 0.18f), RoundedCornerShape(8.dp)).padding(horizontal = 8.dp, vertical = 2.dp),
             style = MaterialTheme.typography.labelMedium, color = tagColor(item.tag),
         )
-        if (item.qtyText.isNotEmpty()) Text(item.shownQty, style = style.copy(fontWeight = FontWeight.Bold), modifier = Modifier.padding(start = 8.dp))
+        if (item.qtyText.isNotEmpty()) Text(
+            item.shownQty, style = style.copy(fontWeight = FontWeight.Bold),
+            modifier = Modifier.padding(start = 8.dp).background(MaterialTheme.colorScheme.secondaryContainer, RoundedCornerShape(12.dp)).padding(horizontal = 10.dp, vertical = 4.dp),
+        )
         IconButton(onClick = edit) { Icon(Icons.Default.Edit, t("${shown(item.name)} módosítása", "Edit ${shown(item.name)}"), tint = MaterialTheme.colorScheme.outline) }
     }
 }
@@ -346,7 +362,7 @@ private fun AddBar(store: Store) {
         store.add(lines.split(Regex(",(?!\\d)|\\n| és | and ")).mapNotNull { parseLine(it) }.map { if (it.tag.isEmpty()) it.copy(tag = tag) else it })
     }
     val speech = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
-        r.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()?.let(::add)
+        r.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()?.let { add(splitDictation(it).joinToString("\n")) }
         done()
     }
     Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)) {
@@ -376,6 +392,9 @@ private fun AddBar(store: Store) {
                             val i = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
                                 .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
                                 .putExtra(RecognizerIntent.EXTRA_LANGUAGE, t("hu-HU", "en-US"))
+                                // Felsorolás közben tarthasson szünetet (nem minden felismerő veszi figyelembe).
+                                .putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 3000L)
+                                .putExtra(RecognizerIntent.EXTRA_PROMPT, t("Sorold fel egyben, pl. két kiló krumpli, tej, tíz tojás", "Say it all at once, e.g. two kilos potatoes, milk, ten eggs"))
                             try { speech.launch(i) } catch (e: ActivityNotFoundException) {
                                 Toast.makeText(context, t("Nincs beszédfelismerő a telefonon.", "No speech recogniser on this phone."), Toast.LENGTH_SHORT).show()
                             }
@@ -398,6 +417,7 @@ private fun EditSheet(store: Store, item: Item, remove: () -> Unit, close: () ->
     var section by remember(item.id) { mutableStateOf(item.section) }
     var who by remember(item.id) { mutableStateOf(item.tag) }
     var brand by rememberSaveable(item.id) { mutableStateOf(store.state.product(item.name)?.brand.orEmpty()) }
+    var type by rememberSaveable(item.id) { mutableStateOf(store.state.product(item.name)?.type.orEmpty()) }
     var photo by rememberSaveable(item.id) { mutableStateOf(store.state.product(item.name)?.photo.orEmpty()) }
     fun step(direction: Int) {
         val p = parseLine(line) ?: return
@@ -412,7 +432,21 @@ private fun EditSheet(store: Store, item: Item, remove: () -> Unit, close: () ->
                 OutlinedTextField(line, { line = it }, Modifier.weight(1f).padding(horizontal = 8.dp), singleLine = true)
                 FilledTonalButton(onClick = { step(1) }, Modifier.size(56.dp), contentPadding = PaddingValues(0.dp)) { Text("+", style = MaterialTheme.typography.headlineSmall) }
             }
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                val current = parseLine(line)
+                unitChoices().forEach { unit ->
+                    FilterChip(selected = current?.unit?.ifEmpty { "x" } == unit, label = { Text(unitLabel(unit)) }, onClick = {
+                        val p = parseLine(line) ?: return@FilterChip
+                        val number = p.qty ?: 1.0
+                        val next = withUnit(keepQuantity(item, p), unit)
+                        // Angolszász egységnél a beírt számot a beolvasás váltja át.
+                        line = if (Units.imperial && unit in listOf("lb", "oz", "fl oz", "qt")) "${number.toString().removeSuffix(".0")} $unit ${shown(p.name)}"
+                        else "${next.shownQty} ${shown(next.name)}"
+                    })
+                }
+            }
             OutlinedTextField(brand, { brand = it.take(60) }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(t("Márka (nem kötelező)", "Brand (optional)")) })
+            OutlinedTextField(type, { type = it.take(60) }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(t("Típus / kiszerelés (pl. szénsavmentes, 1,5 l)", "Type / size (e.g. still, 1.5 l)")) })
             PhotoPicker(photo) { photo = it }
             tipFor(item.name, store.state.family.diets)?.let { tip ->
                 Card(Modifier.fillMaxWidth()) {
@@ -437,7 +471,7 @@ private fun EditSheet(store: Store, item: Item, remove: () -> Unit, close: () ->
                     parseLine(line)?.let { typed ->
                         val p = keepQuantity(item, typed)
                         val changed = item.copy(name = p.name, qty = p.qty, unit = p.unit, section = section, tag = who)
-                        store.update { s -> s.copy(items = s.items.map { if (it.id == item.id) changed else it }).withProduct(changed.name, Product(brand.trim(), photo)) }
+                        store.update { s -> s.copy(items = s.items.map { if (it.id == item.id) changed else it }).withProduct(changed.name, Product(brand.trim(), photo, type = type.trim())) }
                     }
                     close()
                 },

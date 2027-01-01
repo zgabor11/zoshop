@@ -120,7 +120,7 @@ fun applyRemote(s: State, changes: List<Change>, now: Long): State {
         }
         // Ketten külön vették fel ugyanazt: mindkét telefon a kisebb azonosítójút tartja meg.
         val twin = items.indexOfFirst {
-            !it.done && !theirs.done && fold(it.name) == fold(theirs.name) && it.unit == theirs.unit && it.tag == theirs.tag
+            !it.done && !theirs.done && it.list == theirs.list && fold(it.name) == fold(theirs.name) && it.unit == theirs.unit && it.tag == theirs.tag
         }
         when {
             twin < 0 -> items += theirs.copy(id = nextId++)
@@ -152,7 +152,7 @@ fun outgoingProducts(s: State, known: Map<String, Long>, key: String): List<Pair
     }
 
 fun productText(c: ProductChange, photo: ByteArray?): String {
-    val j = JSONObject().put("product", c.name).put("brand", c.product.brand).put("photo", c.product.photo)
+    val j = JSONObject().put("product", c.name).put("brand", c.product.brand).put("type", c.product.type).put("photo", c.product.photo)
     if (photo != null && photo.size <= MAX_PHOTO_BYTES) j.put("data", Base64.getEncoder().encodeToString(photo))
     return j.toString()
 }
@@ -163,7 +163,7 @@ fun readProduct(updated: Long, text: String): Pair<ProductChange, ByteArray?>? =
     val photo = safePhotoName(j.optString("photo"))
     val data = j.optString("data")
     val bytes = if (photo.isEmpty() || data.isEmpty() || data.length > MAX_PHOTO_BYTES * 2) null else Base64.getDecoder().decode(data)
-    ProductChange(j.getString("product").take(100), Product(j.optString("brand").take(60), photo, updated)) to bytes
+    ProductChange(j.getString("product").take(100), Product(j.optString("brand").take(60), photo, updated, j.optString("type").take(60))) to bytes
 } catch (e: Exception) {
     null
 }
@@ -178,7 +178,7 @@ fun applyProducts(s: State, changes: List<ProductChange>): State {
         else if (theirs.updated == 0L && mine.updated == 0L) {
             // A 7.5 előtt megadott adatoknak nincs idejük: ami a felhőben van, az nyer, a hiányzót a sajátom pótolja.
             // Ha így több lett, mint a felhőben, időbélyeget kap, és felmegy a többieknek is.
-            val both = Product(theirs.brand.ifEmpty { mine.brand }, theirs.photo.ifEmpty { mine.photo })
+            val both = Product(theirs.brand.ifEmpty { mine.brand }, theirs.photo.ifEmpty { mine.photo }, type = theirs.type.ifEmpty { mine.type })
             products[c.name] = if (both == theirs) theirs else both.copy(updated = 1)
         }
     }

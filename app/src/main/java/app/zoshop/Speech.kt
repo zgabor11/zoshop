@@ -25,7 +25,7 @@ fun speechLines(items: List<Item>): List<String> {
     if (open.isEmpty()) return listOf(t("A bevásárlólista üres.", "The shopping list is empty."))
     return listOf(t("A bevásárlólistán ${open.size} tétel van.", "${open.size} items on the shopping list.")) + open.map { i ->
         val qty = i.shownQty
-        val said = if (qty.endsWith("x")) t("${qty.dropLast(1)} darab", qty.dropLast(1)) else qty
+        val said = if (i.unit == "x" || i.unit == "db") t("${qty.substringBefore(' ')} darab", qty.substringBefore(' ')) else qty
         listOf(shown(i.name), said).filter { it.isNotEmpty() }.joinToString(", ") + "."
     }
 }

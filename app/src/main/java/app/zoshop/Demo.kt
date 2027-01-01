@@ -6,14 +6,14 @@ import java.util.UUID
 fun loadDemo(s: State, now: Long): State {
     if (s.demo.isNotEmpty()) return s
     // Meglévő tételhez nem adunk hozzá mennyiséget: a minta csak azt veszi fel, ami még nincs.
-    val have = s.items.map { fold(it.name) }.toSet()
+    val have = s.listItems.map { fold(it.name) }.toSet()
     var id = s.items.maxOfOrNull { it.id } ?: 0
     val items = parseList(sampleList).filter { fold(it.name) !in have }.map { withQuantity(it).copy(id = ++id, uid = UUID.randomUUID().toString()) }
     val chosen = sampleWeeks.first().second.filter { it !in s.chosen }
     val pantry = listOf("Paprika", "Paradicsom", "Vöröshagyma", "Tojás", "Rizs").filter { it !in s.pantry }
     val trip = Trip(now - 7 * 24 * 3600_000L, listOf("2x Tej", "1x Kenyér", "500g Csirkemell", "1 kg Alma"))
     return s.copy(
-        items = s.items + items,
+        items = s.items + items.map { it.copy(list = s.list) },
         chosen = s.chosen + chosen,
         pantry = s.pantry + pantry,
         trips = s.trips + trip,

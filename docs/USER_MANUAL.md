@@ -137,6 +137,17 @@ Cooking oil and fat are not counted (1 tbsp of oil is about 120 kcal).
 <tr><td align="center"><img src="images/en/diet.png" width="190" alt="Diet"><br><sub>Diet</sub></td></tr>
 </table>
 
+### Dictating, saved lists, units
+Tap **🎤** and say everything at once: “two kilos potatoes milk and ten eggs” becomes three items. If something splits wrongly, say “and” between items.
+
+**Several lists:** pick one on Home (**My lists**) or at the top of the List tab. **Manage lists** (or List ⋮ → My lists): new list, save the current one under a new name, **add** another list’s items or **replace** the current one, delete. On the shared family list the others see list names and contents (an empty list appears once it has an item). Every family phone needs version 7.7 or later, otherwise the older app mixes the lists.
+
+**✨ AI** (List tab): where things usually are, which kind to buy, substitutes. It needs your own Claude or ChatGPT key; it does not know a particular shop’s layout, so check its answers.
+
+**Brand and type:** two separate fields under the pencil, e.g. brand “Szentkirályi”, type/size “still, 1.5 l”.
+
+**Units:** tap an item’s pencil and pick pcs, kg, dkg, g, l, dl, ml, pack, box or bottle.
+
 ### Instructions and passing a recipe on
 At the bottom of **Details** is **How to make it**; **Edit instructions** writes your own, and an own recipe can have them from the start.
 

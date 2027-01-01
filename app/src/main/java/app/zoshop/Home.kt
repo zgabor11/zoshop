@@ -30,18 +30,23 @@ internal fun HomeScreen(store: Store, toMeals: () -> Unit, toList: () -> Unit, t
     val s = store.state
     var pantry by rememberSaveable { mutableStateOf(false) }
     var pastTrips by rememberSaveable { mutableStateOf(false) }
-    val open = s.items.filter { !it.done }
+    var savedLists by rememberSaveable { mutableStateOf(false) }
+    val open = s.listItems.filter { !it.done }
     val (sum, known) = totalPrice(open)
     // Naponta más ötlet; a gombbal tovább lehet lapozni.
     var skip by rememberSaveable { mutableIntStateOf(0) }
     val ideas = s.allMeals.map { adapt(it, s.family.diets) }.filter { it.name !in s.chosen }
     val idea = if (ideas.isEmpty()) null else ideas[(java.time.LocalDate.now().toEpochDay() + skip).mod(ideas.size)]
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Tile(t("🛒 Bevásárlólista", "🛒 Shopping list"), listHue) {
+        Tile(t("📋 Listáim", "📋 My lists"), listHue) {
+            ListChips(store)
+            OutlinedButton(onClick = { savedLists = true }, Modifier.fillMaxWidth().height(56.dp)) { Text(t("Listák kezelése", "Manage lists")) }
+        }
+        Tile("🛒 " + listTitle(s.list), listHue) {
             Text(if (open.isEmpty()) t("Üres", "Empty") else t("${open.size} tétel", "${open.size} items"), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
             if (known > 0) Text(approx(sum), style = MaterialTheme.typography.titleMedium)
             Button(onClick = toList, Modifier.fillMaxWidth().height(56.dp)) { Text(t("Lista megnyitása", "Open the list")) }
-            if (open.isNotEmpty()) ReadAloudButton(s.items)
+            if (open.isNotEmpty()) ReadAloudButton(s.listItems)
         }
         // A leggyakrabban vett dolgok; amíg nincs előzmény, néhány alapélelmiszer.
         val onList = open.map { fold(it.name) }.toSet()
@@ -88,6 +93,7 @@ internal fun HomeScreen(store: Store, toMeals: () -> Unit, toList: () -> Unit, t
         }
     }
     if (pantry) PantrySheet(store, toList) { pantry = false }
+    if (savedLists) ListsDialog(store, { savedLists = false }, toList)
     if (pastTrips) TripsDialog(store) { pastTrips = false }
 }
 

@@ -73,7 +73,17 @@ private fun imperialView(qty: Double, unit: String): Imperial? {
 val Item.shownQty: String
     get() {
         val v = if (Units.imperial) qty?.let { imperialView(it, unit) } else null
-        if (v == null) return qtyText
+        if (v == null) {
+            val number = qtyText.removeSuffix("x").substringBefore(' ')
+            return when {
+                qty == null -> ""
+                unit == "x" || unit == "db" -> "$number ${t("db", "pcs")}"
+                Lang.en && unit == "csomag" -> "$number pack"
+                Lang.en && unit == "doboz" -> "$number box"
+                Lang.en && unit == "üveg" -> "$number bottle"
+                else -> qtyText
+            }
+        }
         val digits = if (v.unit == "lb" || v.unit == "qt") 100.0 else 10.0
         val rounded = Math.round(v.value * digits) / digits
         val n = if (rounded % 1.0 == 0.0) rounded.toLong().toString() else rounded.toString()
@@ -91,6 +101,30 @@ fun stepped(item: Item, direction: Int): Item {
     }
     val size = when (unit) { "g", "ml" -> 100.0; "kg", "l" -> 0.5; else -> 1.0 }
     return item.copy(qty = (qty + direction * size).coerceAtLeast(size), unit = unit)
+}
+
+/** A szerkesztőben választható egységek. */
+fun unitChoices(): List<String> = if (Units.imperial) listOf("x", "lb", "oz", "fl oz", "qt", "csomag", "doboz", "üveg")
+else listOf("x", "kg", "dkg", "g", "l", "dl", "ml", "csomag", "doboz", "üveg")
+
+fun unitLabel(unit: String): String = when (unit) {
+    "x" -> t("db", "pcs")
+    "csomag" -> t("csomag", "pack")
+    "doboz" -> t("doboz", "box")
+    "üveg" -> t("üveg", "bottle")
+    else -> unit
+}
+
+private val sizes = mapOf("g" to 1.0, "dkg" to 10.0, "kg" to 1000.0, "ml" to 1.0, "cl" to 10.0, "dl" to 100.0, "l" to 1000.0)
+private val weights = setOf("g", "dkg", "kg")
+
+/** Másik egység: tömegen és űrtartalmon belül átszámol (500 g = 0,5 kg), különben a szám marad. */
+fun withUnit(item: Item, unit: String): Item {
+    val qty = item.qty ?: 1.0
+    val from = sizes[item.unit]
+    val to = sizes[unit]
+    val convert = from != null && to != null && (item.unit in weights) == (unit in weights)
+    return item.copy(qty = if (convert) Math.round(qty * from!! / to!! * 1000) / 1000.0 else qty, unit = unit)
 }
 
 /** Ha a kiírt mennyiség nem változott, az eredeti marad: az átváltás kerekítése ne módosítsa. */

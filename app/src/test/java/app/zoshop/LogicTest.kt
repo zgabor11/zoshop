@@ -31,7 +31,7 @@ class LogicTest {
 
     @Test fun mergesAndExportsInShopOrder() {
         val l = merge(emptyList(), parseList("2x tej\nbanán\n1x tej"))
-        assertEquals("Banán\n3x Tej", export(l, false))
+        assertEquals("Banán\n3 db Tej", export(l, false))
         assertEquals(2, l.map { it.id }.toSet().size)
     }
 
@@ -231,7 +231,7 @@ class LanguageTest {
         val milk = parseLine("2x milk [Kids]")!!
         assertEquals("Tej", milk.name)
         assertEquals("Gyerek", milk.tag)
-        assertEquals("2x Milk [Kids]", milk.display())
+        assertEquals("2 pcs Milk [Kids]", milk.display())
         assertEquals("Gluténmentes spagetti", canonical("Gluten-free spaghetti"))
         assertTrue(!Diet.DAIRY_FREE.accepts("Cheddar cheese") && Diet.DAIRY_FREE.accepts("Plant milk"))
         meals.flatMap { it.ingredients }.forEach { assertTrue(it.name, shown(it.name) != it.name || it.name in listOf("Bulgur", "Tofu", "Mozzarella")) }
@@ -473,6 +473,47 @@ class SyncTest {
         assertEquals("Lecsó (2)", other.own.single().name)
         assertTrue(addRecipe(State(), meals.first()).own.isEmpty())
         listOf("", "HKR1:", "HKR1:nem", "szia").forEach { assertTrue(it, readRecipe(it) == null) }
+    }
+
+    @Test fun dictationInOneBreathIsSplit() {
+        fun said(text: String) = splitDictation(text).mapNotNull { parseLine(it) }.map { it.line() }
+        assertEquals(listOf("2 kg Krumpli", "Tej", "10x Tojás"), said("két kiló krumpli tej és tíz tojás"))
+        assertEquals(listOf("Tej", "Kenyér", "Vaj", "Sajt"), said("tej kenyér vaj sajt"))
+        assertEquals(listOf("500g Darált hús", "1,5 l Tej", "Toast kenyér"), said("500 g darált hús másfél liter tej toast kenyér"))
+        assertEquals(listOf("3 doboz Passzírozott paradicsom", "Görög joghurt"), said("három doboz passzírozott paradicsom görög joghurt"))
+        assertEquals(listOf("2x Barna kenyér", "Alma"), said("2 darab barna kenyér, alma"))
+    }
+
+    @Test fun namedListsAreSeparateAndShared() {
+        val main = State(items = parseList("2x tej\nalma").mapIndexed { i, it -> it.copy(id = i + 1L, uid = "m$i", updated = 1) })
+        val s = copyList(main, "Hétvége")
+        assertEquals(listOf("", "Hétvége"), s.listNames)
+        assertEquals(4, s.items.map { it.id }.toSet().size)
+        assertEquals(2, s.listItems.size)
+        val weekend = addList(s, "Hétvége")
+        assertEquals(listOf("4x Tej", "Alma"), loadList(weekend, "", false).listItems.map { it.line() })
+        assertEquals(listOf("2x Tej", "Alma"), loadList(weekend, "", true).listItems.map { it.line() })
+        assertEquals(listOf(""), deleteList(weekend, "Hétvége").listNames)
+        assertEquals(weekend.lists, fromJson(toJson(weekend)).lists)
+        // A családtag a tételekkel együtt a lista nevét is megkapja.
+        val theirs = mergeShared(State(), readFamily(familyMessage(stamp(main, s, 5), 10))!!)
+        assertEquals(listOf("", "Hétvége"), theirs.listNames)
+    }
+
+    @Test fun brandAndSizeAreSeparateAndShared() {
+        val mine = stamp(State(), State().withProduct("Ásványvíz", Product("Szentkirályi", type = "1,5 l")), 5)
+        val p = fromJson(toJson(mine)).product("Ásványvíz")!!
+        assertEquals("Szentkirályi" to "1,5 l", p.brand to p.type)
+        assertEquals("1,5 l", readProduct(5, productText(ProductChange("asvanyviz", p), null))!!.first.product.type)
+    }
+
+    @Test fun unitsCanBeChosen() {
+        assertEquals("x", parseLine("2 db tej")!!.unit)
+        assertEquals("2 db Tej", parseLine("2x tej")!!.display())
+        val flour = parseLine("500 g liszt")!!
+        assertEquals("0,5 kg Liszt", withUnit(flour, "kg").line())
+        assertEquals("500 l Liszt", withUnit(flour, "l").line())
+        unitChoices().forEach { assertEquals(it, parseLine(withUnit(flour, it).display())!!.unit) }
     }
 
     @Test fun veganNutFreeAndPorkFree() {

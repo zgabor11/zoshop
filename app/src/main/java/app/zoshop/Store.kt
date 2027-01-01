@@ -47,6 +47,9 @@ data class State(
     /** Termék (ékezet nélküli név) -> kedvelt márka és fotó. */
     val products: Map<String, Product> = emptyMap(),
     val trips: List<Trip> = emptyList(),
+    /** A kiválasztott bevásárlólista és a helyben felvett listanevek. */
+    val list: String = "",
+    val lists: List<String> = emptyList(),
     /** A „Mi van itthon?” ablakban bejelölt alapanyagok. */
     val pantry: Set<String> = emptySet(),
     /** Az AI tervezőben bepipált kérések. */
@@ -88,7 +91,7 @@ fun stamp(old: State, new: State, now: Long): State {
         // A hiányzó bejegyzés (pl. régi mentés visszaállítása) nem törlés; törölni csak kiürítve lehet.
         val p = new.products[name] ?: was!!
         // Változatlan adatnál a régi időbélyeg marad, akkor is, ha a szerkesztő új példányt adott vissza.
-        if (was != null && was.brand == p.brand && was.photo == p.photo) was else p.copy(updated = maxOf(now, (was?.updated ?: 0) + 1))
+        if (was != null && was.brand == p.brand && was.type == p.type && was.photo == p.photo) was else p.copy(updated = maxOf(now, (was?.updated ?: 0) + 1))
     }
     return new.copy(items = items, deleted = recent(new.deleted + gone, now), products = products)
 }
@@ -113,7 +116,7 @@ class Store(context: Context) {
         update { s ->
             val history = s.history.toMutableMap()
             items.forEach { history[it.name] = (history[it.name] ?: 0) + 1 }
-            s.copy(items = merge(s.items, items), history = history)
+            s.copy(items = merge(s.items, items.map { it.copy(list = s.list) }), history = history)
         }
     }
 
@@ -144,10 +147,10 @@ class Store(context: Context) {
     }
 
     fun finishTrip() {
-        val done = state.items.filter { it.done }
+        val done = state.listItems.filter { it.done }
         if (done.isEmpty()) return
         update { s ->
-            s.copy(items = s.items.filter { !it.done }, trips = (listOf(Trip(System.currentTimeMillis(), done.map { it.line() })) + s.trips).take(30))
+            s.copy(items = s.items.filter { !it.done || it.list != s.list }, trips = (listOf(Trip(System.currentTimeMillis(), done.map { it.line() })) + s.trips).take(30))
         }
     }
 
@@ -159,7 +162,7 @@ class Store(context: Context) {
 
     /** A leggyakrabban vett, most nem a listán lévő dolgok. */
     fun suggestions(typed: String): List<String> {
-        val onList = state.items.filter { !it.done }.map { fold(it.name) }.toSet()
+        val onList = state.listItems.filter { !it.done }.map { fold(it.name) }.toSet()
         val q = fold(typed)
         return state.history.entries.sortedByDescending { it.value }.map { it.key }
             .filter { fold(it) !in onList && fold(it).contains(q) }.take(8)
