@@ -148,7 +148,7 @@ Folders: `app/` the app and its tests, `docs/` manuals and images, `scripts/` re
 
 ### Documentation
 
-[User manual](docs/USER_MANUAL.md) · [Requirements](docs/REQUIREMENTS.md)
+[User manual](docs/USER_MANUAL.md) · [Requirements](docs/REQUIREMENTS.md) · [Architecture and diagrams](docs/ARCHITECTURE.md)
 
 ---
 
@@ -292,5 +292,5 @@ Mappák: `app/` az alkalmazás és a tesztek, `docs/` leírások és képek, `sc
 
 ### Dokumentáció
 
-[Felhasználói kézikönyv](docs/FELHASZNALOI_KEZIKONYV.md) · [Követelmények](docs/REQUIREMENTS.md)
+[Felhasználói kézikönyv](docs/FELHASZNALOI_KEZIKONYV.md) · [Követelmények](docs/REQUIREMENTS.md) · [Architektúra és ábrák](docs/ARCHITECTURE.md#magyar)
 
