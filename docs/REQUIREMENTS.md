@@ -1,4 +1,4 @@
-# ZoShop – követelmények · requirements (7.3)
+# ZoShop – követelmények · requirements (7.9)
 
 [Magyar](#magyar) · [English](#english)
 
@@ -61,6 +61,7 @@ Planning a family's (adults and children) weekly meals and shopping on one or mo
 - F19. Claude or ChatGPT with your own key; the answer is added only after approval.
 - F20. A running request survives screen rotation.
 - F21. Update check at start and on demand.
+- Saved lists (7.9): named lists are templates that shopping never changes; their items are copied to the Shopping list without doubling; they can be renamed, copied, emptied and deleted; past trips can be named, dated and deleted.
 
 ### Non-functional requirements
 - **Offline:** list and meals work without internet.
@@ -146,6 +147,7 @@ Család (felnőttek és gyerekek) heti étkezésének és bevásárlásának ter
 - F19. Claude vagy ChatGPT saját kulccsal; a válasz csak jóváhagyás után kerül a listára.
 - F20. A folyamatban lévő kérés a képernyő elforgatását is túléli.
 - F21. Frissítés keresése induláskor és kézzel.
+- Mentett listák (7.9): a névvel ellátott listák sablonok, a vásárlás nem módosítja őket; tételeik duplázás nélkül másolhatók a Bevásárlólistára; átnevezhetők, másolhatók, kiüríthetők, törölhetők; a korábbi vásárlások elnevezhetők, dátumozhatók, törölhetők.
 
 ### Nem funkcionális követelmények
 - **Offline:** a lista és az ételek internet nélkül működnek.

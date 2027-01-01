@@ -154,7 +154,7 @@ Tap **🎤** and say everything at once: “two kilos potatoes milk and ten eggs
 
 **✨ AI** (List tab): where things usually are, which kind to buy, substitutes. It needs your own Claude or ChatGPT key; it does not know a particular shop’s layout, so check its answers. You can ask by voice (**🎤**): the spoken question is sent at once, the answer is read aloud, and **🎤 Continue by voice** carries on the conversation. Closing the window forgets it.
 
-**Buttons on the list:** the **basket** button on the left (a tick for items already in it: back to the list), **✕** deletes (with undo), pencil edits; the editor’s **✕** closes without changes. **🗑 Empty the list** deletes every item of the selected list after asking.
+**Buttons on the list:** the **basket** button on the left (**↩** for items already in it: back to the list), **✕** deletes (with undo), pencil edits; the editor’s **✕** closes without changes. **🗑 Empty the list** deletes every item of the Shopping list after asking; for a saved list use **Manage lists → Delete contents**.
 
 Items are alphabetical within each aisle.
 

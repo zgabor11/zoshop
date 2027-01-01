@@ -158,13 +158,13 @@ A család **minden telefonja legyen 7.9**: a régebbi verzió még kipipálhat �
 
 A **Listák kezelése** ablak tetején a **Bevásárlólista** áll (ebből vásárolsz), alatta a mentett listák. Egy mentett listára koppintva: **Megnyitás, szerkesztés**, **Hozzáadom ide: Bevásárlólista** (semmi nem törlődik), **Lecserélem: Bevásárlólista** (kiírja, mi törlődik, és második koppintást kér), **Átnevezés**, **Másolás**, **Tartalom törlése** (a lista megmarad) vagy törlés. A **Korábbi vásárlásoknál** nevet és dátumot adhatsz egy vásárlásnak (**Név, dátum**), vagy törölheted. A mentett lista betöltéskor változatlan marad. Alul: **+ Új üres mentett lista** és **A Bevásárlólista mentése**.
 
-![Mentett lista](images/hu/saved.png) Alul: **+ Üres lista**, **Másolat**.
+![Mentett lista](images/hu/saved.png)
 
 ![Listáim](images/hu/lists.png)
 
 **✨ AI** (Lista fül): mi hol szokott lenni, milyen típust vegyél, mivel helyettesíthető. A saját Claude- vagy ChatGPT-kulcsod kell hozzá; egy konkrét bolt elrendezését nem ismeri, a válaszát ellenőrizd. Szóban is kérdezhetsz (**🎤**): a kimondott kérdés azonnal elmegy, a választ az app felolvassa, és **🎤 Folytatom szóban** gombbal tovább beszélgethetsz. Az ablak bezárásával a beszélgetés törlődik.
 
-**Gombok a listán:** a bal oldali **kosár** gomb (a kosárban lévőnél pipa: vissza a listára), **✕** törlés (visszavonható), ceruza: szerkesztés; a szerkesztő **✕** gombja módosítás nélkül zár be. **🗑 Lista ürítése** a kiválasztott lista minden tételét törli, rákérdezés után.
+**Gombok a listán:** a bal oldali **kosár** gomb (a kosárban lévőnél **↩**: vissza a listára), **✕** törlés (visszavonható), ceruza: szerkesztés; a szerkesztő **✕** gombja módosítás nélkül zár be. **🗑 Lista ürítése** a Bevásárlólista minden tételét törli, rákérdezés után; mentett listán a **Listák kezelése → Tartalom törlése** való erre.
 
 A polcsorokon belül a tételek névsorban állnak.
 
