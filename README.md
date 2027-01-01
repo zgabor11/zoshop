@@ -58,7 +58,7 @@ ZoShop keeps in one place what a family works out every week: what to cook, what
 - Past trips, added again with one tap
 
 **Weekly meals**
-- 28 built-in meals with calories, macros and estimated price
+- 51 built-in meals with cooking instructions, calories, macros and estimated price
 - Amounts scale to your family
 - Own recipes, edit built-in ones, swap ingredients
 - “What can I cook from what I have?”
@@ -187,7 +187,7 @@ A ZoShop egy helyen kezeli azt, amit a család hetente átgondol: mit főzzünk,
 - Korábbi vásárlások, egy koppintással újra a listára
 
 **Heti ételek**
-- 28 beépített étel kalóriával, makrókkal és becsült árral
+- 51 beépített étel elkészítéssel, kalóriával, makrókkal és becsült árral
 - A mennyiségek a család létszámára szólnak
 - Saját receptek, a beépítettek átírása és hozzávalók cseréje
 - „Mit főzzek abból, ami itthon van?”
