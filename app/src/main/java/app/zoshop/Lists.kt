@@ -1,6 +1,7 @@
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+
 package app.zoshop
 
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -61,7 +62,7 @@ fun deleteList(s: State, name: String): State =
 @Composable
 internal fun ListChips(store: Store, picked: () -> Unit = {}) {
     val s = store.state
-    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         s.listNames.forEach { name ->
             val count = s.items.count { it.list == name && !it.done }
             FilterChip(selected = s.list == name, onClick = { store.update { it.copy(list = name) }; picked() }, label = { Text("${listTitle(name)} ($count)") })

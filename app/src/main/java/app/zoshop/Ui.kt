@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+
 package app.zoshop
 
 import android.content.ActivityNotFoundException
@@ -9,7 +11,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -386,7 +387,7 @@ private fun AddBar(store: Store) {
     Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)) {
         Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
             val suggestions = store.suggestions(text)
-            if (suggestions.isNotEmpty()) Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (suggestions.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 suggestions.forEach { s -> SuggestionChip(onClick = { add(s); text = "" }, label = { Text("+ ${shown(s)}") }) }
             }
             @OptIn(ExperimentalLayoutApi::class)
@@ -454,7 +455,7 @@ private fun EditSheet(store: Store, item: Item, remove: () -> Unit, close: () ->
                 OutlinedTextField(line, { line = it }, Modifier.weight(1f).padding(horizontal = 8.dp), singleLine = true)
                 FilledTonalButton(onClick = { step(1) }, Modifier.size(56.dp), contentPadding = PaddingValues(0.dp)) { Text("+", style = MaterialTheme.typography.headlineSmall) }
             }
-            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 val current = parseLine(line)
                 unitChoices().forEach { unit ->
                     FilterChip(selected = current?.unit?.ifEmpty { "x" } == unit, label = { Text(unitLabel(unit)) }, onClick = {
