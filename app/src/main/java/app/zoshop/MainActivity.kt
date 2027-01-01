@@ -6,13 +6,18 @@ import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
-import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.runtime.SideEffect
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import app.zoshop.data.Theme
+import app.zoshop.model.Lang
+import app.zoshop.model.Units
+import app.zoshop.ui.App
+import app.zoshop.ui.KosarTheme
 
 class MainActivity : ComponentActivity() {
     private var shared by mutableStateOf<String?>(null)

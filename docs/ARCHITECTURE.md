@@ -129,6 +129,18 @@ flowchart LR
   g --> u1
 ```
 
+### Code layout
+
+| Package | Content |
+|---|---|
+| `app.zoshop` | Entry points: activity, widget, install receiver |
+| `model/` | Rules and plain data logic: lists, quantities, diets, prices, language |
+| `data/` | Saved state, backup and share formats, product data |
+| `sync/` | The family's shared list |
+| `ai/` | AI planner and questions |
+| `ui/` | Screens and theme |
+| `update/` | Update check and install |
+
 ---
 
 ## Magyar
@@ -257,3 +269,15 @@ flowchart LR
   g --> u9
   g --> u1
 ```
+
+### A kód felépítése
+
+| Csomag | Tartalom |
+|---|---|
+| `app.zoshop` | Belépési pontok: activity, widget, telepítés-figyelő |
+| `model/` | Szabályok és tiszta adatlogika: listák, mennyiségek, étrend, árak, nyelv |
+| `data/` | Mentett állapot, mentés és megosztás formátuma, termékadatok |
+| `sync/` | A család közös listája |
+| `ai/` | AI tervező és kérdések |
+| `ui/` | Képernyők és téma |
+| `update/` | Frissítés keresése és telepítése |
