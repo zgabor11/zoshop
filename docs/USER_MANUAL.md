@@ -144,6 +144,10 @@ Tap **🎤** and say everything at once: “two kilos potatoes milk and ten eggs
 
 **✨ AI** (List tab): where things usually are, which kind to buy, substitutes. It needs your own Claude or ChatGPT key; it does not know a particular shop’s layout, so check its answers. The answer is also read aloud; the button stops or replays it.
 
+**Buttons on the list:** the **basket** button on the left (a tick for items already in it: back to the list), **✕** deletes (with undo), pencil edits; the editor’s **✕** closes without changes. **🗑 Empty the list** deletes every item of the selected list after asking.
+
+Items are alphabetical within each aisle.
+
 **Brand and type:** two separate fields under the pencil, e.g. brand “Szentkirályi”, type/size “still, 1.5 l”.
 
 **Units:** tap an item’s pencil and pick pcs, kg, dkg, g, l, dl, ml, pack, box or bottle.

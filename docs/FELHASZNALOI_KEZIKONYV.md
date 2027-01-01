@@ -154,6 +154,10 @@ A recept a saját receptjei között jelenik meg, és a **saját** bevásárlól
 
 **✨ AI** (Lista fül): mi hol szokott lenni, milyen típust vegyél, mivel helyettesíthető. A saját Claude- vagy ChatGPT-kulcsod kell hozzá; egy konkrét bolt elrendezését nem ismeri, a válaszát ellenőrizd. A választ az app fel is olvassa; a gombbal leállítható vagy újra elindítható.
 
+**Gombok a listán:** a bal oldali **kosár** gomb (a kosárban lévőnél pipa: vissza a listára), **✕** törlés (visszavonható), ceruza: szerkesztés; a szerkesztő **✕** gombja módosítás nélkül zár be. **🗑 Lista ürítése** a kiválasztott lista minden tételét törli, rákérdezés után.
+
+A polcsorokon belül a tételek névsorban állnak.
+
 **Márka és típus:** a ceruzánál két külön mező, pl. márka „Szentkirályi”, típus/kiszerelés „szénsavmentes, 1,5 l”.
 
 **Mértékegység:** a tétel ceruzájánál válassz: db, kg, dkg, g, l, dl, ml, csomag, doboz, üveg.

@@ -190,6 +190,7 @@ private fun ListScreen(store: Store, undoable: (String, () -> Unit) -> Unit) {
     val haptic = LocalHapticFeedback.current
     val items = store.state.listItems
     var asking by rememberSaveable { mutableStateOf(false) }
+    var clearing by rememberSaveable { mutableStateOf(false) }
     val open = items.filter { !it.done }
     val done = items.filter { it.done }
     fun toggle(item: Item) {
@@ -210,6 +211,7 @@ private fun ListScreen(store: Store, undoable: (String, () -> Unit) -> Unit) {
                 LinearProgressIndicator(progress = { done.size.toFloat() / items.size }, Modifier.fillMaxWidth().padding(top = 4.dp).height(8.dp))
                 val (sum, known) = totalPrice(items)
                 if (known > 0) Text(t("Becsült végösszeg: ${approx(sum)} ($known/${items.size} tétel)", "Estimated total: ${approx(sum)} ($known of ${items.size} items)"), style = MaterialTheme.typography.titleSmall)
+                TextButton(onClick = { clearing = true }) { Text(t("🗑 Lista ürítése", "🗑 Empty the list")) }
             }
         }
         if (items.isEmpty()) {
@@ -220,7 +222,7 @@ private fun ListScreen(store: Store, undoable: (String, () -> Unit) -> Unit) {
                 }
             }
         } else LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            open.groupBy { it.section }.toSortedMap().forEach { (section, list) ->
+            open.sortedBy { fold(shown(it.name)) }.groupBy { it.section }.toSortedMap().forEach { (section, list) ->
                 item(key = section.name) {
                     val folded = section.name in closed
                     SectionCard(
@@ -235,7 +237,7 @@ private fun ListScreen(store: Store, undoable: (String, () -> Unit) -> Unit) {
             if (done.isNotEmpty()) item(key = "done") {
                 Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(MaterialTheme.colorScheme.surfaceContainerLow)) {
                     Text(t("Kosárban · ${done.size}", "In basket · ${done.size}"), Modifier.padding(start = 16.dp, top = 12.dp), style = MaterialTheme.typography.titleMedium)
-                    done.forEach { item -> key(item.id) { SwipeRow(item, store.state.product(item.name), store.state.family.diets, { toggle(item) }, { remove(item) }) { editing = item.id } } }
+                    done.sortedBy { fold(shown(it.name)) }.forEach { item -> key(item.id) { SwipeRow(item, store.state.product(item.name), store.state.family.diets, { toggle(item) }, { remove(item) }) { editing = item.id } } }
                     Button(
                         onClick = { undoable(t("Vásárlás lezárva", "Trip finished")) { store.finishTrip() } },
                         Modifier.fillMaxWidth().padding(12.dp).height(52.dp),
@@ -257,6 +259,13 @@ private fun ListScreen(store: Store, undoable: (String, () -> Unit) -> Unit) {
             }
         }
     }
+    if (clearing) AlertDialog(
+        onDismissRequest = { clearing = false },
+        title = { Text(t("Kiüríted a listát?", "Empty the list?")) },
+        text = { Text(t("A(z) „${listTitle(store.state.list)}” lista mind a(z) ${items.size} tétele törlődik, a közös listán a családnál is.", "All ${items.size} items of “${listTitle(store.state.list)}” are deleted, on the shared list for your family too.")) },
+        confirmButton = { Button(onClick = { clearing = false; undoable(t("Lista kiürítve", "List emptied")) { store.update { s -> s.copy(items = s.items.filter { it.list != s.list }) } } }) { Text(t("Ürítés", "Empty")) } },
+        dismissButton = { TextButton(onClick = { clearing = false }) { Text(t("Mégse", "Cancel")) } },
+    )
     items.firstOrNull { it.id == editing }?.let { item -> EditSheet(store, item, { remove(item) }) { editing = null } }
 }
 
@@ -302,26 +311,36 @@ private fun SwipeRow(item: Item, product: Product?, diets: Set<Diet>, toggle: ()
                 contentAlignment = if (deleting) Alignment.CenterEnd else Alignment.CenterStart,
             ) { Icon(if (deleting) Icons.Default.Delete else Icons.Default.Check, null) }
         },
-    ) { ItemRow(item, product, diets, toggle, edit) }
+    ) { ItemRow(item, product, diets, toggle, remove, edit) }
 }
 
 /** A sor koppintásra pipál; a ceruza szerkeszt. */
 @Composable
-private fun ItemRow(item: Item, product: Product?, diets: Set<Diet>, toggle: () -> Unit, edit: () -> Unit) {
+private fun ItemRow(item: Item, product: Product?, diets: Set<Diet>, toggle: () -> Unit, remove: () -> Unit, edit: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainer)
             .toggleable(value = item.done, role = Role.Checkbox, onValueChange = { toggle() })
             .heightIn(min = 60.dp).padding(start = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Checkbox(checked = item.done, onCheckedChange = null, Modifier.padding(12.dp))
+        // A pipa helyén a kosár gomb: egy koppintás a kosárba, még egy vissza.
+        FilledTonalIconButton(onClick = toggle, Modifier.padding(start = 4.dp, end = 8.dp).size(48.dp)) {
+            if (item.done) Icon(Icons.Default.Check, t("${shown(item.name)} vissza a listára", "${shown(item.name)} back to the list"))
+            else Icon(Icons.Default.ShoppingCart, t("${shown(item.name)} a kosárba", "${shown(item.name)} to basket"))
+        }
         val style = if (item.done) MaterialTheme.typography.titleMedium.copy(textDecoration = TextDecoration.LineThrough, color = MaterialTheme.colorScheme.outline)
         else MaterialTheme.typography.titleMedium
         // A saját fotó felülírja az alapikont; az ikont a képernyőolvasó nem olvassa fel külön.
         if (!product?.photo.isNullOrEmpty()) Photo(product!!.photo, Modifier.padding(end = 10.dp).size(48.dp))
         else Box(Modifier.padding(end = 10.dp).size(48.dp).clearAndSetSemantics {}, contentAlignment = Alignment.Center) { Text(iconFor(item.name, item.section), fontSize = 28.sp) }
         Column(Modifier.weight(1f).padding(vertical = 6.dp)) {
-            Text(shown(item.name), style = style)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(shown(item.name), Modifier.weight(1f), style = style)
+                if (item.qtyText.isNotEmpty()) Text(
+                    item.shownQty, style = style.copy(fontWeight = FontWeight.Bold),
+                    modifier = Modifier.padding(start = 8.dp).background(MaterialTheme.colorScheme.secondaryContainer, RoundedCornerShape(12.dp)).padding(horizontal = 10.dp, vertical = 2.dp),
+                )
+            }
             if (item.done && item.by.isNotEmpty()) Text("✓ ${shown(item.by)} · ${clock(item.updated)}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
             val wanted = listOf(product?.brand.orEmpty(), product?.type.orEmpty()).filter { it.isNotEmpty() }.joinToString(" · ")
             if (wanted.isNotEmpty()) Text(wanted, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.tertiary)
@@ -339,11 +358,10 @@ private fun ItemRow(item: Item, product: Product?, diets: Set<Diet>, toggle: () 
             shown(item.tag), Modifier.background(tagColor(item.tag).copy(alpha = 0.18f), RoundedCornerShape(8.dp)).padding(horizontal = 8.dp, vertical = 2.dp),
             style = MaterialTheme.typography.labelMedium, color = tagColor(item.tag),
         )
-        if (item.qtyText.isNotEmpty()) Text(
-            item.shownQty, style = style.copy(fontWeight = FontWeight.Bold),
-            modifier = Modifier.padding(start = 8.dp).background(MaterialTheme.colorScheme.secondaryContainer, RoundedCornerShape(12.dp)).padding(horizontal = 10.dp, vertical = 4.dp),
-        )
-        IconButton(onClick = edit) { Icon(Icons.Default.Edit, t("${shown(item.name)} módosítása", "Edit ${shown(item.name)}"), tint = MaterialTheme.colorScheme.outline) }
+        Column {
+            IconButton(onClick = remove, Modifier.size(40.dp)) { Icon(Icons.Default.Close, t("${shown(item.name)} törlése", "Delete ${shown(item.name)}"), tint = MaterialTheme.colorScheme.outline) }
+            IconButton(onClick = edit, Modifier.size(40.dp)) { Icon(Icons.Default.Edit, t("${shown(item.name)} módosítása", "Edit ${shown(item.name)}"), tint = MaterialTheme.colorScheme.outline) }
+        }
     }
 }
 
@@ -427,6 +445,10 @@ private fun EditSheet(store: Store, item: Item, remove: () -> Unit, close: () ->
     }
     ModalBottomSheet(onDismissRequest = close, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).navigationBarsPadding(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(shown(item.name), Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
+                IconButton(onClick = close) { Icon(Icons.Default.Close, t("Bezárás módosítás nélkül", "Close without changes")) }
+            }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 FilledTonalButton(onClick = { step(-1) }, Modifier.size(56.dp), contentPadding = PaddingValues(0.dp)) { Text("−", style = MaterialTheme.typography.headlineSmall) }
                 OutlinedTextField(line, { line = it }, Modifier.weight(1f).padding(horizontal = 8.dp), singleLine = true)
