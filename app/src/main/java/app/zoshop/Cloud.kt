@@ -101,13 +101,15 @@ object Cloud {
             if (snapshot == null) return@addSnapshotListener
             val changes = ArrayList<Change>()
             val products = ArrayList<ProductChange>()
+            val lists = ArrayList<ListChange>()
             for (change in snapshot.documentChanges) {
                 if (change.type == DocumentChange.Type.REMOVED) continue
                 val doc = change.document
                 val updated = doc.getLong("t") ?: continue
                 known[doc.id] = updated
                 val text = unseal(family.key, doc.id, doc.getString("d").orEmpty()) ?: continue
-                if (!doc.id.startsWith(PRODUCT_PREFIX)) readChange(doc.id, updated, text)?.let { changes += it }
+                if (doc.id.startsWith(LIST_PREFIX)) readList(updated, text)?.let { lists += it }
+                else if (!doc.id.startsWith(PRODUCT_PREFIX)) readChange(doc.id, updated, text)?.let { changes += it }
                 else readProduct(updated, text)?.let { (product, bytes) ->
                     savePhotoBytes(product.product.photo, bytes)
                     products += product
@@ -115,7 +117,7 @@ object Cloud {
             }
             ready = true
             status = SyncStatus.ON
-            store?.receive(changes, products)
+            store?.receive(changes, products, lists)
             push()
         }
     }
@@ -130,6 +132,10 @@ object Cloud {
         outgoing(state, known).forEach { c ->
             known[c.uid] = c.updated
             collection.document(c.uid).set(mapOf("t" to c.updated, "d" to seal(family.key, c.uid, changeText(c))))
+        }
+        outgoingLists(state, known, family.key).forEach { (id, c) ->
+            known[id] = c.at
+            collection.document(id).set(mapOf("t" to c.at, "d" to seal(family.key, id, listText(c))))
         }
         outgoingProducts(state, known, family.key).forEach { (id, c) ->
             known[id] = c.product.updated

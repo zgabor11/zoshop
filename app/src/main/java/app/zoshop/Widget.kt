@@ -61,7 +61,7 @@ class KosarWidget : GlanceAppWidget() {
         provideContent {
             Lang.en = store.state.language.english
             Units.apply(store.state)
-            GlanceTheme { Content(store.state.listItems.filter { !it.done }.sortedBy { it.section }, store.state.colors) }
+            GlanceTheme { Content(store.state.items.filter { it.list.isEmpty() }.filter { !it.done }.sortedBy { it.section }, store.state.colors) }
         }
     }
 

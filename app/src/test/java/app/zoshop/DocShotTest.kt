@@ -67,10 +67,17 @@ class DocShotTest {
 
     private fun home(en: Boolean) { show(en, 0); shot(en, "home") }
     private fun list(en: Boolean) { show(en, 2); shot(en, "list") }
-    private fun edit(en: Boolean) { show(en, 2); rule.onNodeWithContentDescription(if (en) "Edit Milk" else "Tej módosítása").performClick(); shot(en, "edit") }
+    private fun edit(en: Boolean) { show(en, 2)
+        val pencil = if (en) "Edit Milk" else "Tej módosítása"
+        rule.onNode(androidx.compose.ui.test.hasScrollToNodeAction()).performScrollToNode(androidx.compose.ui.test.hasContentDescription(pencil))
+        rule.onNodeWithContentDescription(pencil).performClick(); shot(en, "edit") }
     private fun lists(en: Boolean) {
         show(en, 0) { s -> s.update { copyList(it, if (en) "Weekend" else "Hétvége") }; s.update { copyList(it, if (en) "Party" else "Buli") } }
         tap(if (en) "Manage lists" else "Listák kezelése"); shot(en, "lists")
+    }
+    private fun saved(en: Boolean) {
+        show(en, 2) { s -> s.update { copyList(it, if (en) "Weekly" else "Heti") }; s.update { it.copy(list = if (en) "Weekly" else "Heti") } }
+        shot(en, "saved")
     }
     private fun meals(en: Boolean) { show(en, 1); shot(en, "meals") }
     private fun details(en: Boolean) { show(en, 1); tap(if (en) "Details" else "Részletek"); shot(en, "details") }
@@ -171,6 +178,8 @@ class DocShotTest {
     @Test fun enQr() = qr(true)
     @Test fun huLists() = lists(false)
     @Test fun enLists() = lists(true)
+    @Test fun huSaved() = saved(false)
+    @Test fun enSaved() = saved(true)
     @Test fun huHome() = home(false)
     @Test fun huList() = list(false)
     @Test fun huEdit() = edit(false)

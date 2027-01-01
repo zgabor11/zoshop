@@ -1,10 +1,39 @@
 package app.zoshop
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class LogicTest {
+    @Test fun emptyListReachesTheOtherPhone() {
+        val mine = stamp(State(), State(lists = listOf("Havi")), 10)
+        val sent = outgoingLists(mine, emptyMap(), "k").single().second
+        val theirs = applyLists(State(), listOf(readList(sent.at, listText(sent))!!))
+        assertEquals(listOf("Havi"), theirs.lists)
+        val removed = outgoingLists(stamp(mine, mine.copy(lists = emptyList()), 20), emptyMap(), "k").single().second
+        assertEquals(emptyList<String>(), applyLists(theirs, listOf(removed)).lists)
+    }
+
+    @Test fun savedListCanBeRenamedCopiedAndCleared() {
+        val s = State(items = listOf(Item("Tej", 1.0, "x", Section.OTHER, uid = "a", id = 1, list = "Heti")), lists = listOf("Heti"))
+        assertEquals(listOf("Havi"), renameList(s, "Heti", "Havi").items.map { it.list })
+        assertEquals(listOf("Heti", "Buli"), duplicateList(s, "Heti", "Buli").items.map { it.list })
+        val empty = clearList(s, "Heti")
+        assertEquals(0, empty.items.size)
+        assertEquals(listOf("Heti"), empty.lists)
+    }
+
+    @Test fun shoppingNeverConsumesASavedList() {
+        val saved = Item("Tej", 1.0, "x", Section.OTHER, uid = "a", id = 1, list = "Heti", done = true)
+        val s = State(items = listOf(saved), list = "Heti")
+        assertFalse(s.listItems.single().done)
+        val next = toShopping(s, s.listItems)
+        assertEquals(saved, next.items.first())
+        assertEquals("", next.items.last().list)
+        assertFalse(next.items.last().done)
+    }
+
     @Test fun listNameReturnsAfterUpgrade() {
         val stale = State(items = listOf(Item("Tej", 1.0, "x", Section.OTHER, uid = "a", updated = 5)))
         val cloud = stale.items[0].copy(list = "Heti")

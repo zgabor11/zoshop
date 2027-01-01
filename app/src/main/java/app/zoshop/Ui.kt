@@ -77,7 +77,7 @@ fun App(store: Store, shared: String?, sharedDone: () -> Unit, keepScreenOn: (Bo
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(listOf("ZoShop", t("Ételek a családnak", "Family meals"), t("Bevásárlólista", "Shopping list"), t("Beállítások", "Settings"))[tab], fontWeight = FontWeight.Bold) },
+                title = { Text(listOf("ZoShop", t("Ételek a családnak", "Family meals"), listTitle(store.state.list), t("Beállítások", "Settings"))[tab], fontWeight = FontWeight.Bold) },
                 actions = {
                     if (tab == 2) {
                         IconButton(onClick = { share(context, familyMessage(store.state)) }) { Icon(Icons.Default.Share, t("Megosztás a családdal", "Share with family")) }
@@ -151,6 +151,9 @@ fun App(store: Store, shared: String?, sharedDone: () -> Unit, keepScreenOn: (Bo
 internal fun TripsDialog(store: Store, close: () -> Unit) {
     val trips = store.state.trips
     val dates = remember { SimpleDateFormat(t("MMMM d., EEEE", "EEEE, d MMMM"), Locale(t("hu", "en"))) }
+    // A törlés második koppintásra történik; a szerkesztett vásárlást az ideje azonosítja.
+    var sure by rememberSaveable { mutableStateOf<Long?>(null) }
+    var editing by rememberSaveable { mutableStateOf<Long?>(null) }
     AlertDialog(
         onDismissRequest = close,
         title = { Text(t("Korábbi vásárlások", "Past trips")) },
@@ -160,9 +163,16 @@ internal fun TripsDialog(store: Store, close: () -> Unit) {
                 items(trips, key = { it.time }) { trip ->
                     Card {
                         Column(Modifier.fillMaxWidth().padding(12.dp)) {
-                            Text(dates.format(Date(trip.time)), fontWeight = FontWeight.Bold)
+                            if (trip.name.isNotEmpty()) Text(trip.name, style = MaterialTheme.typography.titleMedium)
+                            Text(t("✓ Megvásárolva: ", "✓ Bought: ") + dates.format(Date(trip.time)), fontWeight = FontWeight.Bold)
                             Text(trip.lines.mapNotNull { parseLine(it) }.joinToString(", ") { it.display() }, style = MaterialTheme.typography.bodySmall)
                             TextButton(onClick = { store.add(trip.lines.mapNotNull { parseLine(it) }); close() }) { Text(t("Újra a listára", "Add again")) }
+                            FlowRow {
+                                TextButton(onClick = { editing = trip.time }) { Text(t("Név, dátum", "Name, date")) }
+                                TextButton(onClick = {
+                                    if (sure == trip.time) store.update { s -> s.copy(trips = s.trips.filter { it.time != trip.time }) } else sure = trip.time
+                                }) { Text(if (sure == trip.time) t("Biztos? Koppints újra", "Sure? Tap again") else t("Törlés", "Delete"), color = MaterialTheme.colorScheme.error) }
+                            }
                         }
                     }
                 }
@@ -170,6 +180,53 @@ internal fun TripsDialog(store: Store, close: () -> Unit) {
         },
         confirmButton = { TextButton(onClick = close) { Text(t("Bezárás", "Close")) } },
     )
+    trips.firstOrNull { it.time == editing }?.let { trip -> EditTrip(store, trip) { editing = null } }
+}
+
+/** Saját név és a vásárlás napja; a napon belüli idő megmarad. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun EditTrip(store: Store, trip: Trip, close: () -> Unit) {
+    var name by rememberSaveable { mutableStateOf(trip.name) }
+    var time by rememberSaveable { mutableStateOf(trip.time) }
+    var picking by rememberSaveable { mutableStateOf(false) }
+    val day = remember { SimpleDateFormat(t("yyyy. MM. dd.", "d MMM yyyy"), Locale(t("hu", "en"))) }
+    AlertDialog(
+        onDismissRequest = close,
+        title = { Text(t("Név és dátum", "Name and date")) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(name, { name = it.take(30) }, singleLine = true, label = { Text(t("Név, pl. Nagybevásárlás", "Name, e.g. Big shop")) })
+                OutlinedButton(onClick = { picking = true }, Modifier.fillMaxWidth()) { Text("📅 " + day.format(Date(time))) }
+            }
+        },
+        confirmButton = {
+            Button(onClick = {
+                store.update { s -> s.copy(trips = s.trips.map { if (it.time == trip.time) it.copy(name = name.trim(), time = time) else it }.sortedByDescending { it.time }) }
+                close()
+            }) { Text(t("Mentés", "Save")) }
+        },
+        dismissButton = { TextButton(onClick = close) { Text(t("Mégse", "Cancel")) } },
+    )
+    if (picking) {
+        val picker = rememberDatePickerState(initialSelectedDateMillis = time)
+        DatePickerDialog(
+            onDismissRequest = { picking = false },
+            confirmButton = {
+                TextButton(onClick = {
+                    // A naptár UTC éjfélt ad vissza; abból csak az év, hónap, nap kell.
+                    picker.selectedDateMillis?.let { millis ->
+                        val chosen = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC")).apply { timeInMillis = millis }
+                        time = java.util.Calendar.getInstance().apply {
+                            timeInMillis = time
+                            set(chosen.get(java.util.Calendar.YEAR), chosen.get(java.util.Calendar.MONTH), chosen.get(java.util.Calendar.DAY_OF_MONTH))
+                        }.timeInMillis
+                    }
+                    picking = false
+                }) { Text("OK") }
+            },
+        ) { DatePicker(picker) }
+    }
 }
 
 internal fun share(context: android.content.Context, text: String) {
@@ -194,9 +251,15 @@ private fun ListScreen(store: Store, undoable: (String, () -> Unit) -> Unit) {
     var clearing by rememberSaveable { mutableStateOf(false) }
     val open = items.filter { !it.done }
     val done = items.filter { it.done }
+    val template = store.state.isTemplate
+    val context = LocalContext.current
+    fun copy(from: List<Item>) {
+        store.update { toShopping(it, from) }
+        Toast.makeText(context, t("${from.size} tétel a Bevásárlólistára másolva", "${from.size} items copied to the shopping list"), Toast.LENGTH_SHORT).show()
+    }
     fun toggle(item: Item) {
         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-        store.toggle(item.id)
+        if (template) copy(listOf(item)) else store.toggle(item.id)
     }
     fun remove(item: Item) = undoable(t("${shown(item.name)} törölve", "${shown(item.name)} deleted")) { store.delete(item.id) }
 
@@ -206,7 +269,11 @@ private fun ListScreen(store: Store, undoable: (String, () -> Unit) -> Unit) {
             FilledTonalButton(onClick = { asking = true }) { Text("✨ AI") }
         }
         if (asking) AskDialog(store) { asking = false }
-        if (items.isNotEmpty()) {
+        if (items.isNotEmpty() && template) Column(Modifier.padding(horizontal = 16.dp)) {
+            Text(t("Mentett lista: a vásárlás nem módosítja.", "Saved list: shopping never changes it."), style = MaterialTheme.typography.labelLarge)
+            Button(onClick = { copy(items) }, Modifier.fillMaxWidth().padding(top = 4.dp).height(52.dp)) { Text(t("Mindet a Bevásárlólistára", "Add all to the shopping list")) }
+        }
+        if (items.isNotEmpty() && !template) {
             Column(Modifier.padding(horizontal = 16.dp)) {
                 Text(t("${done.size} / ${items.size} a kosárban", "${done.size} / ${items.size} in the basket"), style = MaterialTheme.typography.labelLarge)
                 LinearProgressIndicator(progress = { done.size.toFloat() / items.size }, Modifier.fillMaxWidth().padding(top = 4.dp).height(8.dp))
@@ -219,7 +286,7 @@ private fun ListScreen(store: Store, undoable: (String, () -> Unit) -> Unit) {
             Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(t("Üres a lista.\nÍrj be valamit lent, vagy válassz a heti menüből.", "The list is empty.\nType something below or pick from the weekly menu."), Modifier.padding(32.dp))
-                    FilledTonalButton(onClick = { store.add(parseList(sampleList)) }) { Text(t("Mintalista betöltése", "Load sample list")) }
+                    FilledTonalButton(onClick = { store.add(parseList(sampleList), store.state.list) }) { Text(t("Mintalista betöltése", "Load sample list")) }
                 }
             }
         } else LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -231,14 +298,14 @@ private fun ListScreen(store: Store, undoable: (String, () -> Unit) -> Unit) {
                         fold = { closed = if (folded) closed - section.name else closed + section.name },
                         recolor = { coloring = section },
                     ) {
-                        list.forEach { item -> key(item.id) { SwipeRow(item, store.state.product(item.name), store.state.family.diets, { toggle(item) }, { remove(item) }) { editing = item.id } } }
+                        list.forEach { item -> key(item.id) { SwipeRow(item, store.state.product(item.name), store.state.family.diets, { toggle(item) }, { remove(item) }, template) { editing = item.id } } }
                     }
                 }
             }
             if (done.isNotEmpty()) item(key = "done") {
                 Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(MaterialTheme.colorScheme.surfaceContainerLow)) {
                     Text(t("Kosárban · ${done.size}", "In basket · ${done.size}"), Modifier.padding(start = 16.dp, top = 12.dp), style = MaterialTheme.typography.titleMedium)
-                    done.sortedBy { fold(shown(it.name)) }.forEach { item -> key(item.id) { SwipeRow(item, store.state.product(item.name), store.state.family.diets, { toggle(item) }, { remove(item) }) { editing = item.id } } }
+                    done.sortedBy { fold(shown(it.name)) }.forEach { item -> key(item.id) { SwipeRow(item, store.state.product(item.name), store.state.family.diets, { toggle(item) }, { remove(item) }, template) { editing = item.id } } }
                     Button(
                         onClick = { undoable(t("Vásárlás lezárva", "Trip finished")) { store.finishTrip() } },
                         Modifier.fillMaxWidth().padding(12.dp).height(52.dp),
@@ -294,7 +361,7 @@ private fun SectionCard(
 /** Jobbra húzva kosárba (vagy vissza), balra húzva törlés. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun SwipeRow(item: Item, product: Product?, diets: Set<Diet>, toggle: () -> Unit, remove: () -> Unit, edit: () -> Unit) {
+private fun SwipeRow(item: Item, product: Product?, diets: Set<Diet>, toggle: () -> Unit, remove: () -> Unit, template: Boolean, edit: () -> Unit) {
     val swipe = rememberSwipeToDismissBoxState()
     val scope = rememberCoroutineScope()
     SwipeToDismissBox(
@@ -312,12 +379,12 @@ private fun SwipeRow(item: Item, product: Product?, diets: Set<Diet>, toggle: ()
                 contentAlignment = if (deleting) Alignment.CenterEnd else Alignment.CenterStart,
             ) { Icon(if (deleting) Icons.Default.Delete else Icons.Default.Check, null) }
         },
-    ) { ItemRow(item, product, diets, toggle, remove, edit) }
+    ) { ItemRow(item, product, diets, toggle, remove, template, edit) }
 }
 
 /** A sor koppintásra pipál; a ceruza szerkeszt. */
 @Composable
-private fun ItemRow(item: Item, product: Product?, diets: Set<Diet>, toggle: () -> Unit, remove: () -> Unit, edit: () -> Unit) {
+private fun ItemRow(item: Item, product: Product?, diets: Set<Diet>, toggle: () -> Unit, remove: () -> Unit, template: Boolean, edit: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainer)
             .toggleable(value = item.done, role = Role.Checkbox, onValueChange = { toggle() })
@@ -326,7 +393,8 @@ private fun ItemRow(item: Item, product: Product?, diets: Set<Diet>, toggle: () 
     ) {
         // A pipa helyén a kosár gomb: egy koppintás a kosárba, még egy vissza.
         FilledTonalIconButton(onClick = toggle, Modifier.padding(start = 4.dp, end = 8.dp).size(48.dp)) {
-            if (item.done) Icon(Icons.Default.Check, t("${shown(item.name)} vissza a listára", "${shown(item.name)} back to the list"))
+            if (template) Icon(Icons.Default.Add, t("${shown(item.name)} a Bevásárlólistára", "${shown(item.name)} to the shopping list"))
+            else if (item.done) Text("↩", Modifier.semantics { contentDescription = t("${shown(item.name)} vissza a listára", "${shown(item.name)} back to the list") }, fontSize = 24.sp)
             else Icon(Icons.Default.ShoppingCart, t("${shown(item.name)} a kosárba", "${shown(item.name)} to basket"))
         }
         val style = if (item.done) MaterialTheme.typography.titleMedium.copy(textDecoration = TextDecoration.LineThrough, color = MaterialTheme.colorScheme.outline)
@@ -360,8 +428,9 @@ private fun ItemRow(item: Item, product: Product?, diets: Set<Diet>, toggle: () 
             style = MaterialTheme.typography.labelMedium, color = tagColor(item.tag),
         )
         Column {
-            IconButton(onClick = remove, Modifier.size(40.dp)) { Icon(Icons.Default.Close, t("${shown(item.name)} törlése", "Delete ${shown(item.name)}"), tint = MaterialTheme.colorScheme.outline) }
-            IconButton(onClick = edit, Modifier.size(40.dp)) { Icon(Icons.Default.Edit, t("${shown(item.name)} módosítása", "Edit ${shown(item.name)}"), tint = MaterialTheme.colorScheme.outline) }
+            IconButton(onClick = remove, Modifier.size(48.dp)) { Icon(Icons.Default.Close, t("${shown(item.name)} törlése", "Delete ${shown(item.name)}"), tint = MaterialTheme.colorScheme.outline) }
+            Spacer(Modifier.height(16.dp))
+            IconButton(onClick = edit, Modifier.size(48.dp)) { Icon(Icons.Default.Edit, t("${shown(item.name)} módosítása", "Edit ${shown(item.name)}"), tint = MaterialTheme.colorScheme.outline) }
         }
     }
 }
@@ -378,7 +447,7 @@ private fun AddBar(store: Store) {
     // Beírás vagy diktálás után a billentyűzet ne takarja a listát.
     fun done() { focus.clearFocus(); keyboard?.hide() }
     fun add(lines: String) {
-        store.add(lines.split(Regex(",(?!\\d)|\\n| és | and ")).mapNotNull { parseLine(it) }.map { if (it.tag.isEmpty()) it.copy(tag = tag) else it })
+        store.add(lines.split(Regex(",(?!\\d)|\\n| és | and ")).mapNotNull { parseLine(it) }.map { if (it.tag.isEmpty()) it.copy(tag = tag) else it }, store.state.list)
     }
     val speech = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
         r.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()?.let { add(splitDictation(it).joinToString("\n")) }

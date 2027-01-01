@@ -186,3 +186,39 @@ fun applyProducts(s: State, changes: List<ProductChange>): State {
     }
     return s.copy(products = products)
 }
+
+// ---- A mentett listák neve, hogy az üres lista is megjelenjen a többieknél. ----
+
+const val LIST_PREFIX = "l-"
+
+data class ListChange(val name: String, val at: Long, val exists: Boolean)
+
+fun listId(key: String, name: String): String = LIST_PREFIX + productId(key, "list\n$name").removePrefix(PRODUCT_PREFIX)
+
+fun outgoingLists(s: State, known: Map<String, Long>, key: String): List<Pair<String, ListChange>> =
+    (s.lists + s.listMarks.keys).distinct().mapNotNull { name ->
+        val id = listId(key, name)
+        // A régebben létrehozott listának még nincs ideje: a legkisebbel megy fel, bármi felülírja.
+        val at = kotlin.math.abs(s.listMarks[name] ?: 1)
+        if (at > (known[id] ?: -1)) id to ListChange(name, at, name in s.lists) else null
+    }
+
+fun listText(c: ListChange): String = JSONObject().put("list", c.name).put("exists", c.exists).toString()
+
+fun readList(at: Long, text: String): ListChange? = try {
+    val j = JSONObject(text)
+    j.getString("list").take(30).takeIf { it.isNotEmpty() }?.let { ListChange(it, at, j.getBoolean("exists")) }
+} catch (e: Exception) {
+    null
+}
+
+/** Nevenként az újabb változás nyer. */
+fun applyLists(s: State, changes: List<ListChange>): State = changes.fold(s) { state, c ->
+    val mine = state.listMarks[c.name]
+    if (mine != null && kotlin.math.abs(mine) >= c.at) state
+    else {
+        val lists = if (c.exists) (state.lists + c.name).distinct() else state.lists - c.name
+        val gone = !c.exists && state.list == c.name && state.items.none { it.list == c.name }
+        state.copy(lists = lists, listMarks = state.listMarks + (c.name to if (c.exists) c.at else -c.at), list = if (gone) "" else state.list)
+    }
+}

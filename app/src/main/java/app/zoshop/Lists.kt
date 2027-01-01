@@ -18,7 +18,13 @@ import androidx.compose.ui.unit.dp
 fun listTitle(name: String): String = name.ifEmpty { t("Bevásárlólista", "Shopping list") }
 
 /** A mostani lista tételei. */
-val State.listItems: List<Item> get() = items.filter { it.list == list }
+/** A névvel mentett lista sablon: abból csak másolunk, ott nincs kosár és a vásárlás nem fogyaszt belőle. */
+val State.isTemplate: Boolean get() = list.isNotEmpty()
+
+val State.listItems: List<Item> get() = items.filter { it.list == list }.let { mine -> if (isTemplate) mine.map { it.copy(done = false) } else mine }
+
+/** A kijelölt tételek másolata a Bevásárlólistára; a forrás változatlan. */
+fun toShopping(s: State, from: List<Item>): State = s.copy(items = s.adding(copies(from, "")))
 
 /** Az alaplista, utána a többi névsorban: a helyben felvett üresek és a családtól érkezettek is. */
 val State.listNames: List<String>
@@ -53,6 +59,24 @@ fun loadList(s: State, from: String, replace: Boolean): State {
     return base.copy(items = base.adding(source))
 }
 
+/** Mentett lista új néven; foglalt vagy üres névre nem nevez át. */
+fun renameList(s: State, from: String, to: String): State {
+    val n = to.trim().take(30)
+    if (from.isEmpty() || n.isEmpty() || n in s.listNames) return s
+    return s.copy(items = s.items.map { if (it.list == from) it.copy(list = n) else it }, lists = s.lists - from + n, list = if (s.list == from) n else s.list)
+}
+
+/** Mentett lista másolata új néven. */
+fun duplicateList(s: State, from: String, to: String): State {
+    val n = to.trim().take(30)
+    if (n.isEmpty() || n in s.listNames) return s
+    return s.copy(items = s.adding(copies(s.items.filter { it.list == from }, n)), lists = s.lists + n)
+}
+
+/** A tételek törlődnek, a lista megmarad. */
+fun clearList(s: State, name: String): State =
+    s.copy(items = s.items.filter { it.list != name }, lists = if (name.isEmpty()) s.lists else (s.lists + name).distinct())
+
 /** Az alaplista nem törölhető. */
 fun deleteList(s: State, name: String): State =
     if (name.isEmpty()) s
@@ -64,7 +88,7 @@ internal fun ListChips(store: Store, picked: () -> Unit = {}) {
     val s = store.state
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         s.listNames.forEach { name ->
-            val count = s.items.count { it.list == name && !it.done }
+            val count = s.items.count { it.list == name && (name.isNotEmpty() || !it.done) }
             FilterChip(selected = s.list == name, onClick = { store.update { it.copy(list = name) }; picked() }, label = { Text("${listTitle(name)} ($count)") })
         }
     }
@@ -97,40 +121,38 @@ internal fun NameListDialog(store: Store, copy: Boolean, close: () -> Unit) {
     )
 }
 
-/** Felül a mostani lista, alatta a többi egy-egy sorban; a műveletek a kiválasztott sor ablakában. */
+/** Felül, amiből vásárolunk; alatta a mentett listák, egy-egy sorban. */
 @Composable
 internal fun ListsDialog(store: Store, close: () -> Unit, opened: () -> Unit) {
     val s = store.state
     var picked by rememberSaveable { mutableStateOf<String?>(null) }
     var naming by rememberSaveable { mutableStateOf<Boolean?>(null) }
-    val current = listTitle(s.list)
+    val main = s.items.filter { it.list.isEmpty() }
     AlertDialog(
         onDismissRequest = close,
         title = { Text(t("Listáim", "My lists")) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(MaterialTheme.colorScheme.primaryContainer)) {
+                Card(onClick = { store.update { it.copy(list = "") }; close(); opened() }, Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(MaterialTheme.colorScheme.primaryContainer)) {
                     Column(Modifier.padding(12.dp)) {
-                        Text(t("Most ezt használod", "You are using"), style = MaterialTheme.typography.labelMedium)
-                        Text("✓ $current (${s.listItems.size})", style = MaterialTheme.typography.titleMedium)
+                        Text("🛒 ${listTitle("")} (${main.count { !it.done }})", style = MaterialTheme.typography.titleMedium)
+                        Text(t("Ebből vásárolsz. Koppints a megnyitásához.", "You shop from this one. Tap to open."), style = MaterialTheme.typography.bodySmall)
                     }
                 }
-                val others = s.listNames.filter { it != s.list }
-                if (others.isNotEmpty()) Text(t("Többi lista – koppints rá", "Other lists – tap one"), style = MaterialTheme.typography.labelMedium)
-                others.forEach { name ->
+                Text(t("Mentett listák – a vásárlás nem módosítja őket", "Saved lists – shopping never changes them"), style = MaterialTheme.typography.labelLarge)
+                val saved = s.listNames.filter { it.isNotEmpty() }
+                if (saved.isEmpty()) Text(t("Még nincs. Pl. Heti, Havi, Buli.", "None yet, e.g. Weekly, Monthly, Party."), style = MaterialTheme.typography.bodySmall)
+                saved.forEach { name ->
                     OutlinedCard(onClick = { picked = name }, Modifier.fillMaxWidth()) {
                         Row(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text("${listTitle(name)} (${s.items.count { it.list == name }})", Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
+                            Text("${if (name == s.list) "✓ " else ""}$name (${s.items.count { it.list == name }})", Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
                             Text("›", style = MaterialTheme.typography.titleLarge)
                         }
                     }
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = { naming = false }, Modifier.weight(1f)) { Text(t("+ Üres lista", "+ Empty list")) }
-                    OutlinedButton(onClick = { naming = true }, Modifier.weight(1f), enabled = s.listItems.isNotEmpty()) { Text(t("Másolat", "Copy")) }
-                }
-                Text(t("Másolat: a mostani lista tételei új néven is megmaradnak.", "Copy: keeps the current items under another name too."), style = MaterialTheme.typography.bodySmall)
-                if (s.list.isNotEmpty()) TextButton(onClick = { picked = s.list }) { Text(t("„$current” törlése", "Delete “$current”")) }
+                OutlinedButton(onClick = { naming = false }, Modifier.fillMaxWidth()) { Text(t("+ Új üres mentett lista", "+ New empty saved list")) }
+                // A másolás a kiválasztott listából dolgozik, ezért előbb a Bevásárlólistára váltunk.
+                OutlinedButton(onClick = { store.update { it.copy(list = "") }; naming = true }, Modifier.fillMaxWidth(), enabled = main.isNotEmpty()) { Text(t("A Bevásárlólista mentése", "Save the shopping list")) }
             }
         },
         confirmButton = { TextButton(onClick = close) { Text(t("Bezárás", "Close")) } },
@@ -143,10 +165,11 @@ internal fun ListsDialog(store: Store, close: () -> Unit, opened: () -> Unit) {
 @Composable
 private fun ListActions(store: Store, name: String, close: () -> Unit, done: () -> Unit) {
     val s = store.state
-    val current = listTitle(s.list)
+    // Hozzáadni és lecserélni mindig a Bevásárlólistát lehet; mentett listát ez nem ír át.
+    val current = listTitle("")
     val other = listTitle(name)
     val incoming = s.items.filter { it.list == name }
-    val lost = s.listItems.filter { !it.done }
+    val lost = s.items.filter { it.list.isEmpty() && !it.done }
     // A veszélyes művelet második koppintásra hajtódik végre.
     var sure by rememberSaveable(name) { mutableStateOf("") }
     fun run(change: (State) -> State) {
@@ -163,23 +186,49 @@ private fun ListActions(store: Store, name: String, close: () -> Unit, done: () 
         Text(explain, style = MaterialTheme.typography.bodySmall)
     }
     fun names(items: List<Item>) = items.take(6).joinToString(", ") { shown(it.name) } + if (items.size > 6) "…" else ""
+    // null: nincs névbekérés; false: átnevezés, true: másolás.
+    var duplicating by rememberSaveable(name) { mutableStateOf<Boolean?>(null) }
+    var newName by rememberSaveable(name) { mutableStateOf("") }
+    duplicating?.let { copy ->
+        AlertDialog(
+            onDismissRequest = { duplicating = null },
+            title = { Text(if (copy) t("„$other” másolása", "Copy “$other”") else t("„$other” átnevezése", "Rename “$other”")) },
+            text = {
+                Column {
+                    OutlinedTextField(newName, { newName = it.take(30) }, singleLine = true, label = { Text(t("Új név", "New name")) })
+                    if (newName.trim() in s.listNames) Text(t("Ilyen nevű lista már van.", "A list with this name exists."), style = MaterialTheme.typography.bodySmall)
+                }
+            },
+            confirmButton = {
+                Button(enabled = newName.isNotBlank() && newName.trim() !in s.listNames, onClick = {
+                    store.update { if (copy) duplicateList(it, name, newName) else renameList(it, name, newName) }
+                    duplicating = null
+                    close()
+                }) { Text(t("Mentés", "Save")) }
+            },
+            dismissButton = { TextButton(onClick = { duplicating = null }) { Text(t("Mégse", "Cancel")) } },
+        )
+    }
     AlertDialog(
         onDismissRequest = close,
         title = { Text("$other (${incoming.size})") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 if (incoming.isNotEmpty()) Text(names(incoming), style = MaterialTheme.typography.bodySmall)
-                if (name != s.list) {
-                    action("open", t("Átváltok erre", "Switch to it"), t("Semmi nem változik, csak ezt látod.", "Nothing changes; you just see this one."), false) { it.copy(list = name) }
-                    if (incoming.isNotEmpty()) {
-                        action("add", t("Hozzáadom ide: $current", "Add into $current"), t("$other → $current: ${incoming.size} tétel kerül hozzá, semmi nem törlődik.", "$other → $current: ${incoming.size} items are added, nothing is deleted."), false) { loadList(it, name, false) }
+                action("open", t("Megnyitás, szerkesztés", "Open and edit"), t("Megnézheted és átírhatod a mentett listát.", "See and change the saved list."), false) { it.copy(list = name) }
+                if (incoming.isNotEmpty()) {
+                    action("add", t("Hozzáadom ide: $current", "Add into $current"), t("$other → $current: ${incoming.size} tétel kerül hozzá, semmi nem törlődik.", "$other → $current: ${incoming.size} items are added, nothing is deleted."), false) { loadList(it.copy(list = ""), name, false) }
                         action("replace", t("Lecserélem: $current", "Replace $current"),
                             t("$current új tartalma: $other. ", "$current gets the items of $other. ") +
                                 if (lost.isEmpty()) t("Nem törlődik semmi.", "Nothing is deleted.") else t("Törlődik ${lost.size} tétel (a családnál is): ${names(lost)}", "${lost.size} items are deleted (for family too): ${names(lost)}"),
-                            lost.isNotEmpty()) { loadList(it, name, true) }
-                    }
+                            lost.isNotEmpty()) { loadList(it.copy(list = ""), name, true) }
                 }
-                if (name.isNotEmpty()) action("delete", t("„$other” törlése", "Delete “$other”"), t("A lista és ${incoming.size} tétele törlődik, a családnál is.", "The list and its ${incoming.size} items are deleted, for family too."), true) { deleteList(it, name) }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(onClick = { newName = name; duplicating = false }, Modifier.weight(1f)) { Text(t("Átnevezés", "Rename")) }
+                    OutlinedButton(onClick = { newName = ""; duplicating = true }, Modifier.weight(1f)) { Text(t("Másolás", "Copy")) }
+                }
+                if (incoming.isNotEmpty()) action("clear", t("Tartalom törlése", "Delete contents"), t("A ${incoming.size} tétel törlődik (a családnál is), a lista megmarad.", "The ${incoming.size} items are deleted (for family too); the list stays."), true) { clearList(it, name) }
+                action("delete", t("„$other” törlése", "Delete “$other”"), t("A lista és ${incoming.size} tétele törlődik, a családnál is.", "The list and its ${incoming.size} items are deleted, for family too."), true) { deleteList(it, name) }
             }
         },
         confirmButton = { TextButton(onClick = close) { Text(t("Vissza", "Back")) } },

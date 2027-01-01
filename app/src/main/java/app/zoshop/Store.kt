@@ -11,7 +11,7 @@ import java.nio.file.StandardCopyOption
 import java.util.UUID
 
 /** Egy lezárt bevásárlás. */
-data class Trip(val time: Long, val lines: List<String>)
+data class Trip(val time: Long, val lines: List<String>, val name: String = "")
 
 /** Az app fő színe. A WALLPAPER a telefon háttérképéhez igazodik (Android 12-től). */
 enum class Accent(val label: String, val light: Long, val dark: Long) {
@@ -50,6 +50,8 @@ data class State(
     /** A kiválasztott bevásárlólista és a helyben felvett listanevek. */
     val list: String = "",
     val lists: List<String> = emptyList(),
+    /** A listanév utolsó változásának ideje a közös listához; negatív, ha törölték. */
+    val listMarks: Map<String, Long> = emptyMap(),
     /** A „Mi van itthon?” ablakban bejelölt alapanyagok. */
     val pantry: Set<String> = emptySet(),
     /** Az AI tervezőben bepipált kérések. */
@@ -93,7 +95,8 @@ fun stamp(old: State, new: State, now: Long): State {
         // Változatlan adatnál a régi időbélyeg marad, akkor is, ha a szerkesztő új példányt adott vissza.
         if (was != null && was.brand == p.brand && was.type == p.type && was.photo == p.photo) was else p.copy(updated = maxOf(now, (was?.updated ?: 0) + 1))
     }
-    return new.copy(items = items, deleted = recent(new.deleted + gone, now), products = products)
+    val marks = new.listMarks + (new.lists - old.lists.toSet()).associateWith { now } + (old.lists - new.lists.toSet()).associateWith { -now }
+    return new.copy(items = items, deleted = recent(new.deleted + gone, now), products = products, listMarks = marks)
 }
 
 /** Az egész állapot egy JSON fájl a telefonon; nincs szerver, nincs fiók. */
@@ -110,22 +113,23 @@ class Store(context: Context) {
         save(state)
     }
 
-    fun add(added: List<Item>) {
+    /** Alapból a Bevásárlólistára; mentett listába csak az ott beírt tétel kerül. */
+    fun add(added: List<Item>, into: String = "") {
         if (added.isEmpty()) return
         val items = added.map(::withQuantity)
         update { s ->
             val history = s.history.toMutableMap()
             items.forEach { history[it.name] = (history[it.name] ?: 0) + 1 }
-            s.copy(items = merge(s.items, items.map { it.copy(list = s.list) }), history = history)
+            s.copy(items = merge(s.items, items.map { it.copy(list = into) }), history = history)
         }
     }
 
-    fun toggle(id: Long) = update { s -> s.copy(items = s.items.map { if (it.id == id) it.copy(done = !it.done, by = if (it.done) "" else s.me.trim()) else it }) }
+    fun toggle(id: Long) = update { s -> s.copy(items = s.items.map { if (it.id == id && it.list.isEmpty()) it.copy(done = !it.done, by = if (it.done) "" else s.me.trim()) else it }) }
 
     /** A közös listáról érkező változások: időbélyeg nélkül, hogy ne menjenek vissza. */
     @Synchronized
-    fun receive(changes: List<Change>, products: List<ProductChange> = emptyList()) {
-        val next = applyProducts(applyRemote(state, changes, System.currentTimeMillis()), products)
+    fun receive(changes: List<Change>, products: List<ProductChange> = emptyList(), lists: List<ListChange> = emptyList()) {
+        val next = applyLists(applyProducts(applyRemote(state, changes, System.currentTimeMillis()), products), lists)
         if (next == state) return
         state = next
         save(state)

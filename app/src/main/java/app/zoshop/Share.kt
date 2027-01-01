@@ -62,10 +62,11 @@ fun toJson(s: State): JSONObject = JSONObject()
     .put("accent", s.accent.name)
     .put("colors", JSONObject(s.colors.mapKeys { it.key.name }))
     .put("own", JSONArray(s.own.map(::meal)))
-    .put("trips", JSONArray(s.trips.map { JSONObject().put("time", it.time).put("lines", JSONArray(it.lines)) }))
+    .put("trips", JSONArray(s.trips.map { JSONObject().put("time", it.time).put("lines", JSONArray(it.lines)).put("name", it.name) }))
     .put("deleted", JSONObject(s.deleted))
     .put("list", s.list)
     .put("lists", JSONArray(s.lists))
+    .put("listMarks", JSONObject(s.listMarks))
     .put("products", products(s.products, true))
     .put("pantry", JSONArray(s.pantry.toList()))
     .put("wishes", JSONArray(s.wishes.toList()))
@@ -92,10 +93,11 @@ fun fromJson(j: JSONObject): State {
         accent = Accent.valueOf(j.optString("accent", Accent.GREEN.name)),
         colors = j.optJSONObject("colors")?.let { c -> c.keys().asSequence().associate { Section.valueOf(it) to c.getInt(it) } } ?: emptyMap(),
         own = j.optJSONArray("own").map(::meal),
-        trips = j.optJSONArray("trips").map { Trip(it.getLong("time"), it.getJSONArray("lines").strings()) },
+        trips = j.optJSONArray("trips").map { Trip(it.getLong("time"), it.getJSONArray("lines").strings(), it.optString("name").take(30)) },
         deleted = longs(j.optJSONObject("deleted")),
         list = j.optString("list"),
         lists = j.optJSONArray("lists").strings(),
+        listMarks = longs(j.optJSONObject("listMarks")),
         products = products(j.optJSONObject("products")),
         pantry = j.optJSONArray("pantry").strings().toSet(),
         wishes = j.optJSONArray("wishes").strings().toSet(),
