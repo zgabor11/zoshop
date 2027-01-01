@@ -19,6 +19,7 @@ tejszin;2000;400;B;szalonna;3500;400;B;margarin;1600;400;B;zsemlemorzsa;900;450;
 passzirozott paradicsom;900;450;B;fokhagyma;3000;120;B;edesburgonya;1200;300;B;brokkoli;1600;600;B;karfiol;900;700;B;cukkini;900;300;B;gomba;1800;900;B;spenot;2000;700;B
 kukorica;1300;450;B;zoldborso;1400;600;B;csicseriborso;1800;700;B;lencse;1600;700;B;so;250;200;B;bors;12000;400;B;kave;6000;2000;B;asvanyviz;80;120;B;wc papir;0;1500;B
 novenyi tejital;800;800;B;novenyi tejfol;2600;600;B;novenyi sajt;6000;1200;B;novenyi margarin;2400;600;B;novenyi joghurt;2000;350;B;novenyi kolbasz;6000;1500;B;tofu;3600;900;B;tojaspotlo;5000;60;B;szojagranulatum;3000;600;B
+lilahagyma;600;60;B;repa;500;60;B;rukkola;5000;500;B;csirkeszarny;1300;130;B;sonka;3500;700;B;tea;8000;900;B;jeges tea;300;450;B;savanyusag;1500;800;B;viz;80;120;B;mosogatoszer;0;900;B;mosogatoszivacs;0;400;B;papirtorlo;0;900;B;papirzsebkendo;0;400;B;sampon;0;1500;B;balzsam;0;1500;B;folia;0;600;B;mosopor;1500;4000;B;nasi;4000;700;B;sutopapir;0;600;B;toalett kacsa;0;900;B
 """.trim().split('\n').flatMap { it.split(';').chunked(4) }
     .map { Price(it[0], it[1].toInt(), it[2].toInt()) }
     .sortedByDescending { it.key.length }

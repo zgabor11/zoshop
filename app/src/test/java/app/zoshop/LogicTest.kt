@@ -164,7 +164,7 @@ class PriceTest {
         assertEquals(700, priceOf("Tej", 2.0, "l"))
         assertEquals(833, priceOf("Tojás", 10.0, "x")!! + 3)
         assertEquals(1235, priceOf("Csirkemell", 500.0, "g"))
-        assertEquals(null, priceOf("Sonka", 1.0, "x"))
+        assertEquals(700, priceOf("Sonka", 1.0, "x"))
         assertEquals("kb. 12 300 Ft", approx(12_345))
     }
 }
