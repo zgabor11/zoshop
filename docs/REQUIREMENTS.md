@@ -11,7 +11,7 @@ Planning a family's (adults and children) weekly meals and shopping on one or mo
 | | |
 |---|---|
 | Operating system | Android 10 (API 29) or newer; does not run on iPhone |
-| Download | about 4 MB |
+| Download | about 7 MB |
 | Internet | only for updates and the AI planner |
 | Dictation | the phone's speech recogniser |
 | AI planner | your own Claude or ChatGPT API key |
@@ -100,7 +100,7 @@ Család (felnőttek és gyerekek) heti étkezésének és bevásárlásának ter
 | | |
 |---|---|
 | Operációs rendszer | Android 10 (API 29) vagy újabb; iPhone-on nem fut |
-| Letöltés | kb. 4 MB |
+| Letöltés | kb. 7 MB |
 | Internet | csak a frissítéshez és az AI tervezőhöz |
 | Diktálás | a telefon beszédfelismerője |
 | AI tervező | saját Claude vagy ChatGPT API-kulcs |
