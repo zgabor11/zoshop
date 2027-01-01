@@ -354,7 +354,8 @@ private fun AddBar(store: Store) {
             if (suggestions.isNotEmpty()) Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 suggestions.forEach { s -> SuggestionChip(onClick = { add(s); text = "" }, label = { Text("+ ${shown(s)}") }) }
             }
-            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            @OptIn(ExperimentalLayoutApi::class)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 tags.forEach { w -> FilterChip(selected = tag == w, onClick = { tag = w }, label = { Text(shown(w).ifEmpty { t("Közös", "Shared") }) }) }
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -422,7 +423,8 @@ private fun EditSheet(store: Store, item: Item, remove: () -> Unit, close: () ->
                     }
                 }
             }
-            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            @OptIn(ExperimentalLayoutApi::class)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 tags.forEach { w -> FilterChip(selected = who == w, onClick = { who = w }, label = { Text(shown(w).ifEmpty { t("Közös", "Shared") }) }) }
             }
             @OptIn(ExperimentalLayoutApi::class)

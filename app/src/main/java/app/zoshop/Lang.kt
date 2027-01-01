@@ -119,6 +119,15 @@ private val ingredients = pairs(
     Tofu=Tofu
     Tojáspótló=Egg replacer
     Szójagranulátum=Soy mince
+    Darált marhahús=Minced beef
+    Csirkevirsli=Chicken frankfurters
+    Pulykakolbász=Turkey sausage
+    Pulykasonka=Turkey ham
+    Agar-agar=Agar-agar
+    Juharszirup=Maple syrup
+    Napraforgómag=Sunflower seeds
+    Rizsital=Rice drink
+    Diómentes müzli=Nut-free muesli
     """.trimIndent(),
 )
 
@@ -171,6 +180,9 @@ private val names = ingredients + pairs(
     Laktózmentes=Lactose-free
     Tojásmentes=Egg-free
     Gluténmentes=Gluten-free
+    Vegán=Vegan
+    Dió- és mogyorómentes=Nut-free
+    Sertésmentes=Pork-free
     Apa=Dad
     Anya=Mum
     Gyerek=Kids

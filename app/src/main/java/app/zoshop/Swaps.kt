@@ -24,7 +24,31 @@ fun substitute(diet: Diet, name: String): Swap {
             },
         )
         Diet.EGG_FREE -> Swap(if ("majonez" in n || "mayo" in n) "Növényi majonéz" else "Tojáspótló")
+        Diet.VEGAN -> when {
+            !Diet.VEGETARIAN.accepts(name) -> substitute(Diet.VEGETARIAN, name)
+            !Diet.DAIRY_FREE.accepts(name) -> substitute(Diet.DAIRY_FREE, name)
+            !Diet.EGG_FREE.accepts(name) -> substitute(Diet.EGG_FREE, name)
+            else -> Swap("Juharszirup")
+        }
+        Diet.NUT_FREE -> Swap(
+            when {
+                "tej" in n || "milk" in n -> "Rizsital"
+                "muzli" in n || "muesli" in n || "granola" in n -> "Diómentes müzli"
+                else -> "Napraforgómag"
+            },
+        )
+        Diet.PORK_FREE -> Swap(
+            when {
+                "daralt" in n || "minced" in n || "ground" in n -> "Darált marhahús"
+                "virsli" in n -> "Csirkevirsli"
+                "kolbasz" in n || "sausage" in n || "szalami" in n || "salami" in n -> "Pulykakolbász"
+                "sonka" in n || "szalonna" in n || "bacon" in n || "ham" in n -> "Pulykasonka"
+                "zselatin" in n || "gelatin" in n -> "Agar-agar"
+                else -> "Pulykamell"
+            },
+        )
         Diet.VEGETARIAN -> when {
+            "zselatin" in n || "gelatin" in n -> Swap("Agar-agar")
             "daralt" in n -> Swap("Szójagranulátum", 0.35) // szárazon mérve jóval kevesebb kell
             "kolbasz" in n || "virsli" in n || "sonka" in n || "szalonna" in n -> Swap("Növényi kolbász")
             else -> Swap("Tofu")

@@ -119,7 +119,7 @@ Common ingredients typed in English are recognised, so sections, prices and diet
 Cooking oil and fat are not counted (1 tbsp of oil is about 120 kcal).
 
 ## 7. Diets and free-from labels
-**Settings → Diet:** vegetarian, dairy-free, lactose-free, egg-free, gluten-free; several at once if needed.
+**Settings → Diet:** vegetarian, dairy-free, lactose-free, egg-free, gluten-free, vegan, nut-free, pork-free; several at once if needed. The app decides from the ingredient name, so with an allergy always read the product label.
 
 | Diet | Swap |
 |---|---|

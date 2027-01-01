@@ -62,7 +62,7 @@ ZoShop keeps in one place what a family works out every week: what to cook, what
 - Amounts scale to your family
 - Own recipes, edit built-in ones, swap ingredients
 - “What can I cook from what I have?”
-- Vegetarian, dairy-, lactose-, egg- and gluten-free adaptation
+- Vegetarian, vegan, dairy-, lactose-, egg-, gluten-, nut- and pork-free adaptation
 
 **Family**
 - Live shared list (optional): updates by itself and shows who bought what
@@ -190,7 +190,7 @@ A ZoShop egy helyen kezeli azt, amit a család hetente átgondol: mit főzzünk,
 - A mennyiségek a család létszámára szólnak
 - Saját receptek, a beépítettek átírása és hozzávalók cseréje
 - „Mit főzzek abból, ami itthon van?”
-- Húsmentes, tejmentes, laktózmentes, tojásmentes és gluténmentes átalakítás
+- Húsmentes, vegán, tejmentes, laktózmentes, tojásmentes, gluténmentes, dió- és mogyorómentes, sertésmentes átalakítás
 
 **Család**
 - Élő közös lista (választható): magától frissül, és látszik, ki mit vett meg

@@ -203,13 +203,25 @@ private const val DAIRY_WORDS = "tej,sajt,turo,vaj,parmezan,parmesan,joghurt,kef
 private val meatParts = "csirke,sertes,marha,pulyka,kacsa,barany,borju,kolbasz,sonka,szalami,virsli,szalonna,felvagott,teperto,majkrem,pastetom,lazac,tonhal,tokehal,szardinia,harcsa,pisztrang,garnela,kagylo,zselatin,bacon,chicken,beef,pork,turkey,sausage,salmon,shrimp,prawn,anchov,gelatin".split(',')
 private val meatWords = "hal,halfile,halrudacska,halaszle,hus,ham,cod,meat,fish,tuna,liba".split(',')
 
+private const val NUT_WORDS = "dio,mogyoro,mandula,pisztacia,kesu,pekan,makadamia,walnut,hazelnut,peanut,almond,cashew,pistachio,pecan,macadamia,nut,marcipan,marzipan,praline,pesto,muzli,muesli,granola,amaretto"
+private val porkWords = "sertes,diszno,pork,kolbasz,sonka,szalami,virsli,szalonna,teperto,felvagott,majkrem,pastetom,zselatin,bacon,sausage,salami,tarja,karaj,csulok,oldalas,daralt hus,ground meat,minced meat,gelatin".split(',')
+
+private fun isPork(folded: String): Boolean {
+    val plant = listOf("novenyi", "vegan", "plant").any { it in folded }
+    if (plant) return false
+    if (listOf("sertes", "diszno", "pork").any { it in folded }) return true
+    // Más állatból készült felvágott vagy kolbász nem sertés.
+    if (listOf("pulyka", "csirke", "marha", "baromfi", "turkey", "chicken", "beef").any { it in folded }) return false
+    return porkWords.any { it in folded } || "ham" in folded.split(' ')
+}
+
 private fun isMeat(folded: String): Boolean {
     val words = folded.split(Regex("[^a-z0-9]+"))
     return meatParts.any { it in folded } || words.any { it in meatWords || it.endsWith("hus") || it.endsWith("hal") }
 }
 
 enum class Diet(val label: String, private val words: String, private val exempt: String) {
-    VEGETARIAN("Húsmentes", "", "novenyi"),
+    VEGETARIAN("Húsmentes", "", "novenyi,vegan"),
     DAIRY_FREE("Tejmentes", DAIRY_WORDS, "novenyi,plant,vegan"),
     LACTOSE_FREE("Laktózmentes", DAIRY_WORDS, "novenyi,plant,vegan,laktozmentes,lactose-free"),
     EGG_FREE("Tojásmentes", "tojas,egg,majonez,mayo,nokedli,galuska,tarhonya", "potlo,replacer,novenyi,plant,vegan,eggplant"),
@@ -218,13 +230,22 @@ enum class Diet(val label: String, private val words: String, private val exempt
         "liszt,teszta,spagetti,penne,zsemle,kenyer,toast,kifli,tortilla,bagett,bulgur,kuszkusz,nokedli,galuska,tarhonya,couscous,arpa,buzadara,buzaliszt,buzakorpa,rozs,zabpehely,griz,kalacs,pogacsa,pita,croissant,keksz,szejtan,seitan," +
             "flour,bread,pasta,spaghetti,wheat,noodle,barley,semolina,oats,biscuit",
         "glutenmentes,gluten-free",
-    );
+    ),
+    VEGAN("Vegán", "", ""),
+    NUT_FREE("Dió- és mogyorómentes", NUT_WORDS, "mogyorohagyma,szerecsendio,nutmeg,coconut,butternut,diomentes,nut-free"),
+    PORK_FREE("Sertésmentes", "", "");
 
     /** A hozzávaló neve alapján dönt, ezért allergiánál a címkét így is ellenőrizni kell. */
     fun accepts(name: String): Boolean {
         val n = fold(name)
-        if (exempt.split(',').any { it in n }) return true
-        return if (this == VEGETARIAN) !isMeat(n) && guessSection(name) != Section.MEAT else words.split(',').none { it in n }
+        if (exempt.split(',').any { it.isNotEmpty() && it in n }) return true
+        return when (this) {
+            VEGETARIAN -> !isMeat(n) && guessSection(name) != Section.MEAT
+            VEGAN -> VEGETARIAN.accepts(name) && DAIRY_FREE.accepts(name) && EGG_FREE.accepts(name) &&
+                n.split(' ').none { it == "mez" || it == "mezes" || it == "honey" }
+            PORK_FREE -> !isPork(n)
+            else -> words.split(',').none { it in n }
+        }
     }
 
     fun allows(meal: Meal): Boolean = meal.ingredients.all { accepts(it.name) }

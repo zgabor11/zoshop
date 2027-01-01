@@ -117,7 +117,7 @@ Amíg a Lista fül nyitva van, a kijelző nem kapcsol le.
 A kalóriában a főzéshez használt olaj és zsír nincs benne (1 evőkanál olaj kb. 120 kcal).
 
 ## 7. Étrend és mentes jelölés
-**Beállítások → Étrend:** Húsmentes, Tejmentes, Laktózmentes, Tojásmentes, Gluténmentes. Több is bekapcsolható.
+**Beállítások → Étrend:** Húsmentes, Tejmentes, Laktózmentes, Tojásmentes, Gluténmentes, Vegán, Dió- és mogyorómentes, Sertésmentes. Több is bekapcsolható. A szűrés a hozzávaló nevéből dönt, ezért allergiánál a termék címkéjét mindig olvasd el.
 
 Az ételek ilyenkor átalakítva jelennek meg, például:
 

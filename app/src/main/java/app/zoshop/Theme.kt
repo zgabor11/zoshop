@@ -3,7 +3,6 @@ package app.zoshop
 import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -94,10 +93,11 @@ fun tagColor(tag: String): Color {
 }
 
 /** Koppintható színkorongok, 48 dp-s érintési felülettel. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun Swatches(colors: List<Pair<Long, Long>>, selected: Int, names: List<String>, pick: (Int) -> Unit) {
     val d = LocalDark.current
-    Row(Modifier.horizontalScroll(rememberScrollState())) {
+    FlowRow {
         colors.forEachIndexed { i, c ->
             Box(
                 Modifier.size(48.dp).selectable(selected = i == selected, role = Role.RadioButton) { pick(i) }.semantics { contentDescription = names[i] },

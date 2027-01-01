@@ -454,6 +454,23 @@ class SyncTest {
         assertTrue(readProduct(1, """{"product":"tej","photo":"../x.jpg","data":"AQID"}""")!!.second == null)
     }
 
+    @Test fun veganNutFreeAndPorkFree() {
+        listOf("Csirkemell", "Tej", "Tojás", "Méz", "Zselatin").forEach { assertTrue(it, !Diet.VEGAN.accepts(it)) }
+        listOf("Tofu", "Növényi kolbász", "Tojáspótló", "Rizs").forEach { assertTrue(it, Diet.VEGAN.accepts(it)) }
+        listOf("Dió", "Földimogyoró", "Mandulatej", "Pesto", "Hazelnuts").forEach { assertTrue(it, !Diet.NUT_FREE.accepts(it)) }
+        listOf("Mogyoróhagyma", "Szerecsendió", "Coconut milk", "Nutmeg").forEach { assertTrue(it, Diet.NUT_FREE.accepts(it)) }
+        listOf("Sertéshús", "Kolbász", "Darált hús", "Marha-sertés darált", "Bacon", "Ham").forEach { assertTrue(it, !Diet.PORK_FREE.accepts(it)) }
+        listOf("Pulykasonka", "Csirkevirsli", "Darált marhahús", "Növényi kolbász", "Graham liszt").forEach { assertTrue(it, Diet.PORK_FREE.accepts(it)) }
+        val diets = setOf(Diet.VEGAN, Diet.NUT_FREE, Diet.PORK_FREE)
+        (listOf("Dió", "Pesto", "Müzli", "Mandulatej", "Méz", "Zselatin", "Sertéshús", "Darált hús", "Bacon", "Virsli", "Kolbász")).forEach { name ->
+            diets.filter { !it.accepts(name) }.forEach { d ->
+                val swap = substitute(d, name).name
+                assertTrue("$name -> $swap", d.accepts(swap) && isKnownIngredient(swap))
+            }
+        }
+        meals.forEach { m -> assertTrue(m.name, allowed(adapt(m, diets), diets)) }
+    }
+
     @Test fun brandsFromBeforeSyncConvergeWithoutLosingData() {
         val cloud = ProductChange("tej", Product("Mizo"))
         val mine = State(products = mapOf("tej" to Product("Más", "ab12.jpg")))

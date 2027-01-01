@@ -20,6 +20,7 @@ karfiol 25 1.9 5 0.3;cukkini 17 1.2 3 0.3;gomba 22 3 3 0.3;spenot 23 2.9 3.6 0.4
 zoldborso 80 5 14 0.4;csicseriborso 360 19 61 6;vorosbab 330 22 60 1.5;lencse 350 25 60 1;lekvar 250 0.4 60 0.1
 novenyi tejital 45 1 6 2;novenyi tejfol 150 2 6 13;novenyi sajt 290 1 22 22;novenyi margarin 720 0 0 80;novenyi joghurt 60 4 3 3
 novenyi kolbasz 260 18 8 17;tofu 120 13 2 7;tojaspotlo 80 2 10 4;szojagranulatum 340 50 30 1
+pulykasonka 105 18 2 3;agar-agar 26 0 7 0;juharszirup 260 0 67 0;napraforgomag 580 21 20 51;rizsital 50 0.3 10 1;diomentes muzli 370 10 65 7
 """.trim().split('\n', ';').map {
     val p = it.trim().split(' ')
     val n = p.takeLast(4).map(String::toDouble)

@@ -7,7 +7,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import android.speech.RecognizerIntent
 import android.content.Intent
 import android.content.ActivityNotFoundException
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.lazy.LazyColumn
@@ -32,10 +31,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-@Composable
-private fun ChipRow(content: @Composable RowScope.() -> Unit) =
-    Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), content = content)
-
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun MenuScreen(store: Store, toList: () -> Unit) {
     val s = store.state
@@ -54,7 +50,7 @@ internal fun MenuScreen(store: Store, toList: () -> Unit) {
                     Button(onClick = { AiJob.open = true }, Modifier.fillMaxWidth().padding(top = 8.dp).height(56.dp)) { Text(t("✨ Tervezze meg az AI", "✨ Let AI plan it"), style = MaterialTheme.typography.titleMedium) }
                     FilledTonalButton(onClick = { pantry = true }, Modifier.fillMaxWidth()) { Text(t("Mit főzzek abból, ami itthon van?", "What can I cook from what I have?")) }
                     OutlinedButton(onClick = { newMeal = true }, Modifier.fillMaxWidth()) { Text(t("+ Saját recept", "+ Own recipe")) }
-                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         sampleWeeks.forEach { (name, list) ->
                             SuggestionChip(onClick = { store.update { it.copy(chosen = list.toSet()) } }, label = { Text(t("Minta: ${shown(name)}", "Sample: ${shown(name)}")) })
                         }
@@ -80,7 +76,10 @@ internal fun MenuScreen(store: Store, toList: () -> Unit) {
                         Text(t("Hozzávalók ára: ${approx(cost)}", "Ingredients: ${approx(cost)}"), style = MaterialTheme.typography.labelMedium)
                         Text(amounts(m, s.family).joinToString(" · "), Modifier.padding(top = 4.dp), style = MaterialTheme.typography.bodyMedium)
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            val free = Diet.entries.filter { it != Diet.LACTOSE_FREE && it.certifies(m) }.joinToString(" · ") { shown(it.label).lowercase() }
+                            val free = Diet.entries.filter {
+                                // Allergia- és sertéscímkét csak kérésre írunk ki, hogy ne legyen minden kártya teli.
+                                it != Diet.LACTOSE_FREE && ((it != Diet.NUT_FREE && it != Diet.PORK_FREE) || it in s.family.diets) && it.certifies(m)
+                            }.joinToString(" · ") { shown(it.label).lowercase() }
                             Text(
                                 listOf(if (adapted) t("Átalakítva", "Adapted") else "", free, if (s.family.diets.isNotEmpty() && unknownIngredients(m).isNotEmpty()) t("Ellenőrizd a hozzávalókat", "Check the ingredients") else "")
                                     .filter { it.isNotEmpty() }.joinToString(": "),
@@ -201,6 +200,7 @@ private fun AiDialog(store: Store, base: String, send: (String) -> Unit) {
     )
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun FamilyScreen(store: Store) {
     val s = store.state
@@ -214,7 +214,7 @@ internal fun FamilyScreen(store: Store) {
 
       }
       Group(t("Étrend", "Diet")) {
-        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Diet.entries.forEach { d ->
                 val on = d in s.family.diets
                 FilterChip(selected = on, onClick = { family { it.copy(diets = if (on) it.diets - d else it.diets + d) } }, label = { Text(shown(d.label)) })
@@ -261,6 +261,7 @@ internal fun FamilyScreen(store: Store) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun UnitSettings(store: Store) {
     val s = store.state
@@ -268,7 +269,7 @@ private fun UnitSettings(store: Store) {
         FilterChip(selected = !s.imperial, onClick = { store.update { it.copy(imperial = false) } }, label = { Text(t("Metrikus (g, l)", "Metric (g, l)")) })
         FilterChip(selected = s.imperial, onClick = { store.update { it.copy(imperial = true) } }, label = { Text(t("Angolszász (lb, fl oz)", "US (lb, fl oz)")) })
     }
-    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Currency.entries.forEach { c -> FilterChip(selected = s.currency == c, onClick = { store.update { it.copy(currency = c) } }, label = { Text("${c.name} (${c.symbol})") }) }
     }
     if (s.currency != Currency.HUF) {
