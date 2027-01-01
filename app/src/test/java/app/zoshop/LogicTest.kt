@@ -406,3 +406,54 @@ class IconTest {
         assertEquals("🥤", iconFor("Izotóniás", Section.DRINKS))
     }
 }
+
+class SyncTest {
+    private val config = """{"project_info":{"project_id":"csalad-teszt"},"client":[{"client_info":{"mobilesdk_app_id":"1:2:android:3","android_client_info":{"package_name":"app.zoshop"}},"api_key":[{"current_key":"teszt-kulcs"}]}]}"""
+    private val cucumber = Item("Uborka", 1.0, "x", uid = "aaaa", updated = 10, id = 1)
+
+    @Test fun inviteCarriesTheProjectAndTheSecret() {
+        val link = FamilyLink.fromConfig(config)!!
+        assertEquals(link, FamilyLink.fromInvite(link.invite()))
+        assertEquals(link, FamilyLink.fromStored(link.stored()))
+        assertTrue(FamilyLink.fromConfig(config.replace("app.zoshop", "other.app")) == null)
+        assertTrue(FamilyLink.fromInvite("HKS1:nem-kod") == null)
+        assertTrue(link.familyId != FamilyLink.fromConfig(config)!!.familyId)
+    }
+
+    @Test fun sealedItemsOpenOnlyWithTheSameKeyAndId() {
+        val link = FamilyLink.fromConfig(config)!!
+        val sealed = seal(link.key, "aaaa", changeText(Change("aaaa", 10, cucumber)))
+        assertTrue("Uborka" !in sealed)
+        assertEquals(cucumber.name, readChange("aaaa", 10, unseal(link.key, "aaaa", sealed)!!)!!.item!!.name)
+        assertTrue(unseal(link.key, "bbbb", sealed) == null)
+        assertTrue(unseal(FamilyLink.fromConfig(config)!!.key, "aaaa", sealed) == null)
+    }
+
+    @Test fun whatSomeoneElseBoughtIsTickedWithTheirName() {
+        val mine = State(items = listOf(cucumber))
+        val bought = cucumber.copy(done = true, by = "Anya", updated = 20, id = 7)
+        val after = applyRemote(mine, listOf(Change("aaaa", 20, bought)), 100)
+        assertEquals(listOf(bought.copy(id = 1)), after.items)
+        assertEquals(emptyList<Change>(), outgoing(after, mapOf("aaaa" to 20L)))
+        assertEquals(after, applyRemote(after, listOf(Change("aaaa", 10, cucumber)), 100))
+    }
+
+    @Test fun deletionsTravelButNeverBeatALaterChange() {
+        val mine = State(items = listOf(cucumber))
+        assertEquals(emptyList<Item>(), applyRemote(mine, listOf(Change("aaaa", 20, null)), 100).items)
+        assertEquals(mine.items, applyRemote(mine, listOf(Change("aaaa", 5, null)), 100).items)
+        val gone = State(deleted = mapOf("aaaa" to 30L))
+        assertEquals(emptyList<Item>(), applyRemote(gone, listOf(Change("aaaa", 20, cucumber)), 100).items)
+        assertEquals(listOf(Change("aaaa", 30, null)), outgoing(gone, mapOf("aaaa" to 20L)))
+    }
+
+    @Test fun twoPhonesAddingTheSameThingEndUpWithOne() {
+        val a = cucumber
+        val b = cucumber.copy(uid = "bbbb", updated = 12)
+        val onA = applyRemote(State(items = listOf(a)), listOf(Change("bbbb", 12, b)), 100)
+        val onB = applyRemote(State(items = listOf(b)), listOf(Change("aaaa", 10, a)), 100)
+        assertEquals(listOf("aaaa"), onA.items.map { it.uid })
+        assertEquals(listOf("aaaa"), onB.items.map { it.uid })
+        assertEquals(onA.deleted.keys, onB.deleted.keys)
+    }
+}

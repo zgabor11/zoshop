@@ -10,13 +10,16 @@ private fun <T> JSONArray?.map(f: (JSONObject) -> T): List<T> = if (this == null
 private fun JSONArray?.strings(): List<String> = if (this == null) emptyList() else List(length()) { getString(it) }
 
 private fun item(i: Item) = JSONObject().put("id", i.id).put("name", i.name).put("qty", i.qty ?: JSONObject.NULL)
-    .put("unit", i.unit).put("section", i.section.name).put("tag", i.tag).put("done", i.done).put("uid", i.uid).put("updated", i.updated)
+    .put("unit", i.unit).put("section", i.section.name).put("tag", i.tag).put("done", i.done).put("uid", i.uid).put("updated", i.updated).put("by", i.by)
 
 private fun item(o: JSONObject) = Item(
     o.getString("name"), if (o.isNull("qty")) null else o.getDouble("qty"), o.optString("unit"),
     Section.valueOf(o.getString("section")), o.optString("tag"), o.optBoolean("done"), o.optLong("id"),
-    o.optString("uid").ifEmpty { java.util.UUID.randomUUID().toString() }, o.optLong("updated"),
+    o.optString("uid").ifEmpty { java.util.UUID.randomUUID().toString() }, o.optLong("updated"), o.optString("by").take(20),
 )
+
+fun itemJson(i: Item): JSONObject = item(i)
+fun itemFromJson(o: JSONObject): Item = item(o)
 
 private fun meal(m: Meal) = JSONObject().put("name", m.name).put("vegetarian", m.vegetarian)
     .put("ingredients", JSONArray(m.ingredients.map { JSONObject().put("qty", it.qty).put("unit", it.unit).put("name", it.name) }))
@@ -51,6 +54,7 @@ fun toJson(s: State): JSONObject = JSONObject()
     .put("theme", s.theme.name)
     .put("language", s.language.name)
     .put("imperial", s.imperial)
+    .put("me", s.me)
     .put("currency", s.currency.name)
     .put("rates", JSONObject(s.rates.mapKeys { it.key.name }))
     .put("accent", s.accent.name)
@@ -77,6 +81,7 @@ fun fromJson(j: JSONObject): State {
         headers = j.optBoolean("headers"),
         language = Language.valueOf(j.optString("language", Language.SYSTEM.name)),
         imperial = j.optBoolean("imperial"),
+        me = j.optString("me"),
         currency = Currency.valueOf(j.optString("currency", Currency.HUF.name)),
         rates = j.optJSONObject("rates")?.let { r -> r.keys().asSequence().associate { Currency.valueOf(it) to r.getDouble(it) } } ?: emptyMap(),
         theme = Theme.valueOf(j.optString("theme", Theme.SYSTEM.name)),

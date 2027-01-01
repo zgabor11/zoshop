@@ -40,6 +40,10 @@ private val helpTopics
             "Lista → megosztás ikon: küldd el az üzenetet. A másik telefonon oszd meg a ZoShoppal, vagy másold ki az egészet, és ⋮ → Lista beillesztése.\nTételenként az újabb változat marad; a pipa és a törlés is átmegy.\nA törlést az app 30 napig viszi tovább.\nKulcs és családi beállítás nincs az üzenetben.\nHa az üzenetküldő kettévágja a hosszú üzenetet, a kód sérült lesz: küldd e-mailben.",
             "List → share icon: send the message. On the other phone share it to ZoShop, or copy all of it and use ⋮ → Paste a list.\nThe newer version of each item wins; ticks and deletions carry over.\nDeletions are passed on for 30 days.\nNo keys or family settings are in the message.\nIf your messenger splits a long message the code breaks: send it by e-mail.",
         ),
+        t("Közös lista", "Shared list") to t(
+            "A család egy listát lát: a kipipált tételnél látszik, ki vette meg.\nIndítás (egy ember, egyszer): Beállítások → Közös családi lista → Új közös lista indítása, és kövesd a lépéseket. Utána Meghívó küldése.\nCsatlakozás: oszd meg a meghívót a ZoShoppal, írd be a neved.\nA meghívót csak családtagnak küldd. Térerő nélkül is működik; a változás akkor látszik, amikor az app fut.",
+            "The family sees one list: a ticked item shows who bought it.\nStart (one person, once): Settings → Shared family list → Start a new shared list, and follow the steps. Then Send invite.\nJoin: share the invite to ZoShop and type your name.\nSend the invite to family only. Works without signal; changes show while the app is running.",
+        ),
         t("Mentés és visszaállítás", "Backup and restore") to t(
             "Beállítások → Biztonsági mentés → Mentés fájlba. Válassz helyet (pl. felhőmappa).\nVisszaállítás fájlból: előtte megmutatja, mi van benne; utána visszavonható.\nAz API-kulcs nincs a mentésben.",
             "Settings → Backup → Back up to file. Choose a place (e.g. a cloud folder).\nRestore from file: it shows what is inside first, and can be undone afterwards.\nAPI keys are not in the backup.",

@@ -11,8 +11,8 @@ android {
         applicationId = "app.zoshop"
         minSdk = 29
         targetSdk = 36
-        versionCode = 18
-        versionName = "7.3"
+        versionCode = 19
+        versionName = "7.4"
         // Ide kerül az update.json címe; üresen az app nem keres frissítést. Lásd release.sh.
         buildConfigField("String", "UPDATE_URL", "\"${project.findProperty("updateUrl") ?: ""}\"")
     }
@@ -46,6 +46,10 @@ dependencies {
     implementation("androidx.compose.material:material-icons-core")
     implementation("androidx.activity:activity-compose:1.13.1")
     implementation("androidx.glance:glance-appwidget:1.2.0")
+    // A közös lista: a projekt beállításait futás közben kapja, google-services plugin nincs.
+    implementation(platform("com.google.firebase:firebase-bom:35.3.0"))
+    implementation("com.google.firebase:firebase-auth")
+    implementation("com.google.firebase:firebase-firestore")
     testImplementation("org.json:json:20240303")
     debugImplementation("androidx.compose.ui:ui-test-manifest")
     testImplementation(compose)

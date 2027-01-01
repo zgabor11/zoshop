@@ -1,5 +1,7 @@
 # ZoShop – user manual (7.3)
 
+[English](USER_MANUAL.md) · [Magyar](FELHASZNALOI_KEZIKONYV.md)
+
 ## Contents
 1. [Install and update](#1-install-and-update)
 2. [First steps](#2-first-steps)
@@ -41,6 +43,10 @@ There are four tabs: **Home**, **Meals**, **List**, **Settings**.
 - **Try it out:** **Load sample** adds a list, this week's meals, pantry items and a past trip. **Remove sample** takes out only those; your own items stay.
 - **Family:** headcount and diet, with a shortcut to Settings.
 
+<table>
+<tr><td align="center"><img src="images/en/dark-home.png" width="190" alt="Dark home"><br><sub>Dark home</sub></td></tr>
+</table>
+
 ## 4. Shopping list
 <img src="images/en/list.png" width="240" alt="Shopping list"> <img src="images/en/edit.png" width="240" alt="Editing an item">
 
@@ -68,6 +74,10 @@ There are four tabs: **Home**, **Meals**, **List**, **Settings**.
 **⋮ menu:** *Past trips* (**Add again**), *Paste a list*, *Send plain list (Keep)*.
 
 The screen stays on while the List tab is open.
+
+<table>
+<tr><td align="center"><img src="images/en/bought.png" width="190" alt="Who bought it"><br><sub>Who bought it</sub></td><td align="center"><img src="images/en/trips.png" width="190" alt="Past trips"><br><sub>Past trips</sub></td><td align="center"><img src="images/en/dark-list.png" width="190" alt="Dark list"><br><sub>Dark list</sub></td></tr>
+</table>
 
 ## 5. Typing and dictation
 
@@ -119,6 +129,10 @@ Cooking oil and fat are not counted (1 tbsp of oil is about 120 kcal).
 
 > **With an allergy:** labels come from ingredient names, not from a product's ingredient list. Always read the packaging.
 
+<table>
+<tr><td align="center"><img src="images/en/diet.png" width="190" alt="Diet"><br><sub>Diet</sub></td></tr>
+</table>
+
 ## 8. What do you have?
 <img src="images/en/pantry.png" width="240" alt="What do you have">
 
@@ -150,8 +164,36 @@ On Home or Meals: **What can I cook from what I have?** Tick your ingredients. U
 - No API key or family settings are in the message.
 - If your messenger splits a long message the code breaks: send it by e-mail.
 
+### Shared list (updates by itself)
+The family sees one list: when someone ticks an item, it moves to the basket for everyone, with their name and the time (e.g. ✓ Mum · 17:42). It works without signal; changes are sent once you are online again. You see changes while the app is running; there are no notifications.
+
+**Setup, once, by one family member** (free, your own Firebase project):
+1. [console.firebase.google.com](https://console.firebase.google.com) → **Create project** (Analytics can be off).
+2. **Build → Firestore Database → Create database**, production mode, European region.
+3. **Firestore → Rules**: paste the text you get from **Copy the rules** in the app, then **Publish**.
+4. **Build → Authentication → Sign-in method → Anonymous → Enable**.
+5. **Project settings → Add app → Android**, package name `app.zoshop`, then download `google-services.json`.
+6. On the phone: **Settings → Shared family list → Start a new shared list → Load google-services.json**.
+7. **Send invite to the family.**
+
+**Joining, for the others:** share the invite message to ZoShop (or use **⋮ → Paste a list**), type your name, **Join**. No account needed.
+
+- The invite is the secret key of the list: send it to family only. Whoever has it can read and change the list. If it leaked, start a new list.
+- Only the shopping list is shared (items, quantities, ticks, deletions). Recipes, brands, photos, past trips and settings stay on the phone.
+- Items are encrypted before upload; Google cannot read them.
+- **Finish trip** removes the basket items for everyone.
+- Leaving: **Settings → Shared family list → Leave**. The list stays on your phone.
+
+<table>
+<tr><td align="center"><img src="images/en/received.png" width="190" alt="List by message"><br><sub>List by message</sub></td><td align="center"><img src="images/en/sync.png" width="190" alt="Shared list setup"><br><sub>Shared list setup</sub></td><td align="center"><img src="images/en/join.png" width="190" alt="Joining by invite"><br><sub>Joining by invite</sub></td><td align="center"><img src="images/en/bought.png" width="190" alt="Who bought it"><br><sub>Who bought it</sub></td></tr>
+</table>
+
 ## 11. Backup and restore
 **Settings → Backup → Back up to file**, then choose a place. Restore shows what is in the file first; **Undo restore** is available while you stay on the screen. API keys are not backed up: enter them again on a new phone.
+
+<table>
+<tr><td align="center"><img src="images/en/backup.png" width="190" alt="Backup"><br><sub>Backup</sub></td></tr>
+</table>
 
 ## 12. Widget
 Long-press the home screen → **Widgets** → **ZoShop**. It shows what is still to buy. Tap an item to tick it, tap the title to open the app.
@@ -166,6 +208,10 @@ Long-press the home screen → **Widgets** → **ZoShop**. It shows what is stil
 - **Units and currency:** metric (g, l) or US (lb, oz, fl oz, qt); Ft, €, $ or £. Only the display changes, not your data. You can type in either system (e.g. `2 lb potatoes`). Default rates are the Hungarian National Bank's of 30 December 2026 (1 € = 363.62 Ft, 1 $ = 342.75 Ft, 1 £ = 435.50 Ft); they do not update themselves but can be edited. Protein, carbs and fat stay in grams.
 - **Language**, **AI planner**, **Family sharing**, **Backup**, **Updates**.
 
+<table>
+<tr><td align="center"><img src="images/en/family.png" width="190" alt="Family"><br><sub>Family</sub></td><td align="center"><img src="images/en/look.png" width="190" alt="Appearance"><br><sub>Appearance</sub></td><td align="center"><img src="images/en/units.png" width="190" alt="Units and currency"><br><sub>Units and currency</sub></td></tr>
+</table>
+
 ## 14. Troubleshooting
 
 | Problem | What to do |
@@ -178,4 +224,4 @@ Long-press the home screen → **Widgets** → **ZoShop**. It shows what is stil
 | No update offered | Settings → Updates → Check for updates |
 
 ## 15. Your data
-The app has no server, account, ads or tracking. Data lives on the phone; if Android backup is on, the list and settings may be included in it. API keys are stored encrypted and left out of backups. Uninstalling deletes the data, so back up to a file first.
+The app has no server of its own, no account, ads or tracking. If you turn on the shared list, items are stored encrypted in your family’s own Firebase project. Data lives on the phone; if Android backup is on, the list and settings may be included in it. API keys are stored encrypted and left out of backups. Uninstalling deletes the data, so back up to a file first.

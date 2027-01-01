@@ -252,6 +252,7 @@ internal fun FamilyScreen(store: Store) {
             style = MaterialTheme.typography.bodySmall,
         )
       }
+      Group(t("Közös családi lista", "Shared family list")) { SyncSettings(store) }
       Group(t("Biztonsági mentés", "Backup")) { BackupSection(store) }
       Group(t("Frissítés", "Updates")) { UpdatePrompt(manual = true) }
     }

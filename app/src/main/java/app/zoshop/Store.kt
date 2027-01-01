@@ -34,6 +34,8 @@ data class State(
     val headers: Boolean = false,
     val theme: Theme = Theme.SYSTEM,
     val language: Language = Language.SYSTEM,
+    /** Ezen a telefonon ki vásárol; a közös listán ez látszik a kipipált tételnél. */
+    val me: String = "",
     val imperial: Boolean = false,
     val currency: Currency = Currency.HUF,
     /** A kézzel átírt árfolyamok, forintban. */
@@ -107,7 +109,16 @@ class Store(context: Context) {
         }
     }
 
-    fun toggle(id: Long) = update { s -> s.copy(items = s.items.map { if (it.id == id) it.copy(done = !it.done) else it }) }
+    fun toggle(id: Long) = update { s -> s.copy(items = s.items.map { if (it.id == id) it.copy(done = !it.done, by = if (it.done) "" else s.me.trim()) else it }) }
+
+    /** A közös listáról érkező változások: időbélyeg nélkül, hogy ne menjenek vissza. */
+    @Synchronized
+    fun receive(changes: List<Change>) {
+        val next = applyRemote(state, changes, System.currentTimeMillis())
+        if (next == state) return
+        state = next
+        save(state)
+    }
 
     /** A kosárba tett tételek lekerülnek a listáról, és bekerülnek a korábbi vásárlások közé. */
     fun delete(id: Long) = update { s -> s.copy(items = s.items.filter { it.id != id }) }

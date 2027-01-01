@@ -63,6 +63,23 @@ class Keys(context: Context) {
         null
     }
 
+    /** Egyéb titok (a közös lista kulcsa) ugyanígy titkosítva. */
+    fun setSecretText(name: String, text: String) {
+        val c = Cipher.getInstance("AES/GCM/NoPadding").apply { init(Cipher.ENCRYPT_MODE, secret()) }
+        File(dir, name).writeBytes(c.iv + c.doFinal(text.toByteArray()))
+    }
+
+    fun secretText(name: String): String? = try {
+        val bytes = File(dir, name).readBytes()
+        val c = Cipher.getInstance("AES/GCM/NoPadding")
+        c.init(Cipher.DECRYPT_MODE, secret(), GCMParameterSpec(128, bytes, 0, 12))
+        String(c.doFinal(bytes, 12, bytes.size - 12))
+    } catch (e: Exception) {
+        null
+    }
+
+    fun removeSecretText(name: String) { File(dir, name).delete() }
+
     private fun secret(): SecretKey {
         val store = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
         (store.getKey("hetikosar", null) as SecretKey?)?.let { return it }

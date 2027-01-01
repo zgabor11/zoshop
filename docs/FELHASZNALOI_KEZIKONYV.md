@@ -1,5 +1,7 @@
 # ZoShop – felhasználói kézikönyv (7.3)
 
+[English](USER_MANUAL.md) · [Magyar](FELHASZNALOI_KEZIKONYV.md)
+
 ## Tartalom
 1. [Telepítés és frissítés](#1-telepítés-és-frissítés)
 2. [Az első lépések](#2-az-első-lépések)
@@ -39,6 +41,10 @@ Az app négy fülből áll: **Kezdőlap**, **Ételek**, **Lista**, **Beállítá
 - **Próbáld ki:** a **Minta betöltése** listát, heti ételeket, itthoni alapanyagokat és egy korábbi vásárlást tölt be. A **Minta törlése** csak ezeket veszi ki, a saját tételeid maradnak.
 - **Család:** a létszám és az étrend, egy gombbal a Beállításokhoz.
 
+<table>
+<tr><td align="center"><img src="images/hu/dark-home.png" width="190" alt="Sötét kezdőlap"><br><sub>Sötét kezdőlap</sub></td></tr>
+</table>
+
 ## 4. Bevásárlólista
 <img src="images/hu/list.png" width="240" alt="Bevásárlólista"> <img src="images/hu/edit.png" width="240" alt="Tétel szerkesztése">
 
@@ -68,6 +74,10 @@ A **Visszavonás** csak a törölt (vagy lezárt) tételeket hozza vissza; amit 
 **⋮ menü:** *Korábbi vásárlások* (**Újra a listára**), *Lista beillesztése*, *Sima lista küldése (Keep)*.
 
 Amíg a Lista fül nyitva van, a kijelző nem kapcsol le.
+
+<table>
+<tr><td align="center"><img src="images/hu/bought.png" width="190" alt="Ki vette meg"><br><sub>Ki vette meg</sub></td><td align="center"><img src="images/hu/trips.png" width="190" alt="Korábbi vásárlások"><br><sub>Korábbi vásárlások</sub></td><td align="center"><img src="images/hu/dark-list.png" width="190" alt="Sötét lista"><br><sub>Sötét lista</sub></td></tr>
+</table>
 
 ## 5. Beírás és diktálás
 
@@ -119,6 +129,10 @@ Az ételek ilyenkor átalakítva jelennek meg, például:
 
 > **Allergia esetén:** a jelölés a hozzávalók nevéből készül, nem a termék összetevőlistájából. Mindig olvasd el a csomagolást.
 
+<table>
+<tr><td align="center"><img src="images/hu/diet.png" width="190" alt="Étrend"><br><sub>Étrend</sub></td></tr>
+</table>
+
 ## 8. Mi van itthon?
 <img src="images/hu/pantry.png" width="240" alt="Mi van itthon">
 
@@ -150,8 +164,36 @@ A Kezdőlapon vagy az Ételek fülön: **Mit főzzek abból, ami itthon van?** P
 - API-kulcs és családi beállítás nincs az üzenetben.
 - Ha az üzenetküldő a hosszú üzenetet több részre vágja, a kód sérült lesz: küldd e-mailben.
 
+### Közös lista (magától frissül)
+A család egy közös listát lát: ha valaki kipipál egy tételt, a többieknél is a kosárba kerül, alatta a nevével és az időponttal (például ✓ Anya · 17:42). Térerő nélkül is használható; a változások akkor mennek át, amikor újra van net. A változást akkor látod, amikor az app fut; értesítés nincs.
+
+**Beállítás, egyszer, a család egy tagjának** (ingyenes, saját Firebase projekt):
+1. [console.firebase.google.com](https://console.firebase.google.com) → **Create project** (az Analytics kikapcsolható).
+2. **Build → Firestore Database → Create database**, production mode, európai régió.
+3. **Firestore → Rules**: illeszd be az app **Szabályok másolása** gombjával kapott szöveget, majd **Publish**.
+4. **Build → Authentication → Sign-in method → Anonymous → Enable**.
+5. **Project settings → Add app → Android**, csomagnév: `app.zoshop`, majd töltsd le a `google-services.json` fájlt.
+6. A telefonon: **Beállítások → Közös családi lista → Új közös lista indítása → google-services.json betöltése**.
+7. **Meghívó küldése a családnak.**
+
+**Csatlakozás a többieknek:** a meghívó üzenetet oszd meg a ZoShoppal (vagy **⋮ → Lista beillesztése**), írd be a neved, **Csatlakozás**. Fiók nem kell.
+
+- A meghívó a lista titkos kulcsa: csak családtagnak küldd el. Aki megkapta, látja és módosíthatja a listát. Ha illetéktelenhez került, indíts új listát.
+- Csak a bevásárlólista közös (tételek, mennyiségek, pipák, törlések). A receptek, márkák, fotók, korábbi vásárlások és beállítások a telefonon maradnak.
+- A tételek titkosítva mennek fel; a Google a tartalmukat nem látja.
+- A **Vásárlás kész** a kosár tételeit mindenkinél leveszi a listáról.
+- Kilépés: **Beállítások → Közös családi lista → Kilépés**. A lista a telefonon marad.
+
+<table>
+<tr><td align="center"><img src="images/hu/received.png" width="190" alt="Lista üzenetben"><br><sub>Lista üzenetben</sub></td><td align="center"><img src="images/hu/sync.png" width="190" alt="Közös lista beállítása"><br><sub>Közös lista beállítása</sub></td><td align="center"><img src="images/hu/join.png" width="190" alt="Csatlakozás meghívóval"><br><sub>Csatlakozás meghívóval</sub></td><td align="center"><img src="images/hu/bought.png" width="190" alt="Ki vette meg"><br><sub>Ki vette meg</sub></td></tr>
+</table>
+
 ## 11. Mentés és visszaállítás
 **Beállítások → Biztonsági mentés → Mentés fájlba**, majd válassz helyet. Visszaállításkor az app előbb megmutatja, mi van a fájlban; a csere után **Visszaállítás visszavonása** elérhető, amíg a képernyőn maradsz. Az API-kulcs nem kerül a mentésbe: új telefonon újra be kell írni.
+
+<table>
+<tr><td align="center"><img src="images/hu/backup.png" width="190" alt="Mentés"><br><sub>Mentés</sub></td></tr>
+</table>
 
 ## 12. Widget
 Nyomj hosszan a kezdőképernyőn → **Widgetek** → **ZoShop**. A widget a még meg nem vett tételeket mutatja. Tételre koppintva kipipálja, a címre koppintva megnyitja az appot.
@@ -167,6 +209,10 @@ Nyomj hosszan a kezdőképernyőn → **Widgetek** → **ZoShop**. A widget a m�
 - **Nyelv:** Auto, Magyar, English.
 - **AI tervező**, **Családi megosztás**, **Biztonsági mentés**, **Frissítés**.
 
+<table>
+<tr><td align="center"><img src="images/hu/family.png" width="190" alt="Család"><br><sub>Család</sub></td><td align="center"><img src="images/hu/look.png" width="190" alt="Megjelenés"><br><sub>Megjelenés</sub></td><td align="center"><img src="images/hu/units.png" width="190" alt="Mértékegység és pénznem"><br><sub>Mértékegység és pénznem</sub></td></tr>
+</table>
+
 ## 14. Ha valami nem működik
 
 | Jelenség | Mit tegyél |
@@ -179,4 +225,4 @@ Nyomj hosszan a kezdőképernyőn → **Widgetek** → **ZoShop**. A widget a m�
 | Nem ajánl frissítést | Beállítások → Frissítés → Frissítés keresése |
 
 ## 15. Adataid
-Az appnak nincs szervere, fiókja, reklámja és követése. Az adatok a telefonon vannak; ha az Android biztonsági mentése be van kapcsolva, a lista és a beállítások abba is bekerülhetnek. Az API-kulcs titkosítva, a biztonsági mentésekből kihagyva tárolódik. Az app törlése az adatokat is törli, ezért előtte ments fájlba.
+Az appnak nincs saját szervere, fiókja, reklámja és követése. Ha bekapcsolod a közös listát, a tételek titkosítva a család saját Firebase projektjébe kerülnek. Az adatok a telefonon vannak; ha az Android biztonsági mentése be van kapcsolva, a lista és a beállítások abba is bekerülhetnek. Az API-kulcs titkosítva, a biztonsági mentésekből kihagyva tárolódik. Az app törlése az adatokat is törli, ezért előtte ments fájlba.

@@ -38,8 +38,12 @@ object Kosar {
     @Synchronized
     fun store(context: Context): Store = store ?: Store(context.applicationContext).also { s ->
         val app = context.applicationContext
-        s.onSaved = { CoroutineScope(Dispatchers.Default).launch { KosarWidget().updateAll(app) } }
+        s.onSaved = {
+            CoroutineScope(Dispatchers.Default).launch { KosarWidget().updateAll(app) }
+            CoroutineScope(Dispatchers.Main).launch { Cloud.push() }
+        }
         store = s
+        Cloud.start(app, s)
     }
 }
 

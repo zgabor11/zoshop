@@ -110,7 +110,8 @@ fun App(store: Store, shared: String?, sharedDone: () -> Unit, keepScreenOn: (Bo
     }
     UpdatePrompt(manual = false)
     if (pastTrips) TripsDialog(store) { pastTrips = false }
-    importing?.let { text ->
+    importing?.takeIf { INVITE_PREFIX in it }?.let { JoinDialog(store, it) { importing = null } }
+    importing?.takeIf { INVITE_PREFIX !in it }?.let { text ->
         val family = readFamily(text)
         val parsed = if (family == null && FAMILY_PREFIX !in text) parseList(text) else emptyList()
         AlertDialog(
@@ -306,6 +307,7 @@ private fun ItemRow(item: Item, product: Product?, diets: Set<Diet>, toggle: () 
         else Box(Modifier.padding(end = 10.dp).size(48.dp).clearAndSetSemantics {}, contentAlignment = Alignment.Center) { Text(iconFor(item.name, item.section), fontSize = 28.sp) }
         Column(Modifier.weight(1f).padding(vertical = 6.dp)) {
             Text(shown(item.name), style = style)
+            if (item.done && item.by.isNotEmpty()) Text("✓ ${shown(item.by)} · ${clock(item.updated)}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
             if (!product?.brand.isNullOrEmpty()) Text(product!!.brand, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
             // A sorban csak a lényeg: mentes figyelmeztetés vagy tesztgyőztes; a teljes tanács a szerkesztőben.
             val tip = if (item.done) null else tipFor(item.name, diets)
@@ -325,6 +327,8 @@ private fun ItemRow(item: Item, product: Product?, diets: Set<Diet>, toggle: () 
         IconButton(onClick = edit) { Icon(Icons.Default.Edit, t("${shown(item.name)} módosítása", "Edit ${shown(item.name)}"), tint = MaterialTheme.colorScheme.outline) }
     }
 }
+
+private fun clock(time: Long): String = java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT).format(java.util.Date(time))
 
 @Composable
 private fun AddBar(store: Store) {

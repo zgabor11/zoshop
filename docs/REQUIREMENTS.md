@@ -2,83 +2,10 @@
 
 [Magyar](#magyar) · [English](#english)
 
-## Magyar
-
-### Cél és felhasználók
-Család (felnőttek és gyerekek) heti étkezésének és bevásárlásának tervezése egy vagy több Android telefonon, szerver nélkül.
-
-### Rendszerkövetelmények
-| | |
-|---|---|
-| Operációs rendszer | Android 10 (API 29) vagy újabb; iPhone-on nem fut |
-| Letöltés | kb. 4 MB |
-| Internet | csak a frissítéshez és az AI tervezőhöz |
-| Diktálás | a telefon beszédfelismerője |
-| AI tervező | saját Claude vagy ChatGPT API-kulcs |
-| Telepítés | APK, a Play Áruházon kívül |
-
-### Engedélyek
-| Engedély | Miért |
-|---|---|
-| Internet | frissítés, AI tervező |
-| Alkalmazás telepítése | saját frissítés; minden telepítést a felhasználó hagy jóvá |
-| Hálózat állapota, ébren tartás, indulás bekapcsoláskor, előtérszolgáltatás | a kezdőképernyős widget működéséhez |
-
-### Funkcionális követelmények
-**Lista**
-- F1. Tétel felvétele gépeléssel vagy diktálással, több tétel egyszerre.
-- F2. Mennyiség és mértékegység felismerése; mennyiség nélkül 1 darab; darabáru egészre kerekítve.
-- F3. Azonos tételek összeadása.
-- F4. Családtag-jelölés (Apa, Anya, Gyerek).
-- F5. Csoportosítás polcsorok szerint, összecsukható, átszínezhető kártyákon.
-- F6. Kipipálás, szerkesztés, törlés visszavonással; a visszavonás nem érinti a közben felvett tételeket.
-- F7. Becsült ár és kalória tételenként, becsült végösszeg.
-- F8. Vásárlás lezárása; az utolsó 30 vásárlás visszakereshető.
-- F8a. Termékenként márka és kis fotó (kamera vagy galéria), a fájlba mentés része; a családi üzenet csak a márkát viszi.
-
-**Ételek**
-- F8b. Metrikus vagy angolszász mértékegység és Ft, €, $, £ pénznem, átírható árfolyammal; a tárolt adat nem változik.
-- F8c. Saját fotó híján a termék fajtájára utaló ikon.
-- F9. Beépített ételek és saját receptek, a család létszámára számolva.
-- F10. Tápérték egy felnőtt adagra, hozzávalók becsült ára.
-- F11. Hozzávaló cseréje és átírása, az eredeti visszaállítható; változatlan sor adagja nem módosul.
-- F12. Kijelölt ételek hozzávalói a listára, az itthon lévők nélkül (magyarul vagy angolul megadva).
-- F13. Ételötlet a bepipált alapanyagokból.
-
-**Étrend**
-- F14. Húsmentes, tejmentes, laktózmentes, tojásmentes, gluténmentes átalakítás.
-- F15. Mentes címke csak akkor, ha minden hozzávaló ismert és megfelel; egyébként figyelmeztetés.
-
-**Megosztás és adatok**
-- F16. Lista, törlések és saját receptek küldése üzenetben, összefésülés.
-- F17. Mentés fájlba és visszaállítás, visszavonási lehetőséggel.
-- F18. Kezdőképernyős widget pipálással.
-
-**AI tervező és frissítés**
-- F19. Claude vagy ChatGPT saját kulccsal; a válasz csak jóváhagyás után kerül a listára.
-- F20. A folyamatban lévő kérés a képernyő elforgatását is túléli.
-- F21. Frissítés keresése induláskor és kézzel.
-
-### Nem funkcionális követelmények
-- **Offline:** a lista és az ételek internet nélkül működnek.
-- **Nyelv:** magyar és angol.
-- **Kezelhetőség:** nagy érintési felületek, egy kézzel elérhető beviteli sáv, világos és sötét téma.
-- **Adatbiztonság:** a mentés egy lépésben történik, félbeszakadás nem rontja el a fájlt.
-- **Titkok:** az API-kulcs Android Keystore-ral titkosítva, mentésből és üzenetből kihagyva; kulcsban csak látható ASCII karakter lehet.
-- **Frissítés:** csak HTTPS, ellenőrzött SHA-256 ujjlenyomat, felhasználói jóváhagyás.
-- **Adatvédelem:** nincs szerver, fiók, reklám és követés. Ha az Android biztonsági mentése be van kapcsolva, a lista és a beállítások abba is bekerülhetnek.
-
-### Korlátok
-- Nincs automatikus szinkron a telefonok között.
-- Az árak és tápértékek becslések; az árak forintban értendők.
-- A mentes jelölés a hozzávalók nevén alapul, nem helyettesíti a csomagolás elolvasását.
-- A törlések 30 napig terjednek a családi üzenettel.
-- A nagyon hosszú családi üzenetet egyes üzenetküldők szétvághatják.
-
 ## English
 
 ### Purpose and users
-Planning a family's (adults and children) weekly meals and shopping on one or more Android phones, without a server.
+Planning a family's (adults and children) weekly meals and shopping on one or more Android phones, without a server of its own.
 
 ### System requirements
 | | |
@@ -112,6 +39,7 @@ Planning a family's (adults and children) weekly meals and shopping on one or mo
 **Meals**
 - F8b. Metric or US units and Ft, €, $, £ with an editable rate; stored data does not change.
 - F8c. An icon for the kind of product when there is no photo.
+- F8d. Optional shared list in the family’s own Firebase project: join by invite, items sync encrypted, a ticked item shows who bought it.
 - F9. Built-in meals and own recipes, scaled to the family.
 - F10. Nutrition per adult serving, estimated ingredient price.
 - F11. Swap and edit ingredients, restore the original; untouched lines keep their serving size.
@@ -139,7 +67,7 @@ Planning a family's (adults and children) weekly meals and shopping on one or mo
 - **Data safety:** saving is atomic, so an interruption does not corrupt the file.
 - **Secrets:** API keys encrypted with Android Keystore, excluded from backups and messages; only visible ASCII is accepted.
 - **Updates:** HTTPS only, verified SHA-256 fingerprint, user approval.
-- **Privacy:** no server, account, ads or tracking. If Android backup is on, the list and settings may be included in it.
+- **Privacy:** no server of its own, no account, ads or tracking; the shared list (if enabled) is stored encrypted in the family’s own Firebase project. If Android backup is on, the list and settings may be included in it.
 
 ### Limitations
 - No automatic sync between phones.
@@ -147,3 +75,93 @@ Planning a family's (adults and children) weekly meals and shopping on one or mo
 - Free-from labels are based on ingredient names and do not replace reading the packaging.
 - Deletions travel with family messages for 30 days.
 - Some messengers may split a very long family message.
+
+### Screenshots
+
+<table>
+<tr><td align="center"><img src="images/en/list.png" width="190" alt="Shopping list"><br><sub>Shopping list</sub></td><td align="center"><img src="images/en/bought.png" width="190" alt="Who bought it"><br><sub>Who bought it</sub></td><td align="center"><img src="images/en/meals.png" width="190" alt="Weekly meals"><br><sub>Weekly meals</sub></td><td align="center"><img src="images/en/details.png" width="190" alt="Meal details"><br><sub>Meal details</sub></td></tr>
+<tr><td align="center"><img src="images/en/sync.png" width="190" alt="Shared list setup"><br><sub>Shared list setup</sub></td><td align="center"><img src="images/en/join.png" width="190" alt="Joining by invite"><br><sub>Joining by invite</sub></td><td align="center"><img src="images/en/units.png" width="190" alt="Units and currency"><br><sub>Units and currency</sub></td><td align="center"><img src="images/en/dark-list.png" width="190" alt="Dark list"><br><sub>Dark list</sub></td></tr>
+</table>
+
+---
+
+## Magyar
+
+### Cél és felhasználók
+Család (felnőttek és gyerekek) heti étkezésének és bevásárlásának tervezése egy vagy több Android telefonon, saját szerver nélkül.
+
+### Rendszerkövetelmények
+| | |
+|---|---|
+| Operációs rendszer | Android 10 (API 29) vagy újabb; iPhone-on nem fut |
+| Letöltés | kb. 4 MB |
+| Internet | csak a frissítéshez és az AI tervezőhöz |
+| Diktálás | a telefon beszédfelismerője |
+| AI tervező | saját Claude vagy ChatGPT API-kulcs |
+| Telepítés | APK, a Play Áruházon kívül |
+
+### Engedélyek
+| Engedély | Miért |
+|---|---|
+| Internet | frissítés, AI tervező |
+| Alkalmazás telepítése | saját frissítés; minden telepítést a felhasználó hagy jóvá |
+| Hálózat állapota, ébren tartás, indulás bekapcsoláskor, előtérszolgáltatás | a kezdőképernyős widget működéséhez |
+
+### Funkcionális követelmények
+**Lista**
+- F1. Tétel felvétele gépeléssel vagy diktálással, több tétel egyszerre.
+- F2. Mennyiség és mértékegység felismerése; mennyiség nélkül 1 darab; darabáru egészre kerekítve.
+- F3. Azonos tételek összeadása.
+- F4. Családtag-jelölés (Apa, Anya, Gyerek).
+- F5. Csoportosítás polcsorok szerint, összecsukható, átszínezhető kártyákon.
+- F6. Kipipálás, szerkesztés, törlés visszavonással; a visszavonás nem érinti a közben felvett tételeket.
+- F7. Becsült ár és kalória tételenként, becsült végösszeg.
+- F8. Vásárlás lezárása; az utolsó 30 vásárlás visszakereshető.
+- F8a. Termékenként márka és kis fotó (kamera vagy galéria), a fájlba mentés része; a családi üzenet csak a márkát viszi.
+
+**Ételek**
+- F8b. Metrikus vagy angolszász mértékegység és Ft, €, $, £ pénznem, átírható árfolyammal; a tárolt adat nem változik.
+- F8c. Saját fotó híján a termék fajtájára utaló ikon.
+- F8d. Választható közös lista a család saját Firebase projektjével: meghívóval lehet csatlakozni, a tételek titkosítva szinkronizálnak, a kipipált tételnél látszik, ki vette meg.
+- F9. Beépített ételek és saját receptek, a család létszámára számolva.
+- F10. Tápérték egy felnőtt adagra, hozzávalók becsült ára.
+- F11. Hozzávaló cseréje és átírása, az eredeti visszaállítható; változatlan sor adagja nem módosul.
+- F12. Kijelölt ételek hozzávalói a listára, az itthon lévők nélkül (magyarul vagy angolul megadva).
+- F13. Ételötlet a bepipált alapanyagokból.
+
+**Étrend**
+- F14. Húsmentes, tejmentes, laktózmentes, tojásmentes, gluténmentes átalakítás.
+- F15. Mentes címke csak akkor, ha minden hozzávaló ismert és megfelel; egyébként figyelmeztetés.
+
+**Megosztás és adatok**
+- F16. Lista, törlések és saját receptek küldése üzenetben, összefésülés.
+- F17. Mentés fájlba és visszaállítás, visszavonási lehetőséggel.
+- F18. Kezdőképernyős widget pipálással.
+
+**AI tervező és frissítés**
+- F19. Claude vagy ChatGPT saját kulccsal; a válasz csak jóváhagyás után kerül a listára.
+- F20. A folyamatban lévő kérés a képernyő elforgatását is túléli.
+- F21. Frissítés keresése induláskor és kézzel.
+
+### Nem funkcionális követelmények
+- **Offline:** a lista és az ételek internet nélkül működnek.
+- **Nyelv:** magyar és angol.
+- **Kezelhetőség:** nagy érintési felületek, egy kézzel elérhető beviteli sáv, világos és sötét téma.
+- **Adatbiztonság:** a mentés egy lépésben történik, félbeszakadás nem rontja el a fájlt.
+- **Titkok:** az API-kulcs Android Keystore-ral titkosítva, mentésből és üzenetből kihagyva; kulcsban csak látható ASCII karakter lehet.
+- **Frissítés:** csak HTTPS, ellenőrzött SHA-256 ujjlenyomat, felhasználói jóváhagyás.
+- **Adatvédelem:** nincs saját szerver, fiók, reklám és követés; a közös lista (ha bekapcsolják) titkosítva a család saját Firebase projektjében van. Ha az Android biztonsági mentése be van kapcsolva, a lista és a beállítások abba is bekerülhetnek.
+
+### Korlátok
+- Nincs automatikus szinkron a telefonok között.
+- Az árak és tápértékek becslések; az árak forintban értendők.
+- A mentes jelölés a hozzávalók nevén alapul, nem helyettesíti a csomagolás elolvasását.
+- A törlések 30 napig terjednek a családi üzenettel.
+- A nagyon hosszú családi üzenetet egyes üzenetküldők szétvághatják.
+
+### Képernyőképek
+
+<table>
+<tr><td align="center"><img src="images/hu/list.png" width="190" alt="Bevásárlólista"><br><sub>Bevásárlólista</sub></td><td align="center"><img src="images/hu/bought.png" width="190" alt="Ki vette meg"><br><sub>Ki vette meg</sub></td><td align="center"><img src="images/hu/meals.png" width="190" alt="Heti ételek"><br><sub>Heti ételek</sub></td><td align="center"><img src="images/hu/details.png" width="190" alt="Étel részletei"><br><sub>Étel részletei</sub></td></tr>
+<tr><td align="center"><img src="images/hu/sync.png" width="190" alt="Közös lista beállítása"><br><sub>Közös lista beállítása</sub></td><td align="center"><img src="images/hu/join.png" width="190" alt="Csatlakozás meghívóval"><br><sub>Csatlakozás meghívóval</sub></td><td align="center"><img src="images/hu/units.png" width="190" alt="Mértékegység és pénznem"><br><sub>Mértékegység és pénznem</sub></td><td align="center"><img src="images/hu/dark-list.png" width="190" alt="Sötét lista"><br><sub>Sötét lista</sub></td></tr>
+</table>

@@ -6,6 +6,14 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.hasScrollToIndexAction
+import androidx.compose.ui.test.hasText
 import androidx.test.core.app.ApplicationProvider
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.captureScreenRoboImage
@@ -30,7 +38,7 @@ class DocShotTest {
         AiJob.cancel()
     }
 
-    private fun show(english: Boolean, tab: Int) {
+    private fun show(english: Boolean, tab: Int, dark: Boolean = false, shared: String? = null, prepare: (Store) -> Unit = {}) {
         Lang.en = english
         val store = Store(ApplicationProvider.getApplicationContext())
         store.update { loadDemo(it, 1_798_700_000_000L) }
@@ -46,7 +54,8 @@ class DocShotTest {
         }
         val photo = savePhoto(ApplicationProvider.getApplicationContext(), picture)
         store.update { it.withProduct("Tej", Product(if (english) "Our usual" else "A megszokott", photo)) }
-        rule.setContent { KosarTheme(false, store.state.accent, store.state.colors) { androidx.compose.material3.Surface { App(store, null, {}, {}, tab) } } }
+        prepare(store)
+        rule.setContent { KosarTheme(dark, store.state.accent, store.state.colors) { androidx.compose.material3.Surface { App(store, shared, {}, {}, tab) } } }
     }
 
     private fun shot(english: Boolean, name: String) {
@@ -73,6 +82,81 @@ class DocShotTest {
     private fun settings(en: Boolean) { show(en, 3); shot(en, "settings") }
     private fun help(en: Boolean) { show(en, 3); rule.onNodeWithText(if (en) "Help" else "Súgó").performClick(); shot(en, "help") }
 
+    /** A Beállítások egyik lenyitott csoportja, a képernyő tetejére görgetve. */
+    private fun group(en: Boolean, name: String, title: String, then: () -> Unit = {}) {
+        show(en, 3)
+        rule.onNodeWithText(title).performScrollTo().performClick()
+        then()
+        rule.waitForIdle()
+        val y = rule.onNodeWithText(title).fetchSemanticsNode().positionInRoot.y
+        rule.onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange))
+            .performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, y - 200f) }
+        shot(en, name)
+    }
+    private fun family(en: Boolean) { show(en, 3); shot(en, "family") }
+    private fun diet(en: Boolean) = group(en, "diet", if (en) "Diet" else "Étrend")
+    private fun look(en: Boolean) = group(en, "look", if (en) "Appearance" else "Megjelenés")
+    private fun units(en: Boolean) = group(en, "units", if (en) "Units and currency" else "Mértékegység és pénznem")
+    private fun backup(en: Boolean) = group(en, "backup", if (en) "Backup" else "Biztonsági mentés")
+    private fun sync(en: Boolean) = group(en, "sync", if (en) "Shared family list" else "Közös családi lista") {
+        rule.onNodeWithText(if (en) "Start a new shared list" else "Új közös lista indítása").performScrollTo().performClick()
+    }
+    private fun join(en: Boolean) {
+        // Kitalált projektadatok, csak a kép kedvéért.
+        val invite = FamilyLink("example-family", "1:1:android:1", "example", "0".repeat(32), java.util.Base64.getEncoder().encodeToString(ByteArray(32))).invite()
+        // A beviteli mezős ablaknál a teszt órája nem nyugszik meg, mint az AI-ablaknál.
+        rule.mainClock.autoAdvance = false
+        show(en, 2, shared = invite) { s -> s.update { it.copy(me = if (en) "Dad" else "Apa") } }
+        rule.mainClock.advanceTimeBy(2000)
+        captureScreenRoboImage("build/screenshots/doc/${if (en) "en" else "hu"}-join.png")
+    }
+    private fun bought(en: Boolean) {
+        show(en, 2) { s ->
+            s.update { it.copy(me = if (en) "Mum" else "Anya") }
+            s.state.items.take(3).forEach { s.toggle(it.id) }
+        }
+        rule.onNode(hasScrollToIndexAction()).performScrollToNode(hasText(if (en) "✓ Mum" else "✓ Anya", substring = true))
+        shot(en, "bought")
+    }
+    private fun trips(en: Boolean) {
+        show(en, 2)
+        rule.onNodeWithContentDescription(if (en) "More" else "Továbbiak").performClick()
+        tap(if (en) "Past trips" else "Korábbi vásárlások")
+        shot(en, "trips")
+    }
+    private fun received(en: Boolean) {
+        Lang.en = en
+        val message = familyMessage(State(items = listOf(Item("Uborka", 2.0, "x", uid = "a", id = 1))))
+        show(en, 2, shared = message)
+        shot(en, "received")
+    }
+    private fun darkHome(en: Boolean) { show(en, 0, dark = true); shot(en, "dark-home") }
+    private fun darkList(en: Boolean) { show(en, 2, dark = true); shot(en, "dark-list") }
+
+    @Test fun huFamily() = family(false)
+    @Test fun enFamily() = family(true)
+    @Test fun huDiet() = diet(false)
+    @Test fun enDiet() = diet(true)
+    @Test fun huLook() = look(false)
+    @Test fun enLook() = look(true)
+    @Test fun huUnits() = units(false)
+    @Test fun enUnits() = units(true)
+    @Test fun huBackup() = backup(false)
+    @Test fun enBackup() = backup(true)
+    @Test fun huSync() = sync(false)
+    @Test fun enSync() = sync(true)
+    @Test fun huJoin() = join(false)
+    @Test fun enJoin() = join(true)
+    @Test fun huBought() = bought(false)
+    @Test fun enBought() = bought(true)
+    @Test fun huTrips() = trips(false)
+    @Test fun enTrips() = trips(true)
+    @Test fun huReceived() = received(false)
+    @Test fun enReceived() = received(true)
+    @Test fun huDarkHome() = darkHome(false)
+    @Test fun enDarkHome() = darkHome(true)
+    @Test fun huDarkList() = darkList(false)
+    @Test fun enDarkList() = darkList(true)
     @Test fun huHome() = home(false)
     @Test fun huList() = list(false)
     @Test fun huEdit() = edit(false)

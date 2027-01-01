@@ -27,6 +27,8 @@ data class Item(
     /** Telefonok között is azonosítja a tételt; az updated dönti el, melyik változat az újabb. */
     val uid: String = "",
     val updated: Long = 0,
+    /** Ki tette a kosárba; üres, amíg nincs kipipálva vagy nincs név megadva. */
+    val by: String = "",
 ) {
     val qtyText: String
         get() = qty?.let {
