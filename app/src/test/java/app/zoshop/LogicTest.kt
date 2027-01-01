@@ -6,6 +6,29 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class LogicTest {
+    @Test fun calendarKeepsTheLocalDay() {
+        val zone = java.util.TimeZone.getTimeZone("Europe/Budapest")
+        val night = 1_798_846_200_000L // 2027-01-02 00:30 helyi idő
+        assertEquals(night, onDay(night, pickerDay(night, zone), zone))
+    }
+
+    @Test fun copyingTwiceDoesNotDouble() {
+        val saved = Item("Tej", 1.0, "x", Section.OTHER, uid = "a", id = 1, list = "Heti")
+        val once = toShopping(State(items = listOf(saved)), listOf(saved))
+        // Az azonosító még nincs kiosztva (azt a mentés adja), ezért a tartalmat hasonlítjuk.
+        assertEquals(once.items.map { it.list to it.qty }, toShopping(once, listOf(saved)).items.map { it.list to it.qty })
+    }
+
+    @Test fun deletingAListKnownOnlyFromItemsIsAnnounced() {
+        val old = State(items = listOf(Item("Tej", 1.0, "x", Section.OTHER, uid = "a", id = 1, list = "Heti")))
+        assertEquals(-50L, stamp(old, deleteList(old, "Heti"), 50).listMarks["Heti"])
+    }
+
+    @Test fun removedListDoesNotStaySelected() {
+        val emptied = State(list = "Heti", listMarks = mapOf("Heti" to -5L))
+        assertEquals("", applyLists(emptied, emptyList()).list)
+    }
+
     @Test fun emptyListReachesTheOtherPhone() {
         val mine = stamp(State(), State(lists = listOf("Havi")), 10)
         val sent = outgoingLists(mine, emptyMap(), "k").single().second

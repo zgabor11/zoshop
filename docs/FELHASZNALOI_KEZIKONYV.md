@@ -152,6 +152,8 @@ A recept a saját receptjei között jelenik meg, és a **saját** bevásárlól
 
 **Több lista:** a Kezdőlap **Listáim** kártyáján és a Lista fül tetején választasz. **Listák kezelése** (vagy Lista ⋮ → Listáim): új lista, a mostani mentése új néven, másik lista tételeinek **hozzáadása** vagy a mostani **lecserélése**, törlés. A közös családi listán a listák neve és tartalma a többieknél is megjelenik (üres lista akkor, amikor tétel kerül rá). A család minden telefonján legyen legalább 7.7-es verzió, különben a régebbi app egybemossa a listákat.
 
+A család **minden telefonja legyen 7.9**: a régebbi verzió még kipipálhat és lezárhat egy mentett listán. Ami már a Bevásárlólistán van, pipát kap, és nem duplázódik.
+
 **Mentett listák:** a névvel ellátott listák (pl. Heti) sablonok. A vásárlás nem módosítja őket: a sor **+** gombjával vagy a **Mindet a Bevásárlólistára** gombbal másolsz belőlük, és a **Bevásárlólistából** vásárolsz. Az ételekből és a javaslatokból felvett tételek is oda kerülnek.
 
 A **Listák kezelése** ablak tetején a **Bevásárlólista** áll (ebből vásárolsz), alatta a mentett listák. Egy mentett listára koppintva: **Megnyitás, szerkesztés**, **Hozzáadom ide: Bevásárlólista** (semmi nem törlődik), **Lecserélem: Bevásárlólista** (kiírja, mi törlődik, és második koppintást kér), **Átnevezés**, **Másolás**, **Tartalom törlése** (a lista megmarad) vagy törlés. A **Korábbi vásárlásoknál** nevet és dátumot adhatsz egy vásárlásnak (**Név, dátum**), vagy törölheted. A mentett lista betöltéskor változatlan marad. Alul: **+ Új üres mentett lista** és **A Bevásárlólista mentése**.

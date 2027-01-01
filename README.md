@@ -108,7 +108,7 @@ The app offers later versions itself. It does not run on iPhone.
 ### What changed
 
 - **7.8** – Lists received before updating to 7.7 are sorted back into their own lists. No more sideways scrolling: lists, suggestions and units wrap onto new lines.
-- **7.9** – Saved lists are templates: shopping never changes them, you copy from them into the shopping list. Empty lists reach the family too; lists can be renamed, copied and emptied, and past trips can be named, dated and deleted.
+- **7.9** – Saved lists are templates: shopping never changes them, you copy from them into the shopping list. Empty lists reach the family too; lists can be renamed, copied and emptied, and past trips can be named, dated and deleted. Update every family phone: an older version can still consume a saved list.
 - **7.7** – Several lists shared with the family, AI help while shopping, dictate the whole list at once, units, separate brand and size.
 - **7.6** – 23 more built-in meals; cooking instructions for every recipe; pass a recipe to a guest with a QR code.
 - **7.5** – Invite with a QR code (scanned inside ZoShop), brands and photos on the shared list, past trips on Home, colourful Home with suggestions and read-aloud, “What can I cook” shows what you can make now, new vegan, nut-free and pork-free diets, keyboard hides after dictation.
@@ -240,7 +240,7 @@ A későbbi verziókat az app maga ajánlja fel. iPhone-on nem fut.
 ### Változások
 
 - **7.8** – A 7.7-re frissítés előtt megkapott tételek visszakerülnek a saját listájukra. Nem kell oldalra csúsztatni: a listák, javaslatok és egységek több sorba tördelődnek.
-- **7.9** – A mentett listák sablonok: a vásárlás nem módosítja őket, belőlük a Bevásárlólistára másolsz. Az üres listák neve is megjelenik a család telefonjain; a listák átnevezhetők, másolhatók, kiüríthetők, a korábbi vásárlások elnevezhetők, dátumozhatók, törölhetők.
+- **7.9** – A mentett listák sablonok: a vásárlás nem módosítja őket, belőlük a Bevásárlólistára másolsz. Az üres listák neve is megjelenik a család telefonjain; a listák átnevezhetők, másolhatók, kiüríthetők, a korábbi vásárlások elnevezhetők, dátumozhatók, törölhetők. A család minden telefonját frissítsd: a régebbi verzió még fogyaszthat a mentett listából.
 - **7.7** – Több, a családdal közös lista, AI-segítség vásárláskor, egyben diktálás, mértékegységek, külön márka és kiszerelés.
 - **7.6** – 23 új beépített étel; elkészítési leírás minden recepthez; recept átadása a vendégnek QR-kóddal.
 - **7.5** – Meghívó QR-kóddal (a ZoShopban olvasható be), márka és fotó a közös listán, korábbi vásárlások a Kezdőlapon, színes Kezdőlap javaslatokkal és felolvasással, a „Mit főzzek” a most megfőzhetőt mutatja, új vegán, dió- és mogyorómentes, sertésmentes étrend, diktálás után eltűnik a billentyűzet.

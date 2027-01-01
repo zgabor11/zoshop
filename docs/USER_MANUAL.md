@@ -142,6 +142,8 @@ Tap **🎤** and say everything at once: “two kilos potatoes milk and ten eggs
 
 **Several lists:** pick one on Home (**My lists**) or at the top of the List tab. **Manage lists** (or List ⋮ → My lists): new list, save the current one under a new name, **add** another list’s items or **replace** the current one, delete. On the shared family list the others see list names and contents (an empty list appears once it has an item). Every family phone needs version 7.7 or later, otherwise the older app mixes the lists.
 
+**Every family phone needs 7.9**: an older version can still tick off and finish a saved list. Items already on the Shopping list get a tick and are not doubled.
+
 **Saved lists:** named lists (e.g. Weekly) are templates. Shopping never changes them: copy from them with the row's **+** button or **Add all to the shopping list**, and shop from the **Shopping list**. Items added from meals and suggestions go there too.
 
 ![Saved list](images/en/saved.png)

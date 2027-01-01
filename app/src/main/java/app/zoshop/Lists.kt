@@ -23,8 +23,12 @@ val State.isTemplate: Boolean get() = list.isNotEmpty()
 
 val State.listItems: List<Item> get() = items.filter { it.list == list }.let { mine -> if (isTemplate) mine.map { it.copy(done = false) } else mine }
 
-/** A kijelölt tételek másolata a Bevásárlólistára; a forrás változatlan. */
-fun toShopping(s: State, from: List<Item>): State = s.copy(items = s.adding(copies(from, "")))
+/** Rajta van-e már (és még nincs megvéve) a Bevásárlólistán. */
+fun State.onShoppingList(item: Item): Boolean =
+    items.any { it.list.isEmpty() && !it.done && fold(it.name) == fold(item.name) && it.unit == item.unit && it.tag == item.tag }
+
+/** A hiányzó tételek másolata a Bevásárlólistára; a forrás változatlan, ismételve sem dupláz. */
+fun toShopping(s: State, from: List<Item>): State = s.copy(items = s.adding(copies(from.filter { !s.onShoppingList(it) }, "")))
 
 /** Az alaplista, utána a többi névsorban: a helyben felvett üresek és a családtól érkezettek is. */
 val State.listNames: List<String>
@@ -59,11 +63,14 @@ fun loadList(s: State, from: String, replace: Boolean): State {
     return base.copy(items = base.adding(source))
 }
 
+/** Törlésjel idő nélkül: a mentés írja rá a pillanatot. */
+const val REMOVED_NOW = 0L
+
 /** Mentett lista új néven; foglalt vagy üres névre nem nevez át. */
 fun renameList(s: State, from: String, to: String): State {
     val n = to.trim().take(30)
     if (from.isEmpty() || n.isEmpty() || n in s.listNames) return s
-    return s.copy(items = s.items.map { if (it.list == from) it.copy(list = n) else it }, lists = s.lists - from + n, list = if (s.list == from) n else s.list)
+    return s.copy(items = s.items.map { if (it.list == from) it.copy(list = n) else it }, lists = s.lists - from + n, list = if (s.list == from) n else s.list, listMarks = s.listMarks + (from to REMOVED_NOW))
 }
 
 /** Mentett lista másolata új néven. */
@@ -77,10 +84,30 @@ fun duplicateList(s: State, from: String, to: String): State {
 fun clearList(s: State, name: String): State =
     s.copy(items = s.items.filter { it.list != name }, lists = if (name.isEmpty()) s.lists else (s.lists + name).distinct())
 
+private val utc get() = java.util.TimeZone.getTimeZone("UTC")
+
+/** A naptárválasztó UTC éjfélben számol; ez a helyi nap megfelelője. */
+fun pickerDay(time: Long, zone: java.util.TimeZone = java.util.TimeZone.getDefault()): Long {
+    val local = java.util.Calendar.getInstance(zone).apply { timeInMillis = time }
+    return java.util.Calendar.getInstance(utc).apply {
+        clear()
+        set(local.get(java.util.Calendar.YEAR), local.get(java.util.Calendar.MONTH), local.get(java.util.Calendar.DAY_OF_MONTH))
+    }.timeInMillis
+}
+
+/** A választott nap, a napon belüli idő megtartásával. */
+fun onDay(time: Long, picked: Long, zone: java.util.TimeZone = java.util.TimeZone.getDefault()): Long {
+    val chosen = java.util.Calendar.getInstance(utc).apply { timeInMillis = picked }
+    return java.util.Calendar.getInstance(zone).apply {
+        timeInMillis = time
+        set(chosen.get(java.util.Calendar.YEAR), chosen.get(java.util.Calendar.MONTH), chosen.get(java.util.Calendar.DAY_OF_MONTH))
+    }.timeInMillis
+}
+
 /** Az alaplista nem törölhető. */
 fun deleteList(s: State, name: String): State =
     if (name.isEmpty()) s
-    else s.copy(items = s.items.filter { it.list != name }, lists = s.lists - name, list = if (s.list == name) "" else s.list)
+    else s.copy(items = s.items.filter { it.list != name }, lists = s.lists - name, list = if (s.list == name) "" else s.list, listMarks = s.listMarks + (name to REMOVED_NOW))
 
 /** A listák vízszintes választója. */
 @Composable
@@ -196,7 +223,7 @@ private fun ListActions(store: Store, name: String, close: () -> Unit, done: () 
             text = {
                 Column {
                     OutlinedTextField(newName, { newName = it.take(30) }, singleLine = true, label = { Text(t("Új név", "New name")) })
-                    if (newName.trim() in s.listNames) Text(t("Ilyen nevű lista már van.", "A list with this name exists."), style = MaterialTheme.typography.bodySmall)
+                    if (newName.trim() in s.listNames && (copy || newName.trim() != name)) Text(t("Ilyen nevű lista már van.", "A list with this name exists."), style = MaterialTheme.typography.bodySmall)
                 }
             },
             confirmButton = {

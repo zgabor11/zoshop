@@ -95,7 +95,7 @@ fun stamp(old: State, new: State, now: Long): State {
         // Változatlan adatnál a régi időbélyeg marad, akkor is, ha a szerkesztő új példányt adott vissza.
         if (was != null && was.brand == p.brand && was.type == p.type && was.photo == p.photo) was else p.copy(updated = maxOf(now, (was?.updated ?: 0) + 1))
     }
-    val marks = new.listMarks + (new.lists - old.lists.toSet()).associateWith { now } + (old.lists - new.lists.toSet()).associateWith { -now }
+    val marks = new.listMarks.mapValues { if (it.value == REMOVED_NOW) -now else it.value } + (new.lists - old.lists.toSet()).associateWith { now } + (old.lists - new.lists.toSet()).associateWith { -now }
     return new.copy(items = items, deleted = recent(new.deleted + gone, now), products = products, listMarks = marks)
 }
 
@@ -120,7 +120,7 @@ class Store(context: Context) {
         update { s ->
             val history = s.history.toMutableMap()
             items.forEach { history[it.name] = (history[it.name] ?: 0) + 1 }
-            s.copy(items = merge(s.items, items.map { it.copy(list = into) }), history = history)
+            s.copy(items = merge(s.items, items.map { it.copy(list = into) }), history = history, list = into)
         }
     }
 

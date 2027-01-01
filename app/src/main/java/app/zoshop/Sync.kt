@@ -213,12 +213,16 @@ fun readList(at: Long, text: String): ListChange? = try {
 }
 
 /** Nevenként az újabb változás nyer. */
-fun applyLists(s: State, changes: List<ListChange>): State = changes.fold(s) { state, c ->
-    val mine = state.listMarks[c.name]
-    if (mine != null && kotlin.math.abs(mine) >= c.at) state
-    else {
-        val lists = if (c.exists) (state.lists + c.name).distinct() else state.lists - c.name
-        val gone = !c.exists && state.list == c.name && state.items.none { it.list == c.name }
-        state.copy(lists = lists, listMarks = state.listMarks + (c.name to if (c.exists) c.at else -c.at), list = if (gone) "" else state.list)
+fun applyLists(s: State, changes: List<ListChange>): State {
+    val next = changes.fold(s) { state, c ->
+        val mine = state.listMarks[c.name]
+        if (mine != null && kotlin.math.abs(mine) >= c.at) state
+        else {
+            val lists = if (c.exists) (state.lists + c.name).distinct() else state.lists - c.name
+            state.copy(lists = lists, listMarks = state.listMarks + (c.name to if (c.exists) c.at else -c.at))
+        }
     }
+    // A törölt vagy átnevezett lista nem maradhat kiválasztva, ha a tételei is elmentek (akár később).
+    val gone = next.list.isNotEmpty() && (next.listMarks[next.list] ?: 1) < 0 && next.items.none { it.list == next.list }
+    return if (gone) next.copy(list = "") else next
 }

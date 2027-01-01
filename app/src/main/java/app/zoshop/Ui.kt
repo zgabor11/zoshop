@@ -209,19 +209,12 @@ private fun EditTrip(store: Store, trip: Trip, close: () -> Unit) {
         dismissButton = { TextButton(onClick = close) { Text(t("Mégse", "Cancel")) } },
     )
     if (picking) {
-        val picker = rememberDatePickerState(initialSelectedDateMillis = time)
+        val picker = rememberDatePickerState(initialSelectedDateMillis = pickerDay(time))
         DatePickerDialog(
             onDismissRequest = { picking = false },
             confirmButton = {
                 TextButton(onClick = {
-                    // A naptár UTC éjfélt ad vissza; abból csak az év, hónap, nap kell.
-                    picker.selectedDateMillis?.let { millis ->
-                        val chosen = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC")).apply { timeInMillis = millis }
-                        time = java.util.Calendar.getInstance().apply {
-                            timeInMillis = time
-                            set(chosen.get(java.util.Calendar.YEAR), chosen.get(java.util.Calendar.MONTH), chosen.get(java.util.Calendar.DAY_OF_MONTH))
-                        }.timeInMillis
-                    }
+                    picker.selectedDateMillis?.let { time = onDay(time, it) }
                     picking = false
                 }) { Text("OK") }
             },
@@ -254,8 +247,11 @@ private fun ListScreen(store: Store, undoable: (String, () -> Unit) -> Unit) {
     val template = store.state.isTemplate
     val context = LocalContext.current
     fun copy(from: List<Item>) {
+        val added = from.count { !store.state.onShoppingList(it) }
         store.update { toShopping(it, from) }
-        Toast.makeText(context, t("${from.size} tétel a Bevásárlólistára másolva", "${from.size} items copied to the shopping list"), Toast.LENGTH_SHORT).show()
+        val message = if (added == 0) t("Már rajta van a Bevásárlólistán", "Already on the shopping list")
+        else t("$added tétel a Bevásárlólistára másolva", "$added items copied to the shopping list")
+        Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
     }
     fun toggle(item: Item) {
         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -285,7 +281,7 @@ private fun ListScreen(store: Store, undoable: (String, () -> Unit) -> Unit) {
         if (items.isEmpty()) {
             Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(t("Üres a lista.\nÍrj be valamit lent, vagy válassz a heti menüből.", "The list is empty.\nType something below or pick from the weekly menu."), Modifier.padding(32.dp))
+                    Text(if (template) t("Üres a mentett lista.\nÍrd be lent, mi legyen rajta.", "This saved list is empty.\nType below what belongs on it.") else t("Üres a lista.\nÍrj be valamit lent, vagy válassz a heti menüből.", "The list is empty.\nType something below or pick from the weekly menu."), Modifier.padding(32.dp))
                     FilledTonalButton(onClick = { store.add(parseList(sampleList), store.state.list) }) { Text(t("Mintalista betöltése", "Load sample list")) }
                 }
             }
@@ -298,14 +294,14 @@ private fun ListScreen(store: Store, undoable: (String, () -> Unit) -> Unit) {
                         fold = { closed = if (folded) closed - section.name else closed + section.name },
                         recolor = { coloring = section },
                     ) {
-                        list.forEach { item -> key(item.id) { SwipeRow(item, store.state.product(item.name), store.state.family.diets, { toggle(item) }, { remove(item) }, template) { editing = item.id } } }
+                        list.forEach { item -> key(item.id) { SwipeRow(item, store.state.product(item.name), store.state.family.diets, { toggle(item) }, { remove(item) }, template, template && store.state.onShoppingList(item)) { editing = item.id } } }
                     }
                 }
             }
             if (done.isNotEmpty()) item(key = "done") {
                 Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(MaterialTheme.colorScheme.surfaceContainerLow)) {
                     Text(t("Kosárban · ${done.size}", "In basket · ${done.size}"), Modifier.padding(start = 16.dp, top = 12.dp), style = MaterialTheme.typography.titleMedium)
-                    done.sortedBy { fold(shown(it.name)) }.forEach { item -> key(item.id) { SwipeRow(item, store.state.product(item.name), store.state.family.diets, { toggle(item) }, { remove(item) }, template) { editing = item.id } } }
+                    done.sortedBy { fold(shown(it.name)) }.forEach { item -> key(item.id) { SwipeRow(item, store.state.product(item.name), store.state.family.diets, { toggle(item) }, { remove(item) }, template, template && store.state.onShoppingList(item)) { editing = item.id } } }
                     Button(
                         onClick = { undoable(t("Vásárlás lezárva", "Trip finished")) { store.finishTrip() } },
                         Modifier.fillMaxWidth().padding(12.dp).height(52.dp),
@@ -361,7 +357,7 @@ private fun SectionCard(
 /** Jobbra húzva kosárba (vagy vissza), balra húzva törlés. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun SwipeRow(item: Item, product: Product?, diets: Set<Diet>, toggle: () -> Unit, remove: () -> Unit, template: Boolean, edit: () -> Unit) {
+private fun SwipeRow(item: Item, product: Product?, diets: Set<Diet>, toggle: () -> Unit, remove: () -> Unit, template: Boolean, copied: Boolean, edit: () -> Unit) {
     val swipe = rememberSwipeToDismissBoxState()
     val scope = rememberCoroutineScope()
     SwipeToDismissBox(
@@ -377,23 +373,24 @@ private fun SwipeRow(item: Item, product: Product?, diets: Set<Diet>, toggle: ()
                     .background(if (deleting) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.primaryContainer)
                     .padding(horizontal = 20.dp),
                 contentAlignment = if (deleting) Alignment.CenterEnd else Alignment.CenterStart,
-            ) { Icon(if (deleting) Icons.Default.Delete else Icons.Default.Check, null) }
+            ) { Icon(if (deleting) Icons.Default.Delete else if (template) Icons.Default.Add else Icons.Default.Check, null) }
         },
-    ) { ItemRow(item, product, diets, toggle, remove, template, edit) }
+    ) { ItemRow(item, product, diets, toggle, remove, template, copied, edit) }
 }
 
 /** A sor koppintásra pipál; a ceruza szerkeszt. */
 @Composable
-private fun ItemRow(item: Item, product: Product?, diets: Set<Diet>, toggle: () -> Unit, remove: () -> Unit, template: Boolean, edit: () -> Unit) {
+private fun ItemRow(item: Item, product: Product?, diets: Set<Diet>, toggle: () -> Unit, remove: () -> Unit, template: Boolean, copied: Boolean, edit: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainer)
-            .toggleable(value = item.done, role = Role.Checkbox, onValueChange = { toggle() })
+            .toggleable(value = item.done || copied, role = Role.Checkbox, onValueChange = { toggle() })
             .heightIn(min = 60.dp).padding(start = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         // A pipa helyén a kosár gomb: egy koppintás a kosárba, még egy vissza.
         FilledTonalIconButton(onClick = toggle, Modifier.padding(start = 4.dp, end = 8.dp).size(48.dp)) {
-            if (template) Icon(Icons.Default.Add, t("${shown(item.name)} a Bevásárlólistára", "${shown(item.name)} to the shopping list"))
+            if (copied) Icon(Icons.Default.Check, t("${shown(item.name)} már a Bevásárlólistán", "${shown(item.name)} already on the shopping list"))
+            else if (template) Icon(Icons.Default.Add, t("${shown(item.name)} a Bevásárlólistára", "${shown(item.name)} to the shopping list"))
             else if (item.done) Text("↩", Modifier.semantics { contentDescription = t("${shown(item.name)} vissza a listára", "${shown(item.name)} back to the list") }, fontSize = 24.sp)
             else Icon(Icons.Default.ShoppingCart, t("${shown(item.name)} a kosárba", "${shown(item.name)} to basket"))
         }
