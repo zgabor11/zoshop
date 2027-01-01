@@ -47,6 +47,8 @@ There are four tabs: **Home**, **Meals**, **List**, **Settings**.
 <tr><td align="center"><img src="images/en/dark-home.png" width="190" alt="Dark home"><br><sub>Dark home</sub></td></tr>
 </table>
 
+Home also offers **🔊 Read the list aloud** (the phone’s own voice), **Anything else?** (frequent items, one tap to add) and **Idea for today** (a different meal each day).
+
 **Past trips** is a card on Home: it shows the last trip, and opens the earlier ones with **Add again**.
 
 ## 4. Shopping list

@@ -45,6 +45,8 @@ Az app négy fülből áll: **Kezdőlap**, **Ételek**, **Lista**, **Beállítá
 <tr><td align="center"><img src="images/hu/dark-home.png" width="190" alt="Sötét kezdőlap"><br><sub>Sötét kezdőlap</sub></td></tr>
 </table>
 
+A Kezdőlapon van még **🔊 Lista felolvasása** (a telefon saját hangján), **Kell még valami?** (gyakori tételek egy koppintással) és **Mai ötlet** (naponta más étel).
+
 A **Korábbi vásárlások** kártya a Kezdőlapon mutatja az utolsó vásárlást, és megnyitja a régebbieket az **Újra a listára** gombbal.
 
 ## 4. Bevásárlólista

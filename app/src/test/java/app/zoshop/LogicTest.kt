@@ -420,6 +420,13 @@ class SyncTest {
         assertTrue(link.familyId != FamilyLink.fromConfig(config)!!.familyId)
     }
 
+    @Test fun readingAloudSkipsTheBasketAndSaysPieces() {
+        Lang.en = false
+        val said = speechText(listOf(Item("Tej", 2.0, "x"), Item("Vaj", 1.0, "x", done = true)))
+        assertEquals("A bevásárlólistán 1 tétel van. Tej, 2 darab.", said)
+        assertEquals("A bevásárlólista üres.", speechText(emptyList()))
+    }
+
     @Test fun qrLinkReadsBackAsTheSameInvite() {
         val link = FamilyLink.fromConfig(config)!!
         assertTrue(link.link().startsWith("zoshop://join/HKS1:"))
