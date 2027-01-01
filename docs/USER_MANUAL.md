@@ -99,7 +99,7 @@ The screen stays on while the List tab is open.
 - Separate several items with commas, new lines or “and”. If a name contains “and”, fix it in the editor.
 - Pieces are never halved: 0.5 eggs becomes 1.
 - Items with the same name, unit and tag add up.
-- Things you buy often are offered above the field.
+- While you type, frequent items and the name buttons (Dad, Mum, Kids) appear above the field; otherwise they are hidden so the list stays visible.
 - With an empty field the button is a microphone.
 
 Common ingredients typed in English are recognised, so sections, prices and diets work for them.

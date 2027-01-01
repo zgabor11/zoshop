@@ -110,13 +110,35 @@ fun deleteList(s: State, name: String): State =
     else s.copy(items = s.items.filter { it.list != name }, lists = s.lists - name, list = if (s.list == name) "" else s.list, listMarks = s.listMarks + (name to REMOVED_NOW))
 
 /** A listák vízszintes választója. */
+/** Egyforma lapok két oszlopban: kevés helyet foglalnak, és mind látszik. Az [extra] az utolsó szabad helyre kerül. */
 @Composable
-internal fun ListChips(store: Store, picked: () -> Unit = {}) {
+internal fun ListChips(store: Store, picked: () -> Unit = {}, extra: (@Composable (Modifier) -> Unit)? = null) {
     val s = store.state
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        s.listNames.forEach { name ->
-            val count = s.items.count { it.list == name && (name.isNotEmpty() || !it.done) }
-            FilterChip(selected = s.list == name, onClick = { store.update { it.copy(list = name) }; picked() }, label = { Text("${listTitle(name)} ($count)") })
+    val cells: List<@Composable (Modifier) -> Unit> = s.listNames.map { name ->
+        val count = s.items.count { it.list == name && (name.isNotEmpty() || !it.done) }
+        val cell: @Composable (Modifier) -> Unit = { m -> ListTile(listTitle(name), count, s.list == name, m) { store.update { it.copy(list = name) }; picked() } }
+        cell
+    } + listOfNotNull(extra)
+    Column {
+        cells.chunked(2).forEach { row ->
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                row.forEach { it(Modifier.weight(1f)) }
+                if (row.size == 1) Spacer(Modifier.weight(1f))
+            }
+        }
+    }
+}
+
+@Composable
+private fun ListTile(title: String, count: Int, on: Boolean, modifier: Modifier, pick: () -> Unit) {
+    Surface(
+        selected = on, onClick = pick, modifier = modifier.height(48.dp).padding(vertical = 3.dp),
+        shape = MaterialTheme.shapes.medium,
+        color = if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHighest,
+    ) {
+        Row(Modifier.padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            Text("$count", Modifier.padding(start = 6.dp), style = MaterialTheme.typography.labelLarge)
         }
     }
 }

@@ -260,14 +260,13 @@ private fun ListScreen(store: Store, undoable: (String, () -> Unit) -> Unit) {
     fun remove(item: Item) = undoable(t("${shown(item.name)} törölve", "${shown(item.name)} deleted")) { store.delete(item.id) }
 
     Column(Modifier.fillMaxSize()) {
-        Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Box(Modifier.weight(1f)) { ListChips(store) }
-            FilledTonalButton(onClick = { asking = true }) { Text("✨ AI") }
+        Box(Modifier.padding(horizontal = 16.dp)) {
+            ListChips(store) { m -> FilledTonalButton(onClick = { asking = true }, m.height(48.dp).padding(vertical = 3.dp)) { Text("✨ AI") } }
         }
         if (asking) AskDialog(store) { asking = false }
         if (items.isNotEmpty() && template) Column(Modifier.padding(horizontal = 16.dp)) {
-            Text(t("Mentett lista: a vásárlás nem módosítja.", "Saved list: shopping never changes it."), style = MaterialTheme.typography.labelLarge)
-            Button(onClick = { copy(items) }, Modifier.fillMaxWidth().padding(top = 4.dp).height(52.dp)) { Text(t("Mindet a Bevásárlólistára", "Add all to the shopping list")) }
+            Text(t("Mentett lista: a vásárlás nem módosítja.", "Saved list: shopping never changes it."), style = MaterialTheme.typography.bodySmall)
+            Button(onClick = { copy(items) }, Modifier.fillMaxWidth().height(44.dp)) { Text(t("Mindet a Bevásárlólistára", "Add all to the shopping list")) }
         }
         if (items.isNotEmpty() && !template) {
             Column(Modifier.padding(horizontal = 16.dp)) {
@@ -434,8 +433,11 @@ private fun ItemRow(item: Item, product: Product?, diets: Set<Diet>, toggle: () 
 
 private fun clock(time: Long): String = java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT).format(java.util.Date(time))
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun AddBar(store: Store) {
+    // A javaslatok és a névgombok csak gépelés közben látszanak, különben eltakarnák a listát.
+    val keyboardUp = WindowInsets.isImeVisible
     var text by rememberSaveable { mutableStateOf("") }
     var tag by rememberSaveable { mutableStateOf("") }
     val context = LocalContext.current
@@ -452,12 +454,13 @@ private fun AddBar(store: Store) {
     }
     Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)) {
         Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
-            val suggestions = store.suggestions(text)
+            val typing = keyboardUp || text.isNotBlank()
+            val suggestions = if (typing) store.suggestions(text) else emptyList()
             if (suggestions.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 suggestions.forEach { s -> SuggestionChip(onClick = { add(s); text = "" }, label = { Text("+ ${shown(s)}") }) }
             }
             @OptIn(ExperimentalLayoutApi::class)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (typing) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 tags.forEach { w -> FilterChip(selected = tag == w, onClick = { tag = w }, label = { Text(shown(w).ifEmpty { t("Közös", "Shared") }) }) }
             }
             Row(verticalAlignment = Alignment.CenterVertically) {

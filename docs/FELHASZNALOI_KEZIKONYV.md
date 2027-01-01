@@ -99,7 +99,7 @@ Amíg a Lista fül nyitva van, a kijelző nem kapcsol le.
 - Több tétel vesszővel, új sorral vagy „és” szóval. Ha egy névben „és” van, szerkesztőben javítsd.
 - Darabáruból nincs fél: 0,5 tojás 1 lesz.
 - Az azonos nevű, egységű és jelölésű tétel mennyisége összeadódik.
-- A mező fölött a gyakran vett dolgok gombként ajánlkoznak.
+- Gépelés közben a mező fölött a gyakran vett dolgok és a névgombok (Apa, Anya, Gyerek) jelennek meg; máskor rejtve vannak, hogy a lista látszódjon.
 - Üres mezőnél a gomb mikrofon: mondd be a tételeket.
 
 ## 6. Heti ételek
