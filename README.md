@@ -107,6 +107,7 @@ The app offers later versions itself. It does not run on iPhone.
 
 ### What changed
 
+- **7.6** – Cooking instructions for every recipe; pass a recipe to a guest with a QR code.
 - **7.5** – Invite with a QR code (scanned inside ZoShop), brands and photos on the shared list, past trips on Home, colourful Home with suggestions and read-aloud, “What can I cook” shows what you can make now, new vegan, nut-free and pork-free diets, keyboard hides after dictation.
 - **7.4** – Shared family list in your own Firebase project: updates by itself and shows who bought what.
 - **7.3** – Choice of units and currency, default product icons.
@@ -235,6 +236,7 @@ A későbbi verziókat az app maga ajánlja fel. iPhone-on nem fut.
 
 ### Változások
 
+- **7.6** – Elkészítési leírás minden recepthez; recept átadása a vendégnek QR-kóddal.
 - **7.5** – Meghívó QR-kóddal (a ZoShopban olvasható be), márka és fotó a közös listán, korábbi vásárlások a Kezdőlapon, színes Kezdőlap javaslatokkal és felolvasással, a „Mit főzzek” a most megfőzhetőt mutatja, új vegán, dió- és mogyorómentes, sertésmentes étrend, diktálás után eltűnik a billentyűzet.
 - **7.4** – Közös családi lista saját Firebase projekttel: magától frissül, és látszik, ki mit vett meg.
 - **7.3** – Választható mértékegység és pénznem, alapikonok a termékekhez.

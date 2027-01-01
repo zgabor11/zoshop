@@ -52,7 +52,7 @@ fun SyncSettings(store: Store) {
         Text(t("Meghívót kaptál? Olvasd be a QR-kódját, vagy oszd meg az üzenetet a ZoShoppal, vagy a Lista fülön ⋮ → Lista beillesztése.", "Got an invite? Scan its QR code, share the message to ZoShop, or on the List tab use ⋮ → Paste a list."), style = small)
         Button(onClick = {
             problem = ""
-            scanInvite(context, { scanned = it }) { problem = it }
+            scanQr(context, INVITE_LINK, t("Ez nem ZoShop meghívó.", "This is not a ZoShop invite."), { scanned = it }) { problem = it }
         }, Modifier.fillMaxWidth()) { Text(t("📷 QR-kód beolvasása", "📷 Scan QR code")) }
         val open = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
             if (uri == null) return@rememberLauncherForActivityResult
@@ -96,15 +96,15 @@ fun SyncSettings(store: Store) {
     )
 }
 
-/** Meghívó beolvasása az appon belül: weboldalról vagy más appból így nem nyitható meg a csatlakozás. */
-private fun scanInvite(context: Context, found: (String) -> Unit, failed: (String) -> Unit) {
+/** QR beolvasása az appon belül: weboldalról vagy más appból így nem nyitható meg semmi. */
+internal fun scanQr(context: Context, prefix: String, wrong: String, found: (String) -> Unit, failed: (String) -> Unit) {
     val options = GmsBarcodeScannerOptions.Builder().setBarcodeFormats(Barcode.FORMAT_QR_CODE).build()
     GmsBarcodeScanning.getClient(context, options).startScan()
         .addOnSuccessListener { code ->
             val text = code.rawValue.orEmpty()
-            if (text.startsWith(INVITE_LINK)) found(text) else failed(t("Ez nem ZoShop meghívó.", "This is not a ZoShop invite."))
+            if (text.startsWith(prefix)) found(text) else failed(wrong)
         }
-        .addOnFailureListener { failed(t("A beolvasó még nem elérhető. Próbáld újra kicsit később, vagy küldd üzenetben a meghívót.", "The scanner is not ready yet. Try again shortly, or send the invite as a message.")) }
+        .addOnFailureListener { failed(t("A beolvasó még nem elérhető. Próbáld újra kicsit később, vagy kérd üzenetben.", "The scanner is not ready yet. Try again shortly, or ask for it as a message.")) }
 }
 
 /** A QR-kód pontjai; a szélén a beolvasáshoz szükséges üres sávval. */

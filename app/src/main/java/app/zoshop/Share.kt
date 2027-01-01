@@ -23,10 +23,12 @@ fun itemFromJson(o: JSONObject): Item = item(o)
 
 private fun meal(m: Meal) = JSONObject().put("name", m.name).put("vegetarian", m.vegetarian)
     .put("ingredients", JSONArray(m.ingredients.map { JSONObject().put("qty", it.qty).put("unit", it.unit).put("name", it.name) }))
+    .put("steps", m.steps)
 
 private fun meal(o: JSONObject) = Meal(
     o.getString("name"), o.getBoolean("vegetarian"),
     o.getJSONArray("ingredients").map { Ingredient(it.getDouble("qty"), it.getString("unit"), it.getString("name")) },
+    o.optString("steps").take(MAX_STEPS),
 )
 
 private fun products(map: Map<String, Product>, photos: Boolean): JSONObject = JSONObject().also { o ->

@@ -6,6 +6,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
@@ -36,6 +37,9 @@ internal fun MealSheet(store: Store, name: String, close: () -> Unit) {
     val meal = adapt(original, s.family.diets)
     var text by remember(name) { mutableStateOf<String?>(null) }
     var swapping by remember(name) { mutableStateOf<Int?>(null) }
+    var method by remember(name) { mutableStateOf<String?>(null) }
+    var sharing by remember(name) { mutableStateOf(false) }
+    val context = LocalContext.current
     fun save(m: Meal) = store.update { st -> st.copy(own = st.own.filter { it.name != m.name } + m) }
     ModalBottomSheet(onDismissRequest = close, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).navigationBarsPadding(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -81,6 +85,23 @@ internal fun MealSheet(store: Store, name: String, close: () -> Unit) {
                 Button(enabled = changed != null, onClick = { if (changed != meal) save(changed!!); text = null }, modifier = Modifier.fillMaxWidth()) { Text(t("Mentés", "Save")) }
                 TextButton(onClick = { text = null }) { Text(t("Mégse", "Cancel")) }
             }
+            Text(t("Elkészítés", "How to make it"), style = MaterialTheme.typography.titleSmall)
+            val how = method
+            if (how == null) {
+                val steps = stepsOf(meal)
+                if (steps.isEmpty()) Text(t("Még nincs leírás.", "No instructions yet."), style = MaterialTheme.typography.bodySmall)
+                else steps.lines().filter { it.isNotBlank() }.forEachIndexed { i, line -> Text("${i + 1}. $line") }
+                if (meal.ingredients != (meals.firstOrNull { it.name == name }?.ingredients ?: meal.ingredients)) {
+                    Text(t("A leírás az eredeti hozzávalókra szólhat; a cseréket vedd figyelembe.", "The instructions may refer to the original ingredients; allow for your swaps."), style = MaterialTheme.typography.bodySmall)
+                }
+                TextButton(onClick = { method = steps }) { Text(if (steps.isEmpty()) t("+ Leírás hozzáadása", "+ Add instructions") else t("Leírás átírása", "Edit instructions")) }
+            } else {
+                OutlinedTextField(how, { method = it.take(MAX_STEPS) }, Modifier.fillMaxWidth().heightIn(min = 140.dp), label = { Text(t("Elkészítés, lépésenként egy sor", "One step per line")) })
+                Button(onClick = { if (how != stepsOf(original)) save(original.copy(steps = how.trim())); method = null }, modifier = Modifier.fillMaxWidth()) { Text(t("Leírás mentése", "Save instructions")) }
+                TextButton(onClick = { method = null }) { Text(t("Mégse", "Cancel")) }
+            }
+            FilledTonalButton(onClick = { sharing = true }, Modifier.fillMaxWidth().height(56.dp)) { Text(t("📤 Recept átadása (QR-kód)", "📤 Share recipe (QR code)")) }
+            if (sharing) RecipeShareDialog(context, original, s.family) { sharing = false }
             val unknown = unknownIngredients(meal)
             if (s.family.diets.isNotEmpty() && unknown.isNotEmpty()) Text(t("Nem ismert hozzávaló, ellenőrizd: ${unknown.joinToString()}", "Unknown ingredient, please check: ${unknown.joinToString()}"), color = MaterialTheme.colorScheme.error)
             Text(t("A mentes jelölés a hozzávalók nevéből készül; kész termékeknél olvasd el a címkét.", "Free-from labels come from ingredient names; check the label of processed foods."), style = MaterialTheme.typography.bodySmall)

@@ -454,6 +454,27 @@ class SyncTest {
         assertTrue(readProduct(1, """{"product":"tej","photo":"../x.jpg","data":"AQID"}""")!!.second == null)
     }
 
+    @Test fun everyBuiltInMealHasInstructionsInBothLanguages() {
+        for (en in listOf(false, true)) {
+            Lang.en = en
+            meals.forEach { assertTrue(it.name, stepsOf(it).lines().size >= 3) }
+        }
+        Lang.en = false
+    }
+
+    @Test fun recipeTravelsWithoutOverwritingAnything() {
+        val mine = ownMeal("Nagyi süti", 4.0, "400g liszt\n4 tojás")!!.copy(steps = "Összekeverjük.\nMegsütjük.")
+        val got = readRecipe(recipeMessage(mine, Family()))!!
+        assertEquals(mine, got)
+        assertEquals(got, readRecipe(RECIPE_LINK + recipeCode(mine)))
+        assertEquals(listOf(mine), addRecipe(State(), got).own)
+        assertEquals(1, addRecipe(addRecipe(State(), got), got).own.size)
+        val other = addRecipe(State(), got.copy(name = "Lecsó"))
+        assertEquals("Lecsó (2)", other.own.single().name)
+        assertTrue(addRecipe(State(), meals.first()).own.isEmpty())
+        listOf("", "HKR1:", "HKR1:nem", "szia").forEach { assertTrue(it, readRecipe(it) == null) }
+    }
+
     @Test fun veganNutFreeAndPorkFree() {
         listOf("Csirkemell", "Tej", "Tojás", "Méz", "Zselatin").forEach { assertTrue(it, !Diet.VEGAN.accepts(it)) }
         listOf("Tofu", "Növényi kolbász", "Tojáspótló", "Rizs").forEach { assertTrue(it, Diet.VEGAN.accepts(it)) }

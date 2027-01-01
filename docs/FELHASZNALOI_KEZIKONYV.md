@@ -137,6 +137,11 @@ Az ételek ilyenkor átalakítva jelennek meg, például:
 <tr><td align="center"><img src="images/hu/diet.png" width="190" alt="Étrend"><br><sub>Étrend</sub></td></tr>
 </table>
 
+### Elkészítés és recept átadása
+A **Részletek** alján ott az **Elkészítés**; a **Leírás átírása** gombbal a sajátodat írhatod be, saját receptnél pedig már felvételkor megadhatod.
+
+**📤 Recept átadása (QR-kód):** a vendég a saját ZoShopjában az **Ételek → 📷 Recept beolvasása** gombbal olvassa be, és a **Hozzáadás a receptjeimhez** után a bevásárlólistáját is elkészítheti belőle. Csak a recept megy át, a listád nem. Akinek nincs ZoShopja, vagy már elment, annak **Küldés üzenetben**: olvasható receptet kap hozzávalókkal és elkészítéssel. Azonos nevű receptet nem ír felül.
+
 ## 8. Mi van itthon?
 <img src="images/hu/pantry.png" width="240" alt="Mi van itthon">
 

@@ -113,7 +113,8 @@ fun App(store: Store, shared: String?, sharedDone: () -> Unit, keepScreenOn: (Bo
     UpdatePrompt(manual = false)
     if (pastTrips) TripsDialog(store) { pastTrips = false }
     importing?.takeIf { INVITE_PREFIX in it }?.let { JoinDialog(store, it) { importing = null } }
-    importing?.takeIf { INVITE_PREFIX !in it }?.let { text ->
+    importing?.takeIf { RECIPE_PREFIX in it }?.let { RecipeImportDialog(store, it) { importing = null } }
+    importing?.takeIf { INVITE_PREFIX !in it && RECIPE_PREFIX !in it }?.let { text ->
         val family = readFamily(text)
         val parsed = if (family == null && FAMILY_PREFIX !in text) parseList(text) else emptyList()
         AlertDialog(

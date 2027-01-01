@@ -48,6 +48,7 @@ Planning a family's (adults and children) weekly meals and shopping on one or mo
 
 **Diets**
 - F14. Vegetarian, vegan, dairy-, lactose-, egg-, gluten-, nut- and pork-free adaptation.
+- F14a. Cooking instructions for every recipe (editable); a single recipe can be passed on by QR code or message, without the shopping list.
 - F15. A free-from label only when every ingredient is known and fits; otherwise a warning.
 
 **Sharing and data**
@@ -131,6 +132,7 @@ Család (felnőttek és gyerekek) heti étkezésének és bevásárlásának ter
 
 **Étrend**
 - F14. Húsmentes, vegán, tejmentes, laktózmentes, tojásmentes, gluténmentes, dió- és mogyorómentes, sertésmentes átalakítás.
+- F14a. Minden recepthez elkészítési leírás (átírható); egy recept QR-kóddal vagy üzenetben átadható, a bevásárlólista nélkül.
 - F15. Mentes címke csak akkor, ha minden hozzávaló ismert és megfelel; egyébként figyelmeztetés.
 
 **Megosztás és adatok**

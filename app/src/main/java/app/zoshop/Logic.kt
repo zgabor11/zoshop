@@ -147,7 +147,7 @@ fun export(items: List<Item>, headers: Boolean): String =
 
 /** Mennyiség egy felnőtt adagra. */
 data class Ingredient(val qty: Double, val unit: String, val name: String)
-data class Meal(val name: String, val vegetarian: Boolean, val ingredients: List<Ingredient>)
+data class Meal(val name: String, val vegetarian: Boolean, val ingredients: List<Ingredient>, val steps: String = "")
 
 private fun meal(name: String, vegetarian: Boolean, vararg lines: String) = Meal(
     name, vegetarian,

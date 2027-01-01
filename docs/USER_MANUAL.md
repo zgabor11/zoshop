@@ -137,6 +137,11 @@ Cooking oil and fat are not counted (1 tbsp of oil is about 120 kcal).
 <tr><td align="center"><img src="images/en/diet.png" width="190" alt="Diet"><br><sub>Diet</sub></td></tr>
 </table>
 
+### Instructions and passing a recipe on
+At the bottom of **Details** is **How to make it**; **Edit instructions** writes your own, and an own recipe can have them from the start.
+
+**📤 Share recipe (QR code):** your guest opens **Meals → 📷 Scan a recipe** in their ZoShop and taps **Add to my recipes**, then can build their own shopping list from it. Only the recipe is passed on, not your list. For a guest without ZoShop, or someone who has left, use **Send as a message**: they get a readable recipe with ingredients and steps. A recipe with the same name is never overwritten.
+
 ## 8. What do you have?
 <img src="images/en/pantry.png" width="240" alt="What do you have">
 

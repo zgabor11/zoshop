@@ -42,6 +42,8 @@ internal fun MenuScreen(store: Store, toList: () -> Unit) {
     var pantry by rememberSaveable { mutableStateOf(false) }
     val chosen = visible.filter { it.name in s.chosen }
     var newMeal by remember { mutableStateOf(false) }
+    var received by rememberSaveable { mutableStateOf<String?>(null) }
+    var scanProblem by remember { mutableStateOf("") }
     Column(Modifier.fillMaxSize()) {
         LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             item {
@@ -50,6 +52,11 @@ internal fun MenuScreen(store: Store, toList: () -> Unit) {
                     Button(onClick = { AiJob.open = true }, Modifier.fillMaxWidth().padding(top = 8.dp).height(56.dp)) { Text(t("✨ Tervezze meg az AI", "✨ Let AI plan it"), style = MaterialTheme.typography.titleMedium) }
                     FilledTonalButton(onClick = { pantry = true }, Modifier.fillMaxWidth()) { Text(t("Mit főzzek abból, ami itthon van?", "What can I cook from what I have?")) }
                     OutlinedButton(onClick = { newMeal = true }, Modifier.fillMaxWidth()) { Text(t("+ Saját recept", "+ Own recipe")) }
+                    OutlinedButton(onClick = {
+                        scanProblem = ""
+                        scanQr(context, RECIPE_LINK, t("Ez nem ZoShop recept.", "This is not a ZoShop recipe."), { received = it }) { scanProblem = it }
+                    }, Modifier.fillMaxWidth()) { Text(t("📷 Recept beolvasása", "📷 Scan a recipe")) }
+                    if (scanProblem.isNotEmpty()) Text(scanProblem, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         sampleWeeks.forEach { (name, list) ->
                             SuggestionChip(onClick = { store.update { it.copy(chosen = list.toSet()) } }, label = { Text(t("Minta: ${shown(name)}", "Sample: ${shown(name)}")) })
@@ -103,6 +110,7 @@ internal fun MenuScreen(store: Store, toList: () -> Unit) {
         ) { Text(t("Hozzávalók a listára (${chosen.size} étel)", "Add ingredients to list (${chosen.size} meals)")) }
     }
     if (newMeal) MealDialog(store) { newMeal = false }
+    received?.let { RecipeImportDialog(store, it) { received = null } }
     details?.let { MealSheet(store, it) { details = null } }
     if (pantry) PantrySheet(store, toList) { pantry = false }
     if (AiJob.open) AiDialog(store, aiPrompt(s.family, chosen.map { it.name })) { share(context, it) }
@@ -113,7 +121,8 @@ private fun MealDialog(store: Store, close: () -> Unit) {
     var name by rememberSaveable { mutableStateOf("") }
     var lines by rememberSaveable { mutableStateOf("") }
     var portions by rememberSaveable { mutableIntStateOf(4) }
-    val meal = ownMeal(name, portions.toDouble(), lines)
+    var steps by rememberSaveable { mutableStateOf("") }
+    val meal = ownMeal(name, portions.toDouble(), lines)?.copy(steps = steps.trim())
     AlertDialog(
         onDismissRequest = close,
         title = { Text(t("Saját recept", "Own recipe")) },
@@ -122,6 +131,7 @@ private fun MealDialog(store: Store, close: () -> Unit) {
                 OutlinedTextField(name, { name = it }, label = { Text(t("Étel neve", "Meal name")) }, singleLine = true)
                 Counter(t("Hány adag?", "Servings"), portions, 1) { portions = it }
                 OutlinedTextField(lines, { lines = it }, Modifier.heightIn(min = 120.dp), label = { Text(t("Hozzávalók, soronként", "Ingredients, one per line")) }, placeholder = { Text(t("500g csirkemell\n2 tojás", "500g chicken breast\n2 eggs")) })
+                OutlinedTextField(steps, { steps = it.take(MAX_STEPS) }, Modifier.heightIn(min = 100.dp), label = { Text(t("Elkészítés (nem kötelező)", "How to make it (optional)")) })
             }
         },
         confirmButton = {
