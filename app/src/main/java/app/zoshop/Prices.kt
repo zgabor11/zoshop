@@ -15,7 +15,7 @@ zsemle;1300;70;K;spagetti;1300;590;K;cukor;339;340;K;olaj;853;850;K;sargarepa;51
 paradicsom;1190;120;K;paprika;1060;130;K;uborka;1200;400;K;citrom;1140;100;K;alma;564;100;K;banan;751;120;K;narancs;960;190;K;vorosbab;1500;600;K;bab;1500;750;K;lekvar;2940;1100;K
 tojas;1500;83;K;krumpli;412;50;K;burgonya;412;50;K
 daralt hus;2600;1300;B;tokehal;4500;2200;B;lazac;9000;3600;B;turo;2400;600;B;joghurt;900;250;B;gorog joghurt;2000;400;B;parmezan;9000;900;B;mozzarella;3200;400;B;sajt;3200;900;B
-tejszin;2000;400;B;margarin;1600;400;B;zsemlemorzsa;900;450;B;toast kenyer;1400;700;B;toast;1400;700;B;teszta;1000;500;B;penne;1100;550;B;bulgur;1400;700;B;koles;1400;700;B
+tejszin;2000;400;B;szalonna;3500;400;B;margarin;1600;400;B;zsemlemorzsa;900;450;B;toast kenyer;1400;700;B;toast;1400;700;B;teszta;1000;500;B;penne;1100;550;B;bulgur;1400;700;B;koles;1400;700;B
 passzirozott paradicsom;900;450;B;fokhagyma;3000;120;B;edesburgonya;1200;300;B;brokkoli;1600;600;B;karfiol;900;700;B;cukkini;900;300;B;gomba;1800;900;B;spenot;2000;700;B
 kukorica;1300;450;B;zoldborso;1400;600;B;csicseriborso;1800;700;B;lencse;1600;700;B;so;250;200;B;bors;12000;400;B;kave;6000;2000;B;asvanyviz;80;120;B;wc papir;0;1500;B
 novenyi tejital;800;800;B;novenyi tejfol;2600;600;B;novenyi sajt;6000;1200;B;novenyi margarin;2400;600;B;novenyi joghurt;2000;350;B;novenyi kolbasz;6000;1500;B;tofu;3600;900;B;tojaspotlo;5000;60;B;szojagranulatum;3000;600;B

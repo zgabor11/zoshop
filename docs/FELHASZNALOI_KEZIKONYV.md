@@ -140,7 +140,12 @@ Az ételek ilyenkor átalakítva jelennek meg, például:
 ### Elkészítés és recept átadása
 A **Részletek** alján ott az **Elkészítés**; a **Leírás átírása** gombbal a sajátodat írhatod be, saját receptnél pedig már felvételkor megadhatod.
 
-**📤 Recept átadása (QR-kód):** a vendég a saját ZoShopjában az **Ételek → 📷 Recept beolvasása** gombbal olvassa be, és a **Hozzáadás a receptjeimhez** után a bevásárlólistáját is elkészítheti belőle. Csak a recept megy át, a listád nem. Akinek nincs ZoShopja, vagy már elment, annak **Küldés üzenetben**: olvasható receptet kap hozzávalókkal és elkészítéssel. Azonos nevű receptet nem ír felül.
+**📤 Recept átadása vendégnek:**
+1. A vendég telepíti a ZoShopot (Android): https://github.com/zgabor11/zoshop/releases/latest → `ZoShop.apk`.
+2. Nálad: az étel **Részletek** lapján **Recept átadása (QR-kód)**.
+3. A vendég: **Ételek → 📷 Recept beolvasása → Hozzáadás a receptjeimhez**.
+
+A recept a saját receptjei között jelenik meg, és a **saját** bevásárlólistáját készítheti el belőle. A listád, a beállításaid és a családi közös lista nem megy át. Akinek nincs ZoShopja, vagy már elment, annak **Küldés üzenetben**: olvasható receptet kap hozzávalókkal, elkészítéssel és a letöltési linkkel. Azonos nevű receptet nem ír felül.
 
 ## 8. Mi van itthon?
 <img src="images/hu/pantry.png" width="240" alt="Mi van itthon">
