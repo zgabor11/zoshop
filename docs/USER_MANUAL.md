@@ -27,18 +27,19 @@ You need Android 10 or newer. Download [ZoShop.apk](https://github.com/zgabor11/
 At start the app checks for a new version and offers **Update** or **Later**. Your phone asks you to approve the install, and your data is kept. Manually: **Settings → Updates → Check for updates**.
 
 ## 2. First steps
-There are four tabs: **Home**, **Meals**, **List**, **Settings**.
+There are five tabs: **Home**, **Meals**, **Shop**, **My lists**, **Settings**.
 
 1. **Settings → Family:** how many adults and children eat.
 2. **Settings → Diet:** anything to avoid.
 3. **Meals:** pick the week's meals, then **Add ingredients to list**.
-4. **List:** add the rest, tick items off in the shop.
+4. **Shop:** add the rest, tick items off in the shop.
 5. **Finish trip.**
 
 ## 3. Home
 <img src="images/en/home.png" width="240" alt="Home">
 
-- **Shopping list:** how many items are left and their estimated price.
+- **Top card – what to do next:** with an empty shopping list, load your weekly list with one button; with items on it, **Start shopping**; while shopping, the progress and **Continue**.
+- **Anything else?:** frequent items with one tap, or **🎤 Say what you need**.
 - **Family meals:** picked meals, and ideas from what you have.
 - **Try it out:** **Load sample** adds a list, this week's meals, pantry items and a past trip. **Remove sample** takes out only those; your own items stay.
 - **Family:** headcount and diet, with a shortcut to Settings.

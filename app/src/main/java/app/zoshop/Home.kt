@@ -1,6 +1,13 @@
 package app.zoshop
 
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.speech.RecognizerIntent
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -30,6 +37,10 @@ internal fun HomeScreen(store: Store, toMeals: () -> Unit, toList: () -> Unit, t
     val s = store.state
     var pantry by rememberSaveable { mutableStateOf(false) }
     var pastTrips by rememberSaveable { mutableStateOf(false) }
+    val context = LocalContext.current
+    val speech = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
+        r.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()?.let { said -> store.add(splitDictation(said).mapNotNull { parseLine(it) }) }
+    }
     val shopping = s.items.filter { it.list.isEmpty() }
     val open = shopping.filter { !it.done }
     val (sum, known) = totalPrice(open)
@@ -38,28 +49,53 @@ internal fun HomeScreen(store: Store, toMeals: () -> Unit, toList: () -> Unit, t
     val ideas = s.allMeals.map { adapt(it, s.family.diets) }.filter { it.name !in s.chosen }
     val idea = if (ideas.isEmpty()) null else ideas[(java.time.LocalDate.now().toEpochDay() + skip).mod(ideas.size)]
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Tile(t("📋 Listáim", "📋 My lists"), listHue) {
-            s.listNames.filter { it.isNotEmpty() }.forEach { name ->
-                OutlinedButton(onClick = { toLists(name) }, Modifier.fillMaxWidth()) {
-                    Text(name, Modifier.weight(1f))
-                    Text("${s.items.count { it.list == name }} ›")
+        // A felső kártya mindig a következő teendőt mutatja: összeállítás, indulás vagy folytatás.
+        val inBasket = shopping.size - open.size
+        Tile(
+            when {
+                shopping.isEmpty() -> t("🛒 Készüljünk a bevásárláshoz", "🛒 Let's get ready to shop")
+                inBasket == 0 -> t("🛒 Vár a bevásárlás", "🛒 Shopping is waiting")
+                else -> t("🛒 Vásárolsz", "🛒 You are shopping")
+            },
+            listHue,
+        ) {
+            val saved = s.listNames.filter { name -> name.isNotEmpty() && s.items.any { it.list == name } }
+            val weekly = saved.firstOrNull { "heti" in fold(it) || "week" in fold(it) } ?: saved.firstOrNull()
+            if (shopping.isEmpty()) {
+                if (weekly != null) {
+                    Button(onClick = { store.update { st -> toShopping(st, st.items.filter { it.list == weekly }) } }, Modifier.fillMaxWidth().height(64.dp)) {
+                        Text(t("$weekly betöltése", "Load $weekly"), style = MaterialTheme.typography.titleMedium)
+                    }
+                    TextButton(onClick = { toLists("") }) { Text(t("Másik listából", "From another list")) }
+                } else Button(onClick = toList, Modifier.fillMaxWidth().height(64.dp)) { Text(t("Bevásárlólista összeállítása", "Make a shopping list")) }
+            } else {
+                Text(
+                    if (inBasket == 0) t("${open.size} tétel vár", "${open.size} items waiting") else t("$inBasket / ${shopping.size} a kosárban", "$inBasket / ${shopping.size} in the basket"),
+                    style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold,
+                )
+                if (inBasket > 0) LinearProgressIndicator(progress = { inBasket.toFloat() / shopping.size }, Modifier.fillMaxWidth().height(8.dp))
+                if (known > 0) Text(approx(sum), style = MaterialTheme.typography.titleMedium)
+                Button(onClick = toList, Modifier.fillMaxWidth().height(64.dp)) {
+                    Text(if (inBasket == 0) t("Indulok vásárolni", "Start shopping") else t("Folytatom", "Continue"), style = MaterialTheme.typography.titleMedium)
                 }
+                if (open.isNotEmpty()) ReadAloudButton(shopping)
             }
-            FilledTonalButton(onClick = { toLists("") }, Modifier.fillMaxWidth().height(56.dp)) { Text(t("Listáim megnyitása", "Open my lists")) }
-        }
-        Tile("🛒 " + listTitle(""), listHue) {
-            Text(if (open.isEmpty()) t("Üres", "Empty") else t("${open.size} tétel", "${open.size} items"), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-            if (known > 0) Text(approx(sum), style = MaterialTheme.typography.titleMedium)
-            Button(onClick = toList, Modifier.fillMaxWidth().height(56.dp)) { Text(t("Lista megnyitása", "Open the list")) }
-            if (open.isNotEmpty()) ReadAloudButton(shopping)
         }
         // A leggyakrabban vett dolgok; amíg nincs előzmény, néhány alapélelmiszer.
         val onList = open.map { fold(it.name) }.toSet()
         val often = store.suggestions("").ifEmpty { staples.filter { fold(it) !in onList } }.take(6)
-        if (often.isNotEmpty()) Tile(t("💡 Kell még valami?", "💡 Anything else?"), ideaHue) {
+        Tile(t("💡 Kell még valami?", "💡 Anything else?"), ideaHue) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 often.forEach { name -> SuggestionChip(onClick = { store.add(listOfNotNull(parseLine(name))) }, label = { Text("+ ${shown(name)}") }) }
             }
+            FilledTonalButton(onClick = {
+                val ask = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+                    .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                    .putExtra(RecognizerIntent.EXTRA_LANGUAGE, t("hu-HU", "en-US"))
+                try { speech.launch(ask) } catch (e: ActivityNotFoundException) {
+                    Toast.makeText(context, t("Nincs beszédfelismerő a telefonon.", "No speech recogniser on this phone."), Toast.LENGTH_SHORT).show()
+                }
+            }, Modifier.fillMaxWidth().height(56.dp)) { Text(t("🎤 Mondd, mi kell", "🎤 Say what you need")) }
         }
         if (idea != null) Tile(t("🍽️ Mai ötlet", "🍽️ Idea for today"), mealHue) {
             Text(shown(idea.name), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
@@ -71,7 +107,7 @@ internal fun HomeScreen(store: Store, toMeals: () -> Unit, toList: () -> Unit, t
         }
         Tile(t("🧾 Korábbi vásárlások", "🧾 Past trips"), tripHue) {
             val last = s.trips.firstOrNull()
-            if (last == null) Text(t("Még nincs. A Lista „Vásárlás kész” gombja ide menti a kosárba tett tételeket.", "Nothing yet. “Finish trip” on the list saves the items in your basket here."))
+            if (last == null) Text(t("Még nincs. A Bevásárlás fül „Vásárlás kész” gombja ide menti a kosárba tett tételeket.", "Nothing yet. “Finish trip” on the Shop tab saves the items in your basket here."))
             else {
                 Text(last.lines.mapNotNull { parseLine(it) }.joinToString(", ") { it.display() }, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 FilledTonalButton(onClick = { pastTrips = true }, Modifier.fillMaxWidth().height(56.dp)) { Text(t("Megnyitás és újra a listára", "Open and add again")) }
@@ -87,7 +123,7 @@ internal fun HomeScreen(store: Store, toMeals: () -> Unit, toList: () -> Unit, t
                 Text(t("Mintaadatok: lista, heti ételek, itthoni alapanyagok és egy korábbi vásárlás. A saját tételeid megmaradnak.", "Sample data: a list, this week's meals, pantry items and a past trip. Your own items stay."))
                 OutlinedButton(onClick = { store.update { loadDemo(it, System.currentTimeMillis()) } }, Modifier.fillMaxWidth().height(56.dp)) { Text(t("Minta betöltése", "Load sample")) }
             } else {
-                Text(t("A minta be van töltve. Nézd meg az Ételek és a Lista fület; a korábbi vásárlás itt, a Kezdőlapon is megvan.", "The sample is loaded. See the Meals and List tabs; the past trip is here on Home too."))
+                Text(t("A minta be van töltve. Nézd meg az Ételek és a Bevásárlás fület; a korábbi vásárlás itt, a Kezdőlapon is megvan.", "The sample is loaded. See the Meals and Shop tabs; the past trip is here on Home too."))
                 OutlinedButton(onClick = { store.update(::removeDemo) }, Modifier.fillMaxWidth().height(56.dp)) { Text(t("Minta törlése", "Remove sample")) }
             }
         }

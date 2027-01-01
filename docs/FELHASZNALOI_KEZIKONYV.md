@@ -25,18 +25,19 @@ Android 10 vagy újabb kell. Töltsd le a [ZoShop.apk](https://github.com/zgabor
 Induláskor az app megnézi, van-e új verzió. Ha van, **Frissítés** vagy **Később** közül választhatsz. A telepítést a telefon még egyszer jóváhagyatja veled, az adataid megmaradnak. Kézzel: **Beállítások → Frissítés → Frissítés keresése**.
 
 ## 2. Az első lépések
-Az app négy fülből áll: **Kezdőlap**, **Ételek**, **Lista**, **Beállítások**.
+Az app öt fülből áll: **Kezdőlap**, **Ételek**, **Bevásárlás**, **Listáim**, **Beállítások**.
 
 1. **Beállítások → Család:** hány felnőtt és gyerek eszik.
 2. **Beállítások → Étrend:** amit kerülni kell.
 3. **Ételek:** a hét ételeinek kijelölése, majd **Hozzávalók a listára**.
-4. **Lista:** kiegészítés, a boltban pipálás.
+4. **Bevásárlás:** kiegészítés, a boltban pipálás.
 5. **Vásárlás kész.**
 
 ## 3. Kezdőlap
 <img src="images/hu/home.png" width="240" alt="Kezdőlap">
 
-- **Bevásárlólista:** hány tétel van hátra és mennyi a becsült ára.
+- **Felső kártya – a következő teendő:** üres bevásárlólistánál a heti lista egy gombbal betölthető; ha van rajta tétel, **Indulok vásárolni**; vásárlás közben a haladás és **Folytatom**.
+- **Kell még valami?:** gyakori tételek egy koppintással, vagy **🎤 Mondd, mi kell**.
 - **Ételek a családnak:** a kijelölt ételek, és ételötlet az itthoniakból.
 - **Próbáld ki:** a **Minta betöltése** listát, heti ételeket, itthoni alapanyagokat és egy korábbi vásárlást tölt be. A **Minta törlése** csak ezeket veszi ki, a saját tételeid maradnak.
 - **Család:** a létszám és az étrend, egy gombbal a Beállításokhoz.

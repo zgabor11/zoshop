@@ -72,8 +72,8 @@ class DocShotTest {
         rule.onNode(androidx.compose.ui.test.hasScrollToNodeAction()).performScrollToNode(androidx.compose.ui.test.hasContentDescription(pencil))
         rule.onNodeWithContentDescription(pencil).performClick(); shot(en, "edit") }
     private fun lists(en: Boolean) {
-        show(en, 0) { s -> s.update { copyList(it, if (en) "Weekend" else "Hétvége") }; s.update { copyList(it, if (en) "Party" else "Buli") } }
-        tap(if (en) "Open my lists" else "Listáim megnyitása"); shot(en, "lists")
+        show(en, 4) { s -> s.update { copyList(it, if (en) "Weekend" else "Hétvége") }; s.update { copyList(it, if (en) "Party" else "Buli") } }
+        shot(en, "lists")
     }
     private fun saved(en: Boolean) {
         show(en, 4) { s -> s.update { copyList(it, if (en) "Weekly" else "Heti") }; s.update { it.copy(list = if (en) "Weekly" else "Heti") } }
