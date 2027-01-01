@@ -32,14 +32,14 @@ private fun meal(o: JSONObject) = Meal(
 private fun products(map: Map<String, Product>, photos: Boolean): JSONObject = JSONObject().also { o ->
     map.forEach { (name, p) ->
         val entry = JSONObject().put("brand", p.brand)
-        if (photos) entry.put("photo", p.photo)
+        if (photos) entry.put("photo", p.photo).put("t", p.updated)
         if (photos || p.brand.isNotEmpty()) o.put(name, entry)
     }
 }
 
 private fun products(o: JSONObject?): Map<String, Product> = o?.keys()?.asSequence()?.associateWith {
     val p = o.getJSONObject(it)
-    Product(p.optString("brand").take(60), safePhotoName(p.optString("photo")))
+    Product(p.optString("brand").take(60), safePhotoName(p.optString("photo")), p.optLong("t"))
 } ?: emptyMap()
 
 private fun longs(o: JSONObject?): Map<String, Long> = o?.keys()?.asSequence()?.associateWith { o.getLong(it) } ?: emptyMap()

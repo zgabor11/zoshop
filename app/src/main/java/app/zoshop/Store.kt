@@ -82,7 +82,14 @@ fun stamp(old: State, new: State, now: Long): State {
     }
     val left = items.map { it.uid }.toSet()
     val gone = old.items.filter { it.uid !in left }.associate { it.uid to now }
-    return new.copy(items = items, deleted = recent(new.deleted + gone, now))
+    // A márka és a fotó is időbélyeget kap; a törölt adat üres bejegyzésként marad, hogy a törlés is átmenjen.
+    val products = (old.products.keys + new.products.keys).associateWith { name ->
+        val was = old.products[name]
+        val p = new.products[name] ?: if (was?.empty == true) was else Product()
+        // Változatlan adatnál a régi időbélyeg marad, akkor is, ha a szerkesztő új példányt adott vissza.
+        if (was != null && was.brand == p.brand && was.photo == p.photo) was else p.copy(updated = now)
+    }
+    return new.copy(items = items, deleted = recent(new.deleted + gone, now), products = products)
 }
 
 /** Az egész állapot egy JSON fájl a telefonon; nincs szerver, nincs fiók. */
@@ -113,8 +120,8 @@ class Store(context: Context) {
 
     /** A közös listáról érkező változások: időbélyeg nélkül, hogy ne menjenek vissza. */
     @Synchronized
-    fun receive(changes: List<Change>) {
-        val next = applyRemote(state, changes, System.currentTimeMillis())
+    fun receive(changes: List<Change>, products: List<ProductChange> = emptyList()) {
+        val next = applyProducts(applyRemote(state, changes, System.currentTimeMillis()), products)
         if (next == state) return
         state = next
         save(state)

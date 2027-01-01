@@ -187,7 +187,8 @@ The family sees one list: when someone ticks an item, it moves to the basket for
 **Joining, for the others:** share the invite message to ZoShop (or use **⋮ → Paste a list**), type your name, **Join**. No account needed.
 
 - The invite is the secret key of the list: send it to family only. Whoever has it can read and change the list. If it leaked, start a new list.
-- Only the shopping list is shared (items, quantities, ticks, deletions). Recipes, brands, photos, past trips and settings stay on the phone.
+- The shopping list is shared (items, quantities, ticks, deletions), and so are the **brand and small photo** you set for a product (pencil icon), even when the product is not on the list. Recipes, past trips and settings stay on the phone.
+- If several people change the brand or photo of the same product, the last change wins.
 - Items are encrypted before upload; Google cannot read them.
 - **Finish trip** removes the basket items for everyone.
 - Leaving: **Settings → Shared family list → Leave**. The list stays on your phone.

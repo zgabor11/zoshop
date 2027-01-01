@@ -39,7 +39,7 @@ Planning a family's (adults and children) weekly meals and shopping on one or mo
 **Meals**
 - F8b. Metric or US units and Ft, €, $, £ with an editable rate; stored data does not change.
 - F8c. An icon for the kind of product when there is no photo.
-- F8d. Optional shared list in the family’s own Firebase project: join by invite (message or QR code), items sync encrypted, a ticked item shows who bought it.
+- F8d. Optional shared list in the family’s own Firebase project: join by invite (message or QR code), items sync encrypted, a ticked item shows who bought it; product brands and photos are shared too.
 - F9. Built-in meals and own recipes, scaled to the family.
 - F10. Nutrition per adult serving, estimated ingredient price.
 - F11. Swap and edit ingredients, restore the original; untouched lines keep their serving size.
@@ -122,7 +122,7 @@ Család (felnőttek és gyerekek) heti étkezésének és bevásárlásának ter
 **Ételek**
 - F8b. Metrikus vagy angolszász mértékegység és Ft, €, $, £ pénznem, átírható árfolyammal; a tárolt adat nem változik.
 - F8c. Saját fotó híján a termék fajtájára utaló ikon.
-- F8d. Választható közös lista a család saját Firebase projektjével: meghívóval (üzenet vagy QR-kód) lehet csatlakozni, a tételek titkosítva szinkronizálnak, a kipipált tételnél látszik, ki vette meg.
+- F8d. Választható közös lista a család saját Firebase projektjével: meghívóval (üzenet vagy QR-kód) lehet csatlakozni, a tételek titkosítva szinkronizálnak, a kipipált tételnél látszik, ki vette meg; a termékek márkája és fotója is közös.
 - F9. Beépített ételek és saját receptek, a család létszámára számolva.
 - F10. Tápérték egy felnőtt adagra, hozzávalók becsült ára.
 - F11. Hozzávaló cseréje és átírása, az eredeti visszaállítható; változatlan sor adagja nem módosul.

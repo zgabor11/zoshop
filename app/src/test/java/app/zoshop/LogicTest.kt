@@ -427,6 +427,29 @@ class SyncTest {
         assertEquals("A bevásárlólista üres.", speechText(emptyList()))
     }
 
+    @Test fun brandAndPhotoTravelEncryptedAndTheNewerWins() {
+        val key = FamilyLink.fromConfig(config)!!.key
+        val old = State()
+        val mine = stamp(old, old.withProduct("Tej", Product("Mizo", "abc123.jpg")), 50)
+        val (id, change) = outgoingProducts(mine, emptyMap(), key).single()
+        assertTrue(id.startsWith("p-") && "tej" !in id)
+        val (got, bytes) = readProduct(50, productText(change, byteArrayOf(1, 2, 3)))!!
+        assertEquals(change, got)
+        assertEquals(3, bytes!!.size)
+        assertEquals(mine.products, applyProducts(State(), listOf(got)).products)
+        assertTrue(readChange("x", 50, productText(change, null)) == null)
+        assertEquals(emptyList<Pair<String, ProductChange>>(), outgoingProducts(mine, mapOf(id to 50L), key))
+
+        val removed = stamp(mine, mine.withProduct("Tej", Product()), 60)
+        val gone = outgoingProducts(removed, mapOf(id to 50L), key).single().second
+        assertTrue(gone.product.empty)
+        assertTrue(applyProducts(mine, listOf(gone)).product("Tej")!!.empty)
+        assertTrue(applyProducts(removed, listOf(got)).product("Tej")!!.empty)
+        assertEquals(removed.products, stamp(removed, removed, 70).products)
+        assertEquals(mine.products, stamp(mine, mine.withProduct("Tej", Product("Mizo", "abc123.jpg")), 70).products)
+        assertTrue(readProduct(1, """{"product":"tej","photo":"../x.jpg","data":"AQID"}""")!!.second == null)
+    }
+
     @Test fun qrLinkReadsBackAsTheSameInvite() {
         val link = FamilyLink.fromConfig(config)!!
         assertTrue(link.link().startsWith("zoshop://join/HKS1:"))

@@ -30,7 +30,7 @@ import java.util.UUID
 import kotlin.math.max
 
 /** Amit egy termékről megjegyzünk: a kedvelt márka és egy saját kis fotó (fájlnév). */
-data class Product(val brand: String = "", val photo: String = "") {
+data class Product(val brand: String = "", val photo: String = "", val updated: Long = 0) {
     val empty: Boolean get() = brand.isEmpty() && photo.isEmpty()
 }
 

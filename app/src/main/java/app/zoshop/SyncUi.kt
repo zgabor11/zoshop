@@ -124,7 +124,7 @@ fun JoinDialog(store: Store, invite: String, close: () -> Unit) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (family == null) Text(t("A meghívó sérült vagy hiányos; kérd újra.", "The invite is damaged or incomplete; ask for it again."))
                 else {
-                    Text(t("A mostani listád bekerül a közös listába, és mindenki látja. Csak a saját családod meghívóját fogadd el.", "Your current list is added to the shared list and everyone sees it. Only accept an invite from your own family."))
+                    Text(t("A mostani listád, a márkákkal és termékfotókkal együtt, bekerül a közös listába, és mindenki látja. Csak a saját családod meghívóját fogadd el.", "Your current list, with brands and product photos, is added to the shared list and everyone sees it. Only accept an invite from your own family."))
                     OutlinedTextField(name, { name = it.take(20) }, singleLine = true, label = { Text(t("A neved (pl. Anya)", "Your name (e.g. Mum)")) })
                 }
             }

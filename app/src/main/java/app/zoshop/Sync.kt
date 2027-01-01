@@ -133,3 +133,47 @@ fun applyRemote(s: State, changes: List<Change>, now: Long): State {
     }
     return s.copy(items = items, deleted = deleted)
 }
+
+// ---- Márka és fotó a közös listán: ugyanabban a gyűjteményben, „p-” kezdetű azonosítóval. ----
+
+const val PRODUCT_PREFIX = "p-"
+const val MAX_PHOTO_BYTES = 400_000
+
+data class ProductChange(val name: String, val product: Product)
+
+/** Az azonosító a családi kulccsal kevert lenyomat, így a terméknév nem látszik a felhőben. */
+fun productId(key: String, name: String): String = PRODUCT_PREFIX +
+    java.security.MessageDigest.getInstance("SHA-256").digest("$key\n$name".toByteArray()).take(16).joinToString("") { "%02x".format(it) }
+
+fun outgoingProducts(s: State, known: Map<String, Long>, key: String): List<Pair<String, ProductChange>> =
+    s.products.mapNotNull { (name, p) ->
+        val id = productId(key, name)
+        if (p.updated > (known[id] ?: -1)) id to ProductChange(name, p) else null
+    }
+
+fun productText(c: ProductChange, photo: ByteArray?): String {
+    val j = JSONObject().put("product", c.name).put("brand", c.product.brand).put("photo", c.product.photo)
+    if (photo != null && photo.size <= MAX_PHOTO_BYTES) j.put("data", Base64.getEncoder().encodeToString(photo))
+    return j.toString()
+}
+
+/** null, ha nem termékadat; a fotó neve és mérete itt is ellenőrzött, mert a felhőből jön. */
+fun readProduct(updated: Long, text: String): Pair<ProductChange, ByteArray?>? = try {
+    val j = JSONObject(text)
+    val photo = safePhotoName(j.optString("photo"))
+    val data = j.optString("data")
+    val bytes = if (photo.isEmpty() || data.isEmpty() || data.length > MAX_PHOTO_BYTES * 2) null else Base64.getDecoder().decode(data)
+    ProductChange(j.getString("product").take(100), Product(j.optString("brand").take(60), photo, updated)) to bytes
+} catch (e: Exception) {
+    null
+}
+
+/** Termékenként az újabb változat marad. */
+fun applyProducts(s: State, changes: List<ProductChange>): State {
+    val products = s.products.toMutableMap()
+    for (c in changes) {
+        val mine = products[c.name]
+        if (mine == null || c.product.updated > mine.updated) products[c.name] = c.product
+    }
+    return s.copy(products = products)
+}

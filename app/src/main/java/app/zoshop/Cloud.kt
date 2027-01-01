@@ -11,6 +11,7 @@ import com.google.firebase.firestore.CollectionReference
 import com.google.firebase.firestore.DocumentChange
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
+import java.io.File
 
 /** A Firestore szabályai, amelyeket a projekt létrehozója másol be: a régebbi változat nem írhat felül újabbat. */
 const val FIRESTORE_RULES = """rules_version = '2';
@@ -40,6 +41,7 @@ object Cloud {
     private var listener: ListenerRegistration? = null
     private val known = HashMap<String, Long>()
     private var ready = false
+    private var photos: File? = null
 
     private fun keys(context: Context) = Keys(context)
 
@@ -72,6 +74,7 @@ object Cloud {
 
     private fun connect(context: Context, family: FamilyLink) {
         link = family
+        photos = photoDir(context)
         status = SyncStatus.CONNECTING
         error = ""
         try {
@@ -96,15 +99,23 @@ object Cloud {
                 return@addSnapshotListener
             }
             if (snapshot == null) return@addSnapshotListener
-            val changes = snapshot.documentChanges.filter { it.type != DocumentChange.Type.REMOVED }.mapNotNull { change ->
+            val changes = ArrayList<Change>()
+            val products = ArrayList<ProductChange>()
+            for (change in snapshot.documentChanges) {
+                if (change.type == DocumentChange.Type.REMOVED) continue
                 val doc = change.document
-                val updated = doc.getLong("t") ?: return@mapNotNull null
+                val updated = doc.getLong("t") ?: continue
                 known[doc.id] = updated
-                unseal(family.key, doc.id, doc.getString("d").orEmpty())?.let { readChange(doc.id, updated, it) }
+                val text = unseal(family.key, doc.id, doc.getString("d").orEmpty()) ?: continue
+                if (!doc.id.startsWith(PRODUCT_PREFIX)) readChange(doc.id, updated, text)?.let { changes += it }
+                else readProduct(updated, text)?.let { (product, bytes) ->
+                    savePhotoBytes(product.product.photo, bytes)
+                    products += product
+                }
             }
             ready = true
             status = SyncStatus.ON
-            store?.receive(changes)
+            store?.receive(changes, products)
             push()
         }
     }
@@ -120,6 +131,18 @@ object Cloud {
             known[c.uid] = c.updated
             collection.document(c.uid).set(mapOf("t" to c.updated, "d" to seal(family.key, c.uid, changeText(c))))
         }
+        outgoingProducts(state, known, family.key).forEach { (id, c) ->
+            known[id] = c.product.updated
+            val file = c.product.photo.takeIf { it.isNotEmpty() }?.let { File(photos, it) }?.takeIf { it.isFile && it.length() <= MAX_PHOTO_BYTES }
+            collection.document(id).set(mapOf("t" to c.product.updated, "d" to seal(family.key, id, productText(c, file?.readBytes()))))
+        }
+    }
+
+    /** A fotó neve egyedi, ezért meglévő fájlt nem írunk felül. */
+    private fun savePhotoBytes(name: String, bytes: ByteArray?) {
+        if (name.isEmpty() || bytes == null) return
+        val file = File(photos, name)
+        if (!file.exists()) file.writeBytes(bytes)
     }
 
     private fun fail(e: Exception) {

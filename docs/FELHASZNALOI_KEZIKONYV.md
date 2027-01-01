@@ -187,7 +187,8 @@ A család egy közös listát lát: ha valaki kipipál egy tételt, a többiekn�
 **Csatlakozás a többieknek:** a meghívó üzenetet oszd meg a ZoShoppal (vagy **⋮ → Lista beillesztése**), írd be a neved, **Csatlakozás**. Fiók nem kell.
 
 - A meghívó a lista titkos kulcsa: csak családtagnak küldd el. Aki megkapta, látja és módosíthatja a listát. Ha illetéktelenhez került, indíts új listát.
-- Csak a bevásárlólista közös (tételek, mennyiségek, pipák, törlések). A receptek, márkák, fotók, korábbi vásárlások és beállítások a telefonon maradnak.
+- Közös a bevásárlólista (tételek, mennyiségek, pipák, törlések), valamint a termékekhez megadott **márka és kis fotó** (a ceruza ikonnál), akkor is, ha a termék épp nincs a listán. A receptek, korábbi vásárlások és beállítások a telefonon maradnak.
+- Ha ugyanannak a terméknek a márkáját vagy fotóját többen módosítják, az utolsó marad.
 - A tételek titkosítva mennek fel; a Google a tartalmukat nem látja.
 - A **Vásárlás kész** a kosár tételeit mindenkinél leveszi a listáról.
 - Kilépés: **Beállítások → Közös családi lista → Kilépés**. A lista a telefonon marad.
