@@ -156,7 +156,7 @@ A **Listák kezelése** ablak tetején a mostani lista áll. Koppints egy másik
 
 ![Listáim](images/hu/lists.png)
 
-**✨ AI** (Lista fül): mi hol szokott lenni, milyen típust vegyél, mivel helyettesíthető. A saját Claude- vagy ChatGPT-kulcsod kell hozzá; egy konkrét bolt elrendezését nem ismeri, a válaszát ellenőrizd. A választ az app fel is olvassa; a gombbal leállítható vagy újra elindítható.
+**✨ AI** (Lista fül): mi hol szokott lenni, milyen típust vegyél, mivel helyettesíthető. A saját Claude- vagy ChatGPT-kulcsod kell hozzá; egy konkrét bolt elrendezését nem ismeri, a válaszát ellenőrizd. Szóban is kérdezhetsz (**🎤**): a kimondott kérdés azonnal elmegy, a választ az app felolvassa, és **🎤 Folytatom szóban** gombbal tovább beszélgethetsz. Az ablak bezárásával a beszélgetés törlődik.
 
 **Gombok a listán:** a bal oldali **kosár** gomb (a kosárban lévőnél pipa: vissza a listára), **✕** törlés (visszavonható), ceruza: szerkesztés; a szerkesztő **✕** gombja módosítás nélkül zár be. **🗑 Lista ürítése** a kiválasztott lista minden tételét törli, rákérdezés után.
 
