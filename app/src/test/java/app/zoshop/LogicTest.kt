@@ -454,6 +454,16 @@ class SyncTest {
         assertTrue(readProduct(1, """{"product":"tej","photo":"../x.jpg","data":"AQID"}""")!!.second == null)
     }
 
+    @Test fun brandsFromBeforeSyncConvergeWithoutLosingData() {
+        val cloud = ProductChange("tej", Product("Mizo"))
+        val mine = State(products = mapOf("tej" to Product("Más", "ab12.jpg")))
+        // A felhő márkája marad, a hiányzó fotót az enyém pótolja, és ez megy fel.
+        val merged = applyProducts(mine, listOf(cloud))
+        assertEquals(Product("Mizo", "ab12.jpg", 1), merged.products["tej"])
+        assertEquals(merged.products, applyProducts(State(products = mapOf("tej" to Product("Mizo"))), listOf(ProductChange("tej", merged.products["tej"]!!))).products)
+        assertEquals(Product("Mizo"), applyProducts(State(products = mapOf("tej" to Product("Más"))), listOf(cloud)).products["tej"])
+    }
+
     @Test fun qrLinkReadsBackAsTheSameInvite() {
         val link = FamilyLink.fromConfig(config)!!
         assertTrue(link.link().startsWith("zoshop://join/HKS1:"))

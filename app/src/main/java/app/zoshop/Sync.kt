@@ -10,7 +10,7 @@ import javax.crypto.spec.SecretKeySpec
 // ---- Közös családi lista: a logika Firebase nélkül, hogy tesztelhető legyen. ----
 
 const val INVITE_PREFIX = "HKS1:"
-/** A QR-kód linkje: a kamera ezzel nyitja meg az appot. */
+/** A QR-kód tartalmának eleje; csak az app saját beolvasója fogadja el. */
 const val INVITE_LINK = "zoshop://join/"
 
 /** Egy család saját Firebase projektje és a lista titkosító kulcsa. Titok: csak a család kapja meg. */
@@ -173,7 +173,14 @@ fun applyProducts(s: State, changes: List<ProductChange>): State {
     val products = s.products.toMutableMap()
     for (c in changes) {
         val mine = products[c.name]
-        if (mine == null || c.product.updated > mine.updated) products[c.name] = c.product
+        val theirs = c.product
+        if (mine == null || theirs.updated > mine.updated) products[c.name] = theirs
+        else if (theirs.updated == 0L && mine.updated == 0L) {
+            // A 7.5 előtt megadott adatoknak nincs idejük: ami a felhőben van, az nyer, a hiányzót a sajátom pótolja.
+            // Ha így több lett, mint a felhőben, időbélyeget kap, és felmegy a többieknek is.
+            val both = Product(theirs.brand.ifEmpty { mine.brand }, theirs.photo.ifEmpty { mine.photo })
+            products[c.name] = if (both == theirs) theirs else both.copy(updated = 1)
+        }
     }
     return s.copy(products = products)
 }

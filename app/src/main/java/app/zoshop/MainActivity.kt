@@ -49,8 +49,6 @@ class MainActivity : ComponentActivity() {
     /** Más appból megosztott szöveg: előbb megmutatjuk, csak jóváhagyásra kerül a listára. */
     private fun take(intent: Intent?) {
         if (intent?.action == Intent.ACTION_SEND) shared = intent.getStringExtra(Intent.EXTRA_TEXT)
-        // QR-kódból nyitott meghívó; csatlakozás itt is csak jóváhagyás után.
-        if (intent?.action == Intent.ACTION_VIEW) shared = intent.dataString?.takeIf { it.startsWith(INVITE_LINK) }
     }
 
     private fun keepScreenOn(on: Boolean) {

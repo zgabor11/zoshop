@@ -180,7 +180,7 @@ A család egy közös listát lát: ha valaki kipipál egy tételt, a többiekn�
 6. A telefonon: **Beállítások → Közös családi lista → Új közös lista indítása → google-services.json betöltése**.
 7. **Meghívó küldése a családnak.**
 
-**QR-kóddal:** **Meghívó QR-kóddal** → a családtag a telefonja kamerájával beolvassa, megnyílik a ZoShop, beírja a nevét, **Csatlakozás**. Előtte telepítenie kell az appot. Ha a kamera nem nyitja meg a linket, küldd el a meghívót üzenetben.
+**QR-kóddal:** nálad **Meghívó QR-kóddal**; a családtag a saját ZoShopjában **Beállítások → Közös családi lista → 📷 QR-kód beolvasása**, beírja a nevét, **Csatlakozás**. Előtte telepítenie kell az appot. A telefon sima kamerája nem nyitja meg a meghívót, így weboldalról sem lehet. Ha a beolvasó nem indul, küldd a meghívót üzenetben.
 
 <img src="images/hu/qr.png" width="190" alt="Meghívó QR-kód">
 

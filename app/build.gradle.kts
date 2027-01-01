@@ -50,8 +50,9 @@ dependencies {
     implementation(platform("com.google.firebase:firebase-bom:35.3.0"))
     implementation("com.google.firebase:firebase-auth")
     implementation("com.google.firebase:firebase-firestore")
-    // Csak a meghívó QR-kódjának előállításához; beolvasni a telefon kamerája olvassa be.
+    // A meghívó QR-kódja: zxing rajzolja, a Play szolgáltatások olvasója olvassa be (kamera-engedély nélkül).
     implementation("com.google.zxing:core:3.5.3")
+    implementation("com.google.android.gms:play-services-code-scanner:16.1.0")
     testImplementation("org.json:json:20240303")
     debugImplementation("androidx.compose.ui:ui-test-manifest")
     testImplementation(compose)

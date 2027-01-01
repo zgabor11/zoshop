@@ -14,6 +14,9 @@ import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import com.google.mlkit.vision.barcode.common.Barcode
+import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
+import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 
 private const val MAX_CONFIG = 100_000
 
@@ -40,12 +43,17 @@ fun SyncSettings(store: Store) {
     var leaving by remember { mutableStateOf(false) }
     var guide by remember { mutableStateOf(false) }
     var qr by remember { mutableStateOf(false) }
+    var scanned by remember { mutableStateOf<String?>(null) }
     val small = MaterialTheme.typography.bodySmall
     OutlinedTextField(store.state.me, { v -> store.update { it.copy(me = v.take(20)) } }, Modifier.fillMaxWidth(), singleLine = true,
         label = { Text(t("A neved (pl. Anya)", "Your name (e.g. Mum)")) })
     val link = Cloud.link
     if (link == null) {
-        Text(t("Meghívót kaptál? Oszd meg az üzenetet a ZoShoppal, vagy a Lista fülön ⋮ → Lista beillesztése.", "Got an invite? Share the message to ZoShop, or on the List tab use ⋮ → Paste a list."), style = small)
+        Text(t("Meghívót kaptál? Olvasd be a QR-kódját, vagy oszd meg az üzenetet a ZoShoppal, vagy a Lista fülön ⋮ → Lista beillesztése.", "Got an invite? Scan its QR code, share the message to ZoShop, or on the List tab use ⋮ → Paste a list."), style = small)
+        Button(onClick = {
+            problem = ""
+            scanInvite(context, { scanned = it }) { problem = it }
+        }, Modifier.fillMaxWidth()) { Text(t("📷 QR-kód beolvasása", "📷 Scan QR code")) }
         val open = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
             if (uri == null) return@rememberLauncherForActivityResult
             val family = readText(context, uri)?.let { FamilyLink.fromConfig(it) }
@@ -77,6 +85,7 @@ fun SyncSettings(store: Store) {
         Text(t("A meghívó a lista titkos kulcsa: csak családtagnak küldd el.", "The invite is the secret key of the list: send it to family only."), style = small)
         TextButton(onClick = { leaving = true }) { Text(t("Kilépés a közös listából", "Leave the shared list")) }
     }
+    scanned?.let { JoinDialog(store, it) { scanned = null } }
     if (problem.isNotEmpty()) Text(problem, color = MaterialTheme.colorScheme.error, style = small)
     if (leaving) AlertDialog(
         onDismissRequest = { leaving = false },
@@ -85,6 +94,17 @@ fun SyncSettings(store: Store) {
         confirmButton = { Button(onClick = { Cloud.leave(context); leaving = false }) { Text(t("Kilépés", "Leave")) } },
         dismissButton = { TextButton(onClick = { leaving = false }) { Text(t("Mégse", "Cancel")) } },
     )
+}
+
+/** Meghívó beolvasása az appon belül: weboldalról vagy más appból így nem nyitható meg a csatlakozás. */
+private fun scanInvite(context: Context, found: (String) -> Unit, failed: (String) -> Unit) {
+    val options = GmsBarcodeScannerOptions.Builder().setBarcodeFormats(Barcode.FORMAT_QR_CODE).build()
+    GmsBarcodeScanning.getClient(context, options).startScan()
+        .addOnSuccessListener { code ->
+            val text = code.rawValue.orEmpty()
+            if (text.startsWith(INVITE_LINK)) found(text) else failed(t("Ez nem ZoShop meghívó.", "This is not a ZoShop invite."))
+        }
+        .addOnFailureListener { failed(t("A beolvasó még nem elérhető. Próbáld újra kicsit később, vagy küldd üzenetben a meghívót.", "The scanner is not ready yet. Try again shortly, or send the invite as a message.")) }
 }
 
 /** A QR-kód pontjai; a szélén a beolvasáshoz szükséges üres sávval. */
@@ -104,7 +124,7 @@ fun InviteQr(link: FamilyLink, close: () -> Unit) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 // Éles pontok: nagyításkor nem simítunk.
                 Image(image, t("Meghívó QR-kód", "Invite QR code"), Modifier.fillMaxWidth().aspectRatio(1f), filterQuality = FilterQuality.None)
-                Text(t("A családtag a telefonja kamerájával olvassa be; előtte telepítenie kell a ZoShopot. Csak családtagnak mutasd.", "A family member scans it with the phone camera; ZoShop must be installed first. Show it to family only."), style = MaterialTheme.typography.bodySmall)
+                Text(t("A családtag a ZoShopban olvassa be: Beállítások → Közös családi lista → QR-kód beolvasása. Csak családtagnak mutasd.", "A family member scans it in ZoShop: Settings → Shared family list → Scan QR code. Show it to family only."), style = MaterialTheme.typography.bodySmall)
             }
         },
         confirmButton = { TextButton(onClick = close) { Text(t("Bezárás", "Close")) } },

@@ -180,7 +180,7 @@ The family sees one list: when someone ticks an item, it moves to the basket for
 6. On the phone: **Settings → Shared family list → Start a new shared list → Load google-services.json**.
 7. **Send invite to the family.**
 
-**With a QR code:** **Invite with a QR code** → the family member scans it with the phone camera, ZoShop opens, they type their name and tap **Join**. The app must be installed first. If the camera does not open the link, send the invite as a message.
+**With a QR code:** you tap **Invite with a QR code**; the family member opens **Settings → Shared family list → 📷 Scan QR code** in their ZoShop, types their name and taps **Join**. The app must be installed first. The plain camera app does not open invites, so a web page cannot either. If the scanner does not start, send the invite as a message.
 
 <img src="images/en/qr.png" width="190" alt="Invite QR code">
 
