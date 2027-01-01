@@ -10,6 +10,8 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 
 // ---- Több, névvel ellátott bevásárlólista. A lista neve a tételen utazik, így a család is látja. ----
@@ -110,39 +112,6 @@ fun deleteList(s: State, name: String): State =
     else s.copy(items = s.items.filter { it.list != name }, lists = s.lists - name, list = if (s.list == name) "" else s.list, listMarks = s.listMarks + (name to REMOVED_NOW))
 
 /** A listák vízszintes választója. */
-/** Egyforma lapok két oszlopban: kevés helyet foglalnak, és mind látszik. Az [extra] az utolsó szabad helyre kerül. */
-@Composable
-internal fun ListChips(store: Store, picked: () -> Unit = {}, extra: (@Composable (Modifier) -> Unit)? = null) {
-    val s = store.state
-    val cells: List<@Composable (Modifier) -> Unit> = s.listNames.map { name ->
-        val count = s.items.count { it.list == name && (name.isNotEmpty() || !it.done) }
-        val cell: @Composable (Modifier) -> Unit = { m -> ListTile(listTitle(name), count, s.list == name, m) { store.update { it.copy(list = name) }; picked() } }
-        cell
-    } + listOfNotNull(extra)
-    Column {
-        cells.chunked(2).forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                row.forEach { it(Modifier.weight(1f)) }
-                if (row.size == 1) Spacer(Modifier.weight(1f))
-            }
-        }
-    }
-}
-
-@Composable
-private fun ListTile(title: String, count: Int, on: Boolean, modifier: Modifier, pick: () -> Unit) {
-    Surface(
-        selected = on, onClick = pick, modifier = modifier.height(48.dp).padding(vertical = 3.dp),
-        shape = MaterialTheme.shapes.medium,
-        color = if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHighest,
-    ) {
-        Row(Modifier.padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-            Text("$count", Modifier.padding(start = 6.dp), style = MaterialTheme.typography.labelLarge)
-        }
-    }
-}
-
 @Composable
 internal fun NameListDialog(store: Store, copy: Boolean, close: () -> Unit) {
     var name by remember { mutableStateOf("") }
@@ -170,44 +139,37 @@ internal fun NameListDialog(store: Store, copy: Boolean, close: () -> Unit) {
     )
 }
 
-/** Felül, amiből vásárolunk; alatta a mentett listák, egy-egy sorban. */
+/** A mentett listák egy helyen: koppintásra szerkeszthető, egy gombbal a bevásárlásba tehető. */
 @Composable
-internal fun ListsDialog(store: Store, close: () -> Unit, opened: () -> Unit) {
+internal fun SavedListsScreen(store: Store, shop: () -> Unit) {
     val s = store.state
     var picked by rememberSaveable { mutableStateOf<String?>(null) }
     var naming by rememberSaveable { mutableStateOf<Boolean?>(null) }
-    val main = s.items.filter { it.list.isEmpty() }
-    AlertDialog(
-        onDismissRequest = close,
-        title = { Text(t("Listáim", "My lists")) },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Card(onClick = { store.update { it.copy(list = "") }; close(); opened() }, Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(MaterialTheme.colorScheme.primaryContainer)) {
-                    Column(Modifier.padding(12.dp)) {
-                        Text("🛒 ${listTitle("")} (${main.count { !it.done }})", style = MaterialTheme.typography.titleMedium)
-                        Text(t("Ebből vásárolsz. Koppints a megnyitásához.", "You shop from this one. Tap to open."), style = MaterialTheme.typography.bodySmall)
+    val saved = s.listNames.filter { it.isNotEmpty() }
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(t("Ide írod össze, amit rendszeresen veszel. A vásárlás ezeket nem módosítja.", "Keep what you buy regularly here. Shopping never changes these."), style = MaterialTheme.typography.bodyMedium)
+        saved.forEach { name ->
+            val items = s.items.filter { it.list == name }
+            Card(onClick = { store.update { it.copy(list = name) } }, Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(start = 16.dp, top = 4.dp, end = 8.dp, bottom = 12.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(name, Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
+                        Text(t("${items.size} tétel", "${items.size} items"), style = MaterialTheme.typography.labelLarge)
+                        TextButton(onClick = { picked = name }, Modifier.semantics { contentDescription = t("$name műveletei", "Actions for $name") }) { Text("⋮", style = MaterialTheme.typography.titleLarge) }
+                    }
+                    if (items.isNotEmpty()) {
+                        Text(items.take(5).joinToString(", ") { shown(it.name) } + if (items.size > 5) "…" else "", style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                        Button(onClick = { store.update { toShopping(it, items).copy(list = "") }; shop() }, Modifier.fillMaxWidth().padding(top = 8.dp, end = 8.dp)) { Text(t("🛒 Mindet a bevásárlásba", "🛒 Add all to shopping")) }
                     }
                 }
-                Text(t("Mentett listák – a vásárlás nem módosítja őket", "Saved lists – shopping never changes them"), style = MaterialTheme.typography.labelLarge)
-                val saved = s.listNames.filter { it.isNotEmpty() }
-                if (saved.isEmpty()) Text(t("Még nincs. Pl. Heti, Havi, Buli.", "None yet, e.g. Weekly, Monthly, Party."), style = MaterialTheme.typography.bodySmall)
-                saved.forEach { name ->
-                    OutlinedCard(onClick = { picked = name }, Modifier.fillMaxWidth()) {
-                        Row(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text("${if (name == s.list) "✓ " else ""}$name (${s.items.count { it.list == name }})", Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
-                            Text("›", style = MaterialTheme.typography.titleLarge)
-                        }
-                    }
-                }
-                OutlinedButton(onClick = { naming = false }, Modifier.fillMaxWidth()) { Text(t("+ Új üres mentett lista", "+ New empty saved list")) }
-                // A másolás a kiválasztott listából dolgozik, ezért előbb a Bevásárlólistára váltunk.
-                OutlinedButton(onClick = { store.update { it.copy(list = "") }; naming = true }, Modifier.fillMaxWidth(), enabled = main.isNotEmpty()) { Text(t("A Bevásárlólista mentése", "Save the shopping list")) }
             }
-        },
-        confirmButton = { TextButton(onClick = close) { Text(t("Bezárás", "Close")) } },
-    )
+        }
+        if (saved.isEmpty()) Text(t("Még nincs lista. Pl. Heti, Havi, Buli.", "No lists yet, e.g. Weekly, Monthly, Party."))
+        Button(onClick = { naming = false }, Modifier.fillMaxWidth().height(52.dp)) { Text(t("+ Új lista", "+ New list")) }
+        if (s.items.any { it.list.isEmpty() }) OutlinedButton(onClick = { naming = true }, Modifier.fillMaxWidth()) { Text(t("A bevásárlólista mentése listaként", "Save the shopping list as a list")) }
+    }
     naming?.let { copy -> NameListDialog(store, copy) { naming = null } }
-    picked?.let { name -> ListActions(store, name, { picked = null }) { picked = null; close(); opened() } }
+    picked?.let { name -> ListActions(store, name, { picked = null }) { picked = null } }
 }
 
 /** Egy lista műveletei: mindegyik kiírja, mi honnan hova kerül, és mi törlődik. */

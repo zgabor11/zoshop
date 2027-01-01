@@ -10,6 +10,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -21,7 +22,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.activity.compose.BackHandler
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -59,7 +63,6 @@ fun App(store: Store, shared: String?, sharedDone: () -> Unit, keepScreenOn: (Bo
     var menu by remember { mutableStateOf(false) }
     var pastTrips by remember { mutableStateOf(false) }
     var savingList by remember { mutableStateOf(false) }
-    var savedLists by remember { mutableStateOf(false) }
     val context = LocalContext.current
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -74,17 +77,25 @@ fun App(store: Store, shared: String?, sharedDone: () -> Unit, keepScreenOn: (Bo
     LaunchedEffect(AiJob.result) { AiJob.result?.let { importing = it; AiJob.result = null } }
     LaunchedEffect(shared) { if (shared != null) { importing = shared; sharedDone() } }
     LaunchedEffect(tab) { keepScreenOn(tab == 2) }
+    /** Fülváltáskor a megnyitott mentett lista bezárul: a Bevásárlás mindig a bevásárlólista. */
+    fun go(to: Int, list: String = "") {
+        if (store.state.list != list) store.update { it.copy(list = list) }
+        tab = to
+    }
+    val editing = tab == 4 && store.state.list.isNotEmpty()
+    BackHandler(enabled = editing) { go(4) }
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(listOf("ZoShop", t("Ételek a családnak", "Family meals"), listTitle(store.state.list), t("Beállítások", "Settings"))[tab], fontWeight = FontWeight.Bold) },
+                title = { Text(listOf("ZoShop", t("Ételek a családnak", "Family meals"), listTitle(""), t("Beállítások", "Settings"), if (editing) store.state.list else t("Listáim", "My lists"))[tab], fontWeight = FontWeight.Bold) },
+                navigationIcon = { if (editing) IconButton(onClick = { go(4) }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, t("Vissza a listáimhoz", "Back to my lists")) } },
                 actions = {
-                    if (tab == 2) {
+                    if (tab == 2 || editing) {
                         IconButton(onClick = { share(context, familyMessage(store.state)) }) { Icon(Icons.Default.Share, t("Megosztás a családdal", "Share with family")) }
                         IconButton(onClick = { menu = true }) { Icon(Icons.Default.MoreVert, t("Továbbiak", "More")) }
                         DropdownMenu(menu, { menu = false }) {
                             DropdownMenuItem(text = { Text(t("Mentés új néven", "Save as a new list")) }, onClick = { menu = false; savingList = true })
-                            DropdownMenuItem(text = { Text(t("Listáim", "My lists")) }, onClick = { menu = false; savedLists = true })
+                            DropdownMenuItem(text = { Text(t("Listáim", "My lists")) }, onClick = { menu = false; go(4) })
                             DropdownMenuItem(text = { Text(t("Korábbi vásárlások", "Past trips")) }, onClick = { menu = false; pastTrips = true })
                             DropdownMenuItem(text = { Text(t("Lista beillesztése", "Paste a list")) }, onClick = { menu = false; importing = "" })
                             DropdownMenuItem(
@@ -99,18 +110,22 @@ fun App(store: Store, shared: String?, sharedDone: () -> Unit, keepScreenOn: (Bo
         snackbarHost = { SnackbarHost(snackbar) },
         bottomBar = {
             NavigationBar {
-                listOf(t("Kezdőlap", "Home") to Icons.Default.Home, t("Ételek", "Meals") to Icons.Default.DateRange, t("Lista", "List") to Icons.Default.ShoppingCart, t("Beállítások", "Settings") to Icons.Default.Settings)
-                    .forEachIndexed { i, (label, icon) ->
-                        NavigationBarItem(selected = tab == i, onClick = { tab = i }, icon = { Icon(icon, null) }, label = { Text(label) })
-                    }
+                listOf(
+                    Triple(0, t("Kezdőlap", "Home"), Icons.Default.Home), Triple(1, t("Ételek", "Meals"), Icons.Default.DateRange),
+                    Triple(2, t("Bevásárlás", "Shop"), Icons.Default.ShoppingCart), Triple(4, t("Listáim", "My lists"), Icons.AutoMirrored.Filled.List),
+                    Triple(3, t("Beállítások", "Settings"), Icons.Default.Settings),
+                ).forEach { (i, label, icon) ->
+                    NavigationBarItem(selected = tab == i, onClick = { go(i) }, icon = { Icon(icon, null) }, label = { Text(label, maxLines = 1) })
+                }
             }
         },
     ) { pad ->
         Box(Modifier.padding(pad).consumeWindowInsets(pad).imePadding().fillMaxSize()) {
             when (tab) {
-                0 -> HomeScreen(store, { tab = 1 }, { tab = 2 }, { tab = 3 })
-                1 -> MenuScreen(store) { tab = 2 }
+                0 -> HomeScreen(store, { go(1) }, { go(2) }, { go(3) }, { go(4, it) })
+                1 -> MenuScreen(store) { go(2) }
                 2 -> ListScreen(store, ::undoable)
+                4 -> if (editing) ListScreen(store, ::undoable) else SavedListsScreen(store) { go(2) }
                 else -> FamilyScreen(store)
             }
         }
@@ -118,7 +133,6 @@ fun App(store: Store, shared: String?, sharedDone: () -> Unit, keepScreenOn: (Bo
     UpdatePrompt(manual = false)
     if (pastTrips) TripsDialog(store) { pastTrips = false }
     if (savingList) NameListDialog(store, copy = true) { savingList = false }
-    if (savedLists) ListsDialog(store, { savedLists = false }) { tab = 2 }
     importing?.takeIf { INVITE_PREFIX in it }?.let { JoinDialog(store, it) { importing = null } }
     importing?.takeIf { RECIPE_PREFIX in it }?.let { RecipeImportDialog(store, it) { importing = null } }
     importing?.takeIf { INVITE_PREFIX !in it && RECIPE_PREFIX !in it }?.let { text ->
@@ -139,7 +153,7 @@ fun App(store: Store, shared: String?, sharedDone: () -> Unit, keepScreenOn: (Bo
             confirmButton = {
                 Button(enabled = family != null || parsed.isNotEmpty(), onClick = {
                     if (family != null) store.mergeFamily(family) else store.add(parsed)
-                    importing = null; tab = 2
+                    importing = null; go(2)
                 }) { Text(if (family != null) t("Összefésülés", "Merge") else t("Hozzáadás", "Add")) }
             },
             dismissButton = { TextButton(onClick = { importing = null }) { Text(t("Mégse", "Cancel")) } },
@@ -260,14 +274,23 @@ private fun ListScreen(store: Store, undoable: (String, () -> Unit) -> Unit) {
     fun remove(item: Item) = undoable(t("${shown(item.name)} törölve", "${shown(item.name)} deleted")) { store.delete(item.id) }
 
     Column(Modifier.fillMaxSize()) {
-        Box(Modifier.padding(horizontal = 16.dp)) {
-            ListChips(store) { m -> FilledTonalButton(onClick = { asking = true }, m.height(48.dp).padding(vertical = 3.dp)) { Text("✨ AI") } }
+        Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (template) Button(onClick = { copy(items) }, Modifier.weight(1f), enabled = items.isNotEmpty()) { Text(t("🛒 Mindet a bevásárlásba", "🛒 Add all to shopping")) }
+            else Box(Modifier.weight(1f)) {
+                var picking by remember { mutableStateOf(false) }
+                val saved = store.state.listNames.filter { it.isNotEmpty() }
+                OutlinedButton(onClick = { picking = true }, Modifier.fillMaxWidth(), enabled = saved.isNotEmpty()) { Text(t("📋 Hozzáadás listából", "📋 Add from a list")) }
+                DropdownMenu(picking, { picking = false }) {
+                    saved.forEach { name ->
+                        val from = store.state.items.filter { it.list == name }
+                        DropdownMenuItem(text = { Text("$name (${from.size})") }, onClick = { picking = false; copy(from) })
+                    }
+                }
+            }
+            FilledTonalButton(onClick = { asking = true }) { Text("✨ AI") }
         }
         if (asking) AskDialog(store) { asking = false }
-        if (items.isNotEmpty() && template) Column(Modifier.padding(horizontal = 16.dp)) {
-            Text(t("Mentett lista: a vásárlás nem módosítja.", "Saved list: shopping never changes it."), style = MaterialTheme.typography.bodySmall)
-            Button(onClick = { copy(items) }, Modifier.fillMaxWidth().height(44.dp)) { Text(t("Mindet a Bevásárlólistára", "Add all to the shopping list")) }
-        }
+        if (template) Text(t("Mentett lista: a vásárlás nem módosítja.", "Saved list: shopping never changes it."), Modifier.padding(horizontal = 16.dp), style = MaterialTheme.typography.bodySmall)
         if (items.isNotEmpty() && !template) {
             Column(Modifier.padding(horizontal = 16.dp)) {
                 Text(t("${done.size} / ${items.size} a kosárban", "${done.size} / ${items.size} in the basket"), style = MaterialTheme.typography.labelLarge)
@@ -377,17 +400,17 @@ private fun SwipeRow(item: Item, product: Product?, diets: Set<Diet>, toggle: ()
     ) { ItemRow(item, product, diets, toggle, remove, template, copied, edit) }
 }
 
-/** A sor koppintásra pipál; a ceruza szerkeszt. */
+/** A sor koppintásra pipál; a mennyiség gombja szerkeszt. */
 @Composable
 private fun ItemRow(item: Item, product: Product?, diets: Set<Diet>, toggle: () -> Unit, remove: () -> Unit, template: Boolean, copied: Boolean, edit: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainer)
             .toggleable(value = item.done || copied, role = Role.Checkbox, onValueChange = { toggle() })
-            .heightIn(min = 60.dp).padding(start = 4.dp),
+            .heightIn(min = 56.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         // A pipa helyén a kosár gomb: egy koppintás a kosárba, még egy vissza.
-        FilledTonalIconButton(onClick = toggle, Modifier.padding(start = 4.dp, end = 8.dp).size(48.dp)) {
+        FilledTonalIconButton(onClick = toggle, Modifier.padding(start = 8.dp, end = 6.dp).size(44.dp)) {
             if (copied) Icon(Icons.Default.Check, t("${shown(item.name)} már a Bevásárlólistán", "${shown(item.name)} already on the shopping list"))
             else if (template) Icon(Icons.Default.Add, t("${shown(item.name)} a Bevásárlólistára", "${shown(item.name)} to the shopping list"))
             else if (item.done) Text("↩", Modifier.semantics { contentDescription = t("${shown(item.name)} vissza a listára", "${shown(item.name)} back to the list") }, fontSize = 24.sp)
@@ -396,23 +419,16 @@ private fun ItemRow(item: Item, product: Product?, diets: Set<Diet>, toggle: () 
         val style = if (item.done) MaterialTheme.typography.titleMedium.copy(textDecoration = TextDecoration.LineThrough, color = MaterialTheme.colorScheme.outline)
         else MaterialTheme.typography.titleMedium
         // A saját fotó felülírja az alapikont; az ikont a képernyőolvasó nem olvassa fel külön.
-        if (!product?.photo.isNullOrEmpty()) Photo(product!!.photo, Modifier.padding(end = 10.dp).size(48.dp))
-        else Box(Modifier.padding(end = 10.dp).size(48.dp).clearAndSetSemantics {}, contentAlignment = Alignment.Center) { Text(iconFor(item.name, item.section), fontSize = 28.sp) }
-        Column(Modifier.weight(1f).padding(vertical = 6.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(shown(item.name), Modifier.weight(1f), style = style)
-                if (item.qtyText.isNotEmpty()) Text(
-                    item.shownQty, style = style.copy(fontWeight = FontWeight.Bold),
-                    modifier = Modifier.padding(start = 8.dp).background(MaterialTheme.colorScheme.secondaryContainer, RoundedCornerShape(12.dp)).padding(horizontal = 10.dp, vertical = 2.dp),
-                )
-            }
+        if (!product?.photo.isNullOrEmpty()) Photo(product!!.photo, Modifier.padding(end = 8.dp).size(36.dp))
+        else Box(Modifier.padding(end = 8.dp).size(36.dp).clearAndSetSemantics {}, contentAlignment = Alignment.Center) { Text(iconFor(item.name, item.section), fontSize = 24.sp) }
+        Column(Modifier.weight(1f).padding(vertical = 4.dp)) {
+            Text(shown(item.name), style = style)
             if (item.done && item.by.isNotEmpty()) Text("✓ ${shown(item.by)} · ${clock(item.updated)}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
             val wanted = listOf(product?.brand.orEmpty(), product?.type.orEmpty()).filter { it.isNotEmpty() }.joinToString(" · ")
             if (wanted.isNotEmpty()) Text(wanted, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.tertiary)
             // A sorban csak a lényeg: mentes figyelmeztetés vagy tesztgyőztes; a teljes tanács a szerkesztőben.
             val tip = if (item.done) null else tipFor(item.name, diets)
-            // Saját márka mellett a teszteredmény a szerkesztőben marad.
-            val hint = if (product?.brand.isNullOrEmpty()) tip?.brand ?: tip?.warning else tip?.warning
+            val hint = tip?.warning
             if (hint != null) Text(hint, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
             val price = if (item.done) null else priceOf(item.name, item.qty, item.unit)
             val kcal = if (item.done) null else itemKcal(item.name, item.qty, item.unit)
@@ -420,14 +436,17 @@ private fun ItemRow(item: Item, product: Product?, diets: Set<Diet>, toggle: () 
             if (facts.isNotEmpty()) Text(facts, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.outline)
         }
         if (item.tag.isNotEmpty()) Text(
-            shown(item.tag), Modifier.background(tagColor(item.tag).copy(alpha = 0.18f), RoundedCornerShape(8.dp)).padding(horizontal = 8.dp, vertical = 2.dp),
+            shown(item.tag), Modifier.background(tagColor(item.tag).copy(alpha = 0.18f), RoundedCornerShape(8.dp)).padding(horizontal = 6.dp, vertical = 2.dp),
             style = MaterialTheme.typography.labelMedium, color = tagColor(item.tag),
         )
-        Column {
-            IconButton(onClick = remove, Modifier.size(48.dp)) { Icon(Icons.Default.Close, t("${shown(item.name)} törlése", "Delete ${shown(item.name)}"), tint = MaterialTheme.colorScheme.outline) }
-            Spacer(Modifier.height(16.dp))
-            IconButton(onClick = edit, Modifier.size(48.dp)) { Icon(Icons.Default.Edit, t("${shown(item.name)} módosítása", "Edit ${shown(item.name)}"), tint = MaterialTheme.colorScheme.outline) }
-        }
+        // A mennyiségre koppintva szerkeszthető; a törlés tőle külön, a sor szélén.
+        Box(
+            Modifier.padding(start = 6.dp).heightIn(min = 44.dp).clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.secondaryContainer)
+                .clickable(role = Role.Button, onClick = edit).semantics { contentDescription = t("${shown(item.name)} módosítása", "Edit ${shown(item.name)}") }
+                .padding(horizontal = 10.dp),
+            contentAlignment = Alignment.Center,
+        ) { Text("${item.shownQty} ✎", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSecondaryContainer) }
+        IconButton(onClick = remove, Modifier.padding(start = 8.dp).size(44.dp)) { Icon(Icons.Default.Close, t("${shown(item.name)} törlése", "Delete ${shown(item.name)}"), tint = MaterialTheme.colorScheme.outline) }
     }
 }
 

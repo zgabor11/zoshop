@@ -138,9 +138,31 @@ fun merge(list: List<Item>, add: List<Item>): List<Item> {
     return out
 }
 
-/** A listán minden tételnek van mennyisége; ha nem írtak, egy darab. */
+/** Mennyiség nélkül beírt termék szokásos kiszerelése; ami nincs itt, az egy darab. */
+private val usual: Map<String, Pair<Double, String>> = buildMap {
+    fun add(qty: Double, unit: String, names: String) = names.split(',').forEach { put(fold(it), qty to unit) }
+    add(1.0, "l", "tej,laktózmentes tej,zabtej,zabital,rizsital,mandulatej,szójatej,növényi tejital,ásványvíz,víz,üdítő,gyümölcslé,almalé,narancslé,olaj,étolaj,napraforgóolaj,olívaolaj,ecet,bor,fehérbor,vörösbor")
+    add(1.0, "kg", "liszt,finomliszt,rétesliszt,cukor,kristálycukor,rizs,só,krumpli,burgonya,édesburgonya,hagyma,vöröshagyma,lilahagyma,sárgarépa,répa,alma,körte,banán,narancs,mandarin,paradicsom,paprika,uborka,cukkini,szőlő,barack,szilva,káposzta,csirkemell,csirkecomb,pulykamell,sertéshús,sertéskaraj,sertéscomb,marhahús")
+    add(500.0, "g", "darált hús,darált sertés,darált sertéshús,darált marha,darált marhahús,spagetti,penne,tészta,száraztészta,lencse,bab,túró,savanyú káposzta")
+    add(300.0, "g", "sajt,trappista,trappista sajt,gomba,csiperkegomba,eper")
+    add(200.0, "g", "sonka,szalonna,szalámi,felvágott,kolbász,parmezán,spenót,méz")
+    add(250.0, "g", "kávé,vaj,margarin")
+    add(20.0, "dkg", "csemegeszalámi")
+    add(10.0, "x", "tojás")
+    add(1.0, "doboz", "konzerv,tonhalkonzerv,kukorica konzerv,paradicsompüré,sűrített paradicsom,passzírozott paradicsom,tejföl,tejszín,joghurt,kefir")
+    add(1.0, "csomag", "wc papír,toalettpapír,papírtörlő,szalvéta,zsebkendő,sütőpapír,szemeteszsák,pelenka,törlőkendő,tortilla,élesztő,sütőpor,vaníliás cukor,keksz,chips,zsemlemorzsa,tea,leveskocka")
+    add(1.0, "üveg", "ketchup,majonéz,mustár,lekvár,szörp")
+}
+
+fun usualQuantity(name: String): Pair<Double, String> = usual[fold(name)] ?: (1.0 to "x")
+
+/** A régi „1 db” tételek a szokásos egységükre váltanak; a több darabos és a kézzel mértezett marad. */
+fun withUsualUnit(i: Item): Item =
+    if ((i.unit == "x" || i.unit == "db") && i.qty == 1.0) usualQuantity(i.name).let { (q, u) -> if (u == "x") i else i.copy(qty = q, unit = u) } else i
+
+/** A listán minden tételnek van mennyisége; ha nem írtak, a szokásos kiszerelés. */
 fun withQuantity(i: Item): Item = when {
-    i.qty == null -> i.copy(qty = 1.0, unit = "x")
+    i.qty == null -> usualQuantity(i.name).let { (q, u) -> i.copy(qty = q, unit = u) }
     // Fél tojást nem lehet venni: a darabos mennyiség felfelé kerekül.
     i.unit == "x" || i.unit == "db" -> i.copy(qty = ceil(i.qty - 1e-9))
     else -> i

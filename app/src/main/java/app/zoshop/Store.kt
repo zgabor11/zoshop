@@ -106,6 +106,15 @@ class Store(context: Context) {
     var state by mutableStateOf(load())
         private set
 
+    init {
+        // Egyszer: a korábban mindenre ráírt „1 db” helyett a termék szokásos egysége.
+        val done = File(context.filesDir, "egysegek-1")
+        if (!done.exists()) {
+            if (state.items.isNotEmpty()) update { s -> s.copy(items = s.items.map(::withUsualUnit)) }
+            done.createNewFile()
+        }
+    }
+
     // A widget háttérszálról ír: a módosítás és a mentés egyben történjen.
     @Synchronized
     fun update(change: (State) -> State) {

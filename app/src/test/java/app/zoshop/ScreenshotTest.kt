@@ -97,7 +97,7 @@ class ScreenshotTest {
         val s = store()
         s.add(listOf(parseLine("vöröshagyma")!!))
         s.add(listOf(parseLine("vöröshagyma")!!))
-        assertEquals("2x Vöröshagyma", s.state.items.single().line())
+        assertEquals("2 kg Vöröshagyma", s.state.items.single().line())
     }
 
     @Test fun adaptedMealDetails() {

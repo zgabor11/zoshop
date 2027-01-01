@@ -26,12 +26,12 @@ private val staples = listOf("Tej", "Kenyér", "Tojás", "Vaj", "Alma", "Banán"
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun HomeScreen(store: Store, toMeals: () -> Unit, toList: () -> Unit, toSettings: () -> Unit) {
+internal fun HomeScreen(store: Store, toMeals: () -> Unit, toList: () -> Unit, toSettings: () -> Unit, toLists: (String) -> Unit) {
     val s = store.state
     var pantry by rememberSaveable { mutableStateOf(false) }
     var pastTrips by rememberSaveable { mutableStateOf(false) }
-    var savedLists by rememberSaveable { mutableStateOf(false) }
-    val open = s.listItems.filter { !it.done }
+    val shopping = s.items.filter { it.list.isEmpty() }
+    val open = shopping.filter { !it.done }
     val (sum, known) = totalPrice(open)
     // Naponta más ötlet; a gombbal tovább lehet lapozni.
     var skip by rememberSaveable { mutableIntStateOf(0) }
@@ -39,14 +39,19 @@ internal fun HomeScreen(store: Store, toMeals: () -> Unit, toList: () -> Unit, t
     val idea = if (ideas.isEmpty()) null else ideas[(java.time.LocalDate.now().toEpochDay() + skip).mod(ideas.size)]
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Tile(t("📋 Listáim", "📋 My lists"), listHue) {
-            ListChips(store)
-            OutlinedButton(onClick = { savedLists = true }, Modifier.fillMaxWidth().height(56.dp)) { Text(t("Listák kezelése", "Manage lists")) }
+            s.listNames.filter { it.isNotEmpty() }.forEach { name ->
+                OutlinedButton(onClick = { toLists(name) }, Modifier.fillMaxWidth()) {
+                    Text(name, Modifier.weight(1f))
+                    Text("${s.items.count { it.list == name }} ›")
+                }
+            }
+            FilledTonalButton(onClick = { toLists("") }, Modifier.fillMaxWidth().height(56.dp)) { Text(t("Listáim megnyitása", "Open my lists")) }
         }
-        Tile("🛒 " + listTitle(s.list), listHue) {
+        Tile("🛒 " + listTitle(""), listHue) {
             Text(if (open.isEmpty()) t("Üres", "Empty") else t("${open.size} tétel", "${open.size} items"), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
             if (known > 0) Text(approx(sum), style = MaterialTheme.typography.titleMedium)
             Button(onClick = toList, Modifier.fillMaxWidth().height(56.dp)) { Text(t("Lista megnyitása", "Open the list")) }
-            if (open.isNotEmpty()) ReadAloudButton(s.listItems)
+            if (open.isNotEmpty()) ReadAloudButton(shopping)
         }
         // A leggyakrabban vett dolgok; amíg nincs előzmény, néhány alapélelmiszer.
         val onList = open.map { fold(it.name) }.toSet()
@@ -93,7 +98,6 @@ internal fun HomeScreen(store: Store, toMeals: () -> Unit, toList: () -> Unit, t
         }
     }
     if (pantry) PantrySheet(store, toList) { pantry = false }
-    if (savedLists) ListsDialog(store, { savedLists = false }, toList)
     if (pastTrips) TripsDialog(store) { pastTrips = false }
 }
 

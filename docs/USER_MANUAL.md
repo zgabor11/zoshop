@@ -61,7 +61,7 @@ Home also offers **🔊 Read the list aloud** (the phone’s own voice), **Anyth
 | Tap a row | Into the basket, or back |
 | Swipe right | The same |
 | Swipe left | Delete, with **Undo** for a short time |
-| Pencil | Editor |
+| Quantity button | Editor |
 | Tap a card header | Fold or unfold |
 | Tap the coloured dot | Change the section colour |
 
@@ -77,7 +77,7 @@ Home also offers **🔊 Read the list aloud** (the phone’s own voice), **Anyth
 
 **⋮ menu:** *Past trips* (**Add again**), *Paste a list*, *Send plain list (Keep)*.
 
-The screen stays on while the List tab is open.
+The screen stays on while the Shop tab is open.
 
 <table>
 <tr><td align="center"><img src="images/en/bought.png" width="190" alt="Who bought it"><br><sub>Who bought it</sub></td><td align="center"><img src="images/en/trips.png" width="190" alt="Past trips"><br><sub>Past trips</sub></td><td align="center"><img src="images/en/dark-list.png" width="190" alt="Dark list"><br><sub>Dark list</sub></td></tr>
@@ -140,7 +140,7 @@ Cooking oil and fat are not counted (1 tbsp of oil is about 120 kcal).
 ### Dictating, saved lists, units
 Tap **🎤** and say everything at once: “two kilos potatoes milk and ten eggs” becomes three items. If something splits wrongly, say “and” between items.
 
-**Several lists:** pick one on Home (**My lists**) or at the top of the List tab. **Manage lists** (or List ⋮ → My lists): new list, save the current one under a new name, **add** another list’s items or **replace** the current one, delete. On the shared family list the others see list names and contents (an empty list appears once it has an item). Every family phone needs version 7.7 or later, otherwise the older app mixes the lists.
+**Two places in the bottom bar:** **Shop** holds the shopping list (you shop from it; fill it with **📋 Add from a list**), **My lists** holds the saved lists (e.g. Weekly, Monthly). Your family sees them.
 
 **Every family phone needs 7.9**: an older version can still tick off and finish a saved list. Items already on the Shopping list get a tick and are not doubled.
 
@@ -148,13 +148,15 @@ Tap **🎤** and say everything at once: “two kilos potatoes milk and ten eggs
 
 ![Saved list](images/en/saved.png)
 
-**Manage lists** shows the **Shopping list** on top (you shop from it) and the saved lists below. Tap a saved list: **Open and edit**, **Add into: Shopping list** (nothing is deleted), **Replace: Shopping list** (says what is deleted and asks for a second tap), **Rename**, **Copy**, **Delete contents** (the list stays) or delete. In **Past trips** you can give a trip a name and date (**Name, date**) or delete it. Loading leaves the saved list unchanged. Below: **+ New empty saved list** and **Save the shopping list**.
+In **My lists**, tap a list to edit it; **🛒 Add all to shopping** copies it. The **⋮** menu has: add, replace, **Rename**, **Copy**, **Delete contents**, delete. **+ New list** is at the bottom. In **Past trips** you can name, date or delete a trip.
+
+Typed without a quantity, a product gets its usual unit (milk 1 l, potatoes 1 kg, 10 eggs).
 
 ![My lists](images/en/lists.png)
 
 **✨ AI** (List tab): where things usually are, which kind to buy, substitutes. It needs your own Claude or ChatGPT key; it does not know a particular shop’s layout, so check its answers. You can ask by voice (**🎤**): the spoken question is sent at once, the answer is read aloud, and **🎤 Continue by voice** carries on the conversation. Closing the window forgets it.
 
-**Buttons on the list:** the **basket** button on the left (**↩** for items already in it: back to the list), **✕** deletes (with undo), pencil edits; the editor’s **✕** closes without changes. **🗑 Empty the list** deletes every item of the Shopping list after asking; for a saved list use **Manage lists → Delete contents**.
+**Buttons on the list:** the **basket** button on the left (**↩** for items already in it: back to the list), **✕** deletes (with undo), the quantity button (✎) edits; the editor’s **✕** closes without changes. **🗑 Empty the list** deletes every item of the Shopping list after asking; for a saved list use **My lists → ⋮ → Delete contents**.
 
 Items are alphabetical within each aisle.
 

@@ -73,10 +73,10 @@ class DocShotTest {
         rule.onNodeWithContentDescription(pencil).performClick(); shot(en, "edit") }
     private fun lists(en: Boolean) {
         show(en, 0) { s -> s.update { copyList(it, if (en) "Weekend" else "Hétvége") }; s.update { copyList(it, if (en) "Party" else "Buli") } }
-        tap(if (en) "Manage lists" else "Listák kezelése"); shot(en, "lists")
+        tap(if (en) "Open my lists" else "Listáim megnyitása"); shot(en, "lists")
     }
     private fun saved(en: Boolean) {
-        show(en, 2) { s -> s.update { copyList(it, if (en) "Weekly" else "Heti") }; s.update { it.copy(list = if (en) "Weekly" else "Heti") } }
+        show(en, 4) { s -> s.update { copyList(it, if (en) "Weekly" else "Heti") }; s.update { it.copy(list = if (en) "Weekly" else "Heti") } }
         shot(en, "saved")
     }
     private fun meals(en: Boolean) { show(en, 1); shot(en, "meals") }

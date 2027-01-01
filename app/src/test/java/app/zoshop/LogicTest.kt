@@ -6,6 +6,15 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class LogicTest {
+    @Test fun usualUnitsReplaceBarePieces() {
+        assertEquals("1 l Tej", withQuantity(parseLine("tej")!!).line())
+        assertEquals("1 kg Krumpli", withQuantity(parseLine("krumpli")!!).line())
+        assertEquals("10x Tojás", withQuantity(parseLine("tojás")!!).line())
+        assertEquals("2x Tej", withQuantity(parseLine("2 tej")!!).line())
+        assertEquals("1 l Tej", withUsualUnit(parseLine("1x Tej")!!).line())
+        assertEquals("3x Tej", withUsualUnit(parseLine("3x Tej")!!).line())
+    }
+
     @Test fun calendarKeepsTheLocalDay() {
         val zone = java.util.TimeZone.getTimeZone("Europe/Budapest")
         val night = 1_798_846_200_000L // 2027-01-02 00:30 helyi idő
