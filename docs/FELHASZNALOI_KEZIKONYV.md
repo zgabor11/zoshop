@@ -1,4 +1,4 @@
-# ZoShop – felhasználói kézikönyv (7.3)
+# ZoShop – felhasználói kézikönyv (7.9)
 
 [English](USER_MANUAL.md) · [Magyar](FELHASZNALOI_KEZIKONYV.md)
 
@@ -9,7 +9,7 @@
 4. [Bevásárlólista](#4-bevásárlólista)
 5. [Beírás és diktálás](#5-beírás-és-diktálás)
 6. [Heti ételek](#6-heti-ételek)
-7. [Étrend és mentes jelölés](#7-étrend-és-mentes-jelölés)
+7. [Étrend és mentes jelölés](#7-étrend-és-mentes-jelölés), [Listáim és a Bevásárlás](#listáim-és-a-bevásárlás)
 8. [Mi van itthon?](#8-mi-van-itthon)
 9. [AI tervező](#9-ai-tervező)
 10. [Családi megosztás](#10-családi-megosztás)
@@ -22,7 +22,7 @@
 ## 1. Telepítés és frissítés
 Android 10 vagy újabb kell. Töltsd le a [ZoShop.apk](https://github.com/zgabor11/zoshop/releases/latest/download/ZoShop.apk) fájlt, nyisd meg, és ha a telefon kéri, engedélyezd a telepítést ebből a forrásból.
 
-Induláskor az app megnézi, van-e új verzió. Ha van, **Frissítés** vagy **Később** közül választhatsz. A telepítést a telefon még egyszer jóváhagyatja veled, az adataid megmaradnak. Kézzel: **Beállítások → Frissítés → Frissítés keresése**.
+Induláskor az app megnézi, van-e új verzió. Ha van, **Frissítés**, **Böngészőben** vagy **Később** közül választhatsz. Az első alkalommal engedélyezned kell, hogy a ZoShop telepíthessen: az app odavisz, utána koppints újra a **Frissítés** gombra. A telepítést a telefon még egyszer jóváhagyatja veled, az adataid megmaradnak. Ha az appon belül nem sikerül, a **Böngészőben** gomb letölti a fájlt, és azt megnyitva telepítheted; az appot ne távolítsd el. Kézzel: **Beállítások → Frissítés → Frissítés keresése**.
 
 ## 2. Az első lépések
 Az app öt fülből áll: **Kezdőlap**, **Ételek**, **Bevásárlás**, **Listáim**, **Beállítások**.
@@ -34,10 +34,23 @@ Az app öt fülből áll: **Kezdőlap**, **Ételek**, **Bevásárlás**, **List�
 5. **Vásárlás kész.**
 
 ## 3. Kezdőlap
-<img src="images/hu/home.png" width="240" alt="Kezdőlap">
+<img src="images/hu/home-empty.png" width="240" alt="Üres lista"> <img src="images/hu/home.png" width="240" alt="Vár a bevásárlás"> <img src="images/hu/home-shopping.png" width="240" alt="Vásárlás közben">
 
-- **Felső kártya – a következő teendő:** üres bevásárlólistánál a heti lista egy gombbal betölthető; ha van rajta tétel, **Indulok vásárolni**; vásárlás közben a haladás és **Folytatom**.
-- **Kell még valami?:** gyakori tételek egy koppintással, vagy **🎤 Mondd, mi kell**.
+A felső kártya mindig a **következő teendőt** mutatja:
+
+| Helyzet | A kártya | Gomb |
+|---|---|---|
+| Üres a bevásárlólista | Készüljünk a bevásárláshoz | **Heti lista betöltése** (a „heti” nevű mentett lista, vagy az első), **Másik listából** |
+| Van rajta tétel | Vár a bevásárlás, darabszám és becsült ár | **Indulok vásárolni** |
+| Vásárlás közben | Hány tétel van a kosárban, haladássáv | **Folytatom** |
+
+Ha van mit venni, a **🔊 Lista felolvasása** is itt van (a telefon saját hangján).
+
+Alatta:
+
+- **Kell még valami?:** a gyakran vett tételek egy koppintással a listára kerülnek. A **🎤 Mondd, mi kell** gombbal bemondhatod őket; az app kiírja, mit értett.
+- **Mai ötlet:** naponta más étel; **Ezt főzzük** vagy **Másikat**.
+- **Korábbi vásárlások:** az utolsó vásárlás, és a régebbiek az **Újra a listára** gombbal.
 - **Ételek a családnak:** a kijelölt ételek, és ételötlet az itthoniakból.
 - **Próbáld ki:** a **Minta betöltése** listát, heti ételeket, itthoni alapanyagokat és egy korábbi vásárlást tölt be. A **Minta törlése** csak ezeket veszi ki, a saját tételeid maradnak.
 - **Család:** a létszám és az étrend, egy gombbal a Beállításokhoz.
@@ -45,10 +58,6 @@ Az app öt fülből áll: **Kezdőlap**, **Ételek**, **Bevásárlás**, **List�
 <table>
 <tr><td align="center"><img src="images/hu/dark-home.png" width="190" alt="Sötét kezdőlap"><br><sub>Sötét kezdőlap</sub></td></tr>
 </table>
-
-A Kezdőlapon van még **🔊 Lista felolvasása** (a telefon saját hangján), **Kell még valami?** (gyakori tételek egy koppintással) és **Mai ötlet** (naponta más étel).
-
-A **Korábbi vásárlások** kártya a Kezdőlapon mutatja az utolsó vásárlást, és megnyitja a régebbieket az **Újra a listára** gombbal.
 
 ## 4. Bevásárlólista
 <img src="images/hu/list.png" width="240" alt="Bevásárlólista"> <img src="images/hu/edit.png" width="240" alt="Tétel szerkesztése">
@@ -148,32 +157,46 @@ A **Részletek** alján ott az **Elkészítés**; a **Leírás átírása** gomb
 
 A recept a saját receptjei között jelenik meg, és a **saját** bevásárlólistáját készítheti el belőle. A listád, a beállításaid és a családi közös lista nem megy át. Akinek nincs ZoShopja, vagy már elment, annak **Küldés üzenetben**: olvasható receptet kap hozzávalókkal, elkészítéssel és a letöltési linkkel. Azonos nevű receptet nem ír felül.
 
-### Diktálás egyben, mentett listák, egységek
+## Listáim és a Bevásárlás
+Az alsó sávban két külön hely van:
+
+- **Bevásárlás:** a bevásárlólista, ebből vásárolsz. A **📋 Hozzáadás listából** gombbal töltheted egy mentett listából, az **✨ AI** gombbal kérdezhetsz.
+- **Listáim:** a mentett listák (pl. Heti, Havi, Buli). Ezek sablonok: a vásárlás nem módosítja őket. A család is látja őket.
+
+<img src="images/hu/lists.png" width="240" alt="Listáim"> <img src="images/hu/saved.png" width="240" alt="Mentett lista szerkesztése">
+
+- Egy listára koppintva szerkeszted; a bal felső nyíllal térsz vissza.
+- **🛒 Mindet a bevásárlásba:** átmásolja a tételeket. Ami már a bevásárlólistán van, pipát kap, és nem duplázódik.
+- A szerkesztőben a sor **+** gombja egy tételt másol át.
+- **⋮** menü: megnyitás, hozzáadás, a bevásárlólista lecserélése, **Átnevezés**, **Másolás**, **Tartalom törlése**, törlés.
+- **+ Új lista** és **A bevásárlólista mentése listaként** alul van.
+
+A család **minden telefonja legyen 7.9**: a régebbi verzió még kipipálhat és lezárhat egy mentett listán.
+
+### Diktálás és mértékegységek
 **🎤** után sorold fel az egészet: „két kiló krumpli tej és tíz tojás” három tétel lesz. Ha valamit rosszul bont, mondj közé „és”-t.
 
-**Két külön hely alul:** a **Bevásárlás** fülön a bevásárlólista van (ebből vásárolsz, **📋 Hozzáadás listából** gombbal tölthető), a **Listáim** fülön a mentett listák (pl. Heti, Havi). A család is látja őket.
+Mennyiség nélkül beírva a termék a szokásos egységét kapja (tej 1 l, krumpli 1 kg, tojás 10 db), a többi 1 db. A tétel mennyiség gombján (✎) bármikor átírhatod: db, kg, dkg, g, l, dl, ml, csomag, doboz, üveg.
 
-A család **minden telefonja legyen 7.9**: a régebbi verzió még kipipálhat és lezárhat egy mentett listán. Ami már a Bevásárlólistán van, pipát kap, és nem duplázódik.
+### AI segítség a listánál
+**✨ AI:** mi hol szokott lenni, milyen típust vegyél, mivel helyettesíthető. A saját Claude- vagy ChatGPT-kulcsod kell hozzá; egy konkrét bolt elrendezését nem ismeri, a válaszát ellenőrizd. Szóban is kérdezhetsz (**🎤**): a kimondott kérdés azonnal elmegy, a választ az app felolvassa, és **🎤 Folytatom szóban** gombbal tovább beszélgethetsz. Az ablak bezárásával a beszélgetés törlődik.
 
-**Mentett listák:** a névvel ellátott listák (pl. Heti) sablonok. A vásárlás nem módosítja őket: a sor **+** gombjával vagy a **Mindet a Bevásárlólistára** gombbal másolsz belőlük, és a **Bevásárlólistából** vásárolsz. Az ételekből és a javaslatokból felvett tételek is oda kerülnek.
+### Gombok a listán, márka és típus
+- Bal oldalon a **kosár** gomb (a kosárban lévőnél **↩**: vissza a listára).
+- Jobb oldalon a mennyiség gombja (✎): szerkesztés. Mellette **✕**: törlés, visszavonható.
+- **🗑 Lista ürítése** a bevásárlólista minden tételét törli, rákérdezés után; mentett listán a **Listáim → ⋮ → Tartalom törlése** való erre.
+- A szerkesztőben külön mező a **márka** (pl. „Szentkirályi”) és a **típus/kiszerelés** (pl. „szénsavmentes, 1,5 l”).
+- A polcsorokon belül a tételek névsorban állnak.
 
-A **Listáim** fülön egy listára koppintva szerkesztheted; a **🛒 Mindet a bevásárlásba** gomb átmásolja. A **⋮** menüben: hozzáadás, lecserélés, **Átnevezés**, **Másolás**, **Tartalom törlése**, törlés. A **+ Új lista** alul van. A **Korábbi vásárlásoknál** nevet és dátumot adhatsz egy vásárlásnak, vagy törölheted.
+### Elkészítés és recept átadása
+A **Részletek** alján ott az **Elkészítés**; a **Leírás átírása** gombbal a sajátodat írhatod be, saját receptnél pedig már felvételkor megadhatod.
 
-Mennyiség nélkül beírva a termék a szokásos egységét kapja (tej 1 l, krumpli 1 kg, tojás 10 db).
+**📤 Recept átadása vendégnek:**
+1. A vendég telepíti a ZoShopot (Android): https://github.com/zgabor11/zoshop/releases/latest → `ZoShop.apk`.
+2. Nálad: az étel **Részletek** lapján **Recept átadása (QR-kód)**.
+3. A vendég: **Ételek → 📷 Recept beolvasása → Hozzáadás a receptjeimhez**.
 
-![Mentett lista](images/hu/saved.png)
-
-![Listáim](images/hu/lists.png)
-
-**✨ AI** (Lista fül): mi hol szokott lenni, milyen típust vegyél, mivel helyettesíthető. A saját Claude- vagy ChatGPT-kulcsod kell hozzá; egy konkrét bolt elrendezését nem ismeri, a válaszát ellenőrizd. Szóban is kérdezhetsz (**🎤**): a kimondott kérdés azonnal elmegy, a választ az app felolvassa, és **🎤 Folytatom szóban** gombbal tovább beszélgethetsz. Az ablak bezárásával a beszélgetés törlődik.
-
-**Gombok a listán:** a bal oldali **kosár** gomb (a kosárban lévőnél **↩**: vissza a listára), **✕** törlés (visszavonható), a mennyiség gombja (✎): szerkesztés; a szerkesztő **✕** gombja módosítás nélkül zár be. **🗑 Lista ürítése** a Bevásárlólista minden tételét törli, rákérdezés után; mentett listán a **Listáim → ⋮ → Tartalom törlése** való erre.
-
-A polcsorokon belül a tételek névsorban állnak.
-
-**Márka és típus:** a ceruzánál két külön mező, pl. márka „Szentkirályi”, típus/kiszerelés „szénsavmentes, 1,5 l”.
-
-**Mértékegység:** a tétel ceruzájánál válassz: db, kg, dkg, g, l, dl, ml, csomag, doboz, üveg.
+A recept a saját receptjei között jelenik meg, és a **saját** bevásárlólistáját készítheti el belőle. A listád, a beállításaid és a családi közös lista nem megy át. Akinek nincs ZoShopja, vagy már elment, annak **Küldés üzenetben**: olvasható receptet kap hozzávalókkal, elkészítéssel és a letöltési linkkel. Azonos nevű receptet nem ír felül.
 
 ## 8. Mi van itthon?
 <img src="images/hu/pantry.png" width="240" alt="Mi van itthon">
@@ -191,12 +214,12 @@ A Kezdőlapon vagy az Ételek fülön: **Mit főzzek abból, ami itthon van?** P
 3. **Kérem a listát.** Ez akár pár percig is tarthat; a telefon elforgatása nem szakítja meg.
 4. A lista ellenőrzésre megjelenik; a **Hozzáadás** teszi a listára.
 
-**Kulcs nélkül:** **Küldés appnak**, majd a kapott választ a Lista fülön **⋮ → Lista beillesztése**.
+**Kulcs nélkül:** **Küldés appnak**, majd a kapott választ a Bevásárlás fülön **⋮ → Lista beillesztése**.
 
 **Mit kap a szolgáltató?** A létszámot, az étrendet, a válogatósságot, a kijelölt ételeket, az itthon lévő alapanyagokat és a kérésedet. A hívás a saját kulcsod számlájára megy.
 
 ## 10. Családi megosztás
-**Küldés:** Lista fül → megosztás ikon → válassz üzenetküldőt.
+**Küldés:** Bevásárlás fül → megosztás ikon → válassz üzenetküldőt.
 **Fogadás:** a másik telefonon oszd meg az üzenetet a ZoShoppal, vagy másold ki az egész üzenetet, és **⋮ → Lista beillesztése**. Ezután **Összefésülés**.
 
 - Tételenként az újabb változat marad; a pipa is átmegy.
@@ -225,7 +248,7 @@ A család egy közös listát lát: ha valaki kipipál egy tételt, a többiekn�
 **Csatlakozás a többieknek:** a meghívó üzenetet oszd meg a ZoShoppal (vagy **⋮ → Lista beillesztése**), írd be a neved, **Csatlakozás**. Fiók nem kell.
 
 - A meghívó a lista titkos kulcsa: csak családtagnak küldd el. Aki megkapta, látja és módosíthatja a listát. Ha illetéktelenhez került, indíts új listát.
-- Közös a bevásárlólista (tételek, mennyiségek, pipák, törlések), valamint a termékekhez megadott **márka és kis fotó** (a ceruza ikonnál), akkor is, ha a termék épp nincs a listán. A receptek, korábbi vásárlások és beállítások a telefonon maradnak.
+- Közös a bevásárlólista (tételek, mennyiségek, pipák, törlések), valamint a termékekhez megadott **márka és kis fotó** (a mennyiség gombjánál), akkor is, ha a termék épp nincs a listán. A receptek, korábbi vásárlások és beállítások a telefonon maradnak.
 - Ha ugyanannak a terméknek a márkáját vagy fotóját többen módosítják, az utolsó marad.
 - A tételek titkosítva mennek fel; a Google a tartalmukat nem látja.
 - A **Vásárlás kész** a kosár tételeit mindenkinél leveszi a listáról.
@@ -246,7 +269,7 @@ A család egy közös listát lát: ha valaki kipipál egy tételt, a többiekn�
 Nyomj hosszan a kezdőképernyőn → **Widgetek** → **ZoShop**. A widget a még meg nem vett tételeket mutatja. Tételre koppintva kipipálja, a címre koppintva megnyitja az appot.
 
 ## 13. Beállítások
-<img src="images/hu/settings.png" width="240" alt="Beállítások"> <img src="images/hu/help.png" width="240" alt="Súgó">
+<img src="images/hu/settings.png" width="240" alt="Beállítások"> <img src="images/hu/help.png" width="240" alt="Súgó"> <img src="images/hu/help-lists.png" width="240" alt="Súgó: Listáim">
 
 - **Súgó:** témakörönként nyitható leírás az appban.
 - **Család:** felnőttek és gyerekek száma.
@@ -270,6 +293,7 @@ Nyomj hosszan a kezdőképernyőn → **Widgetek** → **ZoShop**. A widget a m�
 | „Nem sikerült elérni a szolgáltatót” | Ellenőrizd az internetet |
 | „A családi kód sérült vagy hiányos” | Kérd újra, vagy küldjétek e-mailben |
 | Nem ajánl frissítést | Beállítások → Frissítés → Frissítés keresése |
+| A frissítés nem települ | A frissítés ablakában **Böngészőben**, majd nyisd meg a letöltött fájlt. Ne távolítsd el az appot, mert az adatok elvesznek |
 
 ## 15. Adataid
 Az appnak nincs saját szervere, fiókja, reklámja és követése. Ha bekapcsolod a közös listát, a tételek titkosítva a család saját Firebase projektjébe kerülnek. Az adatok a telefonon vannak; ha az Android biztonsági mentése be van kapcsolva, a lista és a beállítások abba is bekerülhetnek. Az API-kulcs titkosítva, a biztonsági mentésekből kihagyva tárolódik. Az app törlése az adatokat is törli, ezért előtte ments fájlba.

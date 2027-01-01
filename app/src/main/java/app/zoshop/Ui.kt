@@ -40,6 +40,7 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -82,6 +83,8 @@ fun App(store: Store, shared: String?, sharedDone: () -> Unit, keepScreenOn: (Bo
         if (store.state.list != list) store.update { it.copy(list = list) }
         tab = to
     }
+    // Újraindítás után se maradjon kiválasztva egy mentett lista, ha nem azt szerkesztjük.
+    LaunchedEffect(Unit) { if (tab != 4 && store.state.list.isNotEmpty()) store.update { it.copy(list = "") } }
     val editing = tab == 4 && store.state.list.isNotEmpty()
     BackHandler(enabled = editing) { go(4) }
     Scaffold(
@@ -426,7 +429,7 @@ private fun ItemRow(item: Item, product: Product?, diets: Set<Diet>, toggle: () 
             if (item.done && item.by.isNotEmpty()) Text("✓ ${shown(item.by)} · ${clock(item.updated)}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
             val wanted = listOf(product?.brand.orEmpty(), product?.type.orEmpty()).filter { it.isNotEmpty() }.joinToString(" · ")
             if (wanted.isNotEmpty()) Text(wanted, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.tertiary)
-            // A sorban csak a lényeg: mentes figyelmeztetés vagy tesztgyőztes; a teljes tanács a szerkesztőben.
+            // A sorban csak a mentes figyelmeztetés; a tesztgyőztes márka és a teljes tanács a szerkesztőben.
             val tip = if (item.done) null else tipFor(item.name, diets)
             val hint = tip?.warning
             if (hint != null) Text(hint, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
@@ -442,7 +445,7 @@ private fun ItemRow(item: Item, product: Product?, diets: Set<Diet>, toggle: () 
         // A mennyiségre koppintva szerkeszthető; a törlés tőle külön, a sor szélén.
         Box(
             Modifier.padding(start = 6.dp).heightIn(min = 44.dp).clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.secondaryContainer)
-                .clickable(role = Role.Button, onClick = edit).semantics { contentDescription = t("${shown(item.name)} módosítása", "Edit ${shown(item.name)}") }
+                .clickable(role = Role.Button, onClick = edit).semantics { contentDescription = t("${shown(item.name)} módosítása", "Edit ${shown(item.name)}"); stateDescription = item.shownQty }
                 .padding(horizontal = 10.dp),
             contentAlignment = Alignment.Center,
         ) { Text("${item.shownQty} ✎", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSecondaryContainer) }
@@ -479,7 +482,8 @@ private fun AddBar(store: Store) {
                 suggestions.forEach { s -> SuggestionChip(onClick = { add(s); text = "" }, label = { Text("+ ${shown(s)}") }) }
             }
             @OptIn(ExperimentalLayoutApi::class)
-            if (typing) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            // A kiválasztott név látható marad, különben észrevétlenül kerülne a következő tételekre.
+            if (typing || tag.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 tags.forEach { w -> FilterChip(selected = tag == w, onClick = { tag = w }, label = { Text(shown(w).ifEmpty { t("Közös", "Shared") }) }) }
             }
             Row(verticalAlignment = Alignment.CenterVertically) {

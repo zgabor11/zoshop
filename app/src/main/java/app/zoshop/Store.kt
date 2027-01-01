@@ -110,7 +110,11 @@ class Store(context: Context) {
         // Egyszer: a korábban mindenre ráírt „1 db” helyett a termék szokásos egysége.
         val done = File(context.filesDir, "egysegek-1")
         if (!done.exists()) {
-            if (state.items.isNotEmpty()) update { s -> s.copy(items = s.items.map(::withUsualUnit)) }
+            // Időbélyeg nélkül mentünk: a frissítés nem írhatja felül, amit közben a családban módosítottak.
+            if (state.items.isNotEmpty()) {
+                state = state.copy(items = state.items.map(::withUsualUnit))
+                save(state)
+            }
             done.createNewFile()
         }
     }

@@ -119,7 +119,7 @@ fun familyMessage(s: State, now: Long = System.currentTimeMillis()): String {
         .put("products", products(s.products.filterKeys { k -> s.items.any { fold(it.name) == k } }, false))
     val bytes = java.io.ByteArrayOutputStream()
     GZIPOutputStream(bytes).use { it.write(json.toString().toByteArray()) }
-    return t("Bevásárlólista", "Shopping list") + ":\n${export(s.listItems, false)}\n\n" + t("Oszd meg ezt az üzenetet a ZoShoppal:", "Share this message to ZoShop:") + "\n" +
+    return listTitle(s.list) + ":\n${export(s.listItems, false)}\n\n" + t("Oszd meg ezt az üzenetet a ZoShoppal:", "Share this message to ZoShop:") + "\n" +
         FAMILY_PREFIX + Base64.getEncoder().encodeToString(bytes.toByteArray())
 }
 

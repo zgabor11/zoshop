@@ -228,7 +228,7 @@ private fun ListActions(store: Store, name: String, close: () -> Unit, done: () 
                 if (incoming.isNotEmpty()) Text(names(incoming), style = MaterialTheme.typography.bodySmall)
                 action("open", t("Megnyitás, szerkesztés", "Open and edit"), t("Megnézheted és átírhatod a mentett listát.", "See and change the saved list."), false) { it.copy(list = name) }
                 if (incoming.isNotEmpty()) {
-                    action("add", t("Hozzáadom ide: $current", "Add into $current"), t("$other → $current: ${incoming.size} tétel kerül hozzá, semmi nem törlődik.", "$other → $current: ${incoming.size} items are added, nothing is deleted."), false) { loadList(it.copy(list = ""), name, false) }
+                    action("add", t("Hozzáadom ide: $current", "Add into $current"), t("$other → $current: ami még nincs rajta, hozzákerül; semmi nem törlődik.", "$other → $current: whatever is missing is added, nothing is deleted."), false) { toShopping(it, incoming).copy(list = "") }
                         action("replace", t("Lecserélem: $current", "Replace $current"),
                             t("$current új tartalma: $other. ", "$current gets the items of $other. ") +
                                 if (lost.isEmpty()) t("Nem törlődik semmi.", "Nothing is deleted.") else t("Törlődik ${lost.size} tétel (a családnál is): ${names(lost)}", "${lost.size} items are deleted (for family too): ${names(lost)}"),

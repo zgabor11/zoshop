@@ -39,7 +39,14 @@ internal fun HomeScreen(store: Store, toMeals: () -> Unit, toList: () -> Unit, t
     var pastTrips by rememberSaveable { mutableStateOf(false) }
     val context = LocalContext.current
     val speech = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
-        r.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()?.let { said -> store.add(splitDictation(said).mapNotNull { parseLine(it) }) }
+        r.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()?.let { said ->
+            val heard = splitDictation(said).mapNotNull { parseLine(it) }
+            if (heard.isNotEmpty()) {
+                store.add(heard)
+                // Látszódjon, mit értett a felismerő.
+                Toast.makeText(context, t("Felírva: ", "Added: ") + heard.joinToString(", ") { shown(it.name) }, Toast.LENGTH_LONG).show()
+            }
+        }
     }
     val shopping = s.items.filter { it.list.isEmpty() }
     val open = shopping.filter { !it.done }

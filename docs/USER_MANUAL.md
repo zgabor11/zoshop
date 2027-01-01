@@ -1,4 +1,4 @@
-# ZoShop – user manual (7.3)
+# ZoShop – user manual (7.9)
 
 [English](USER_MANUAL.md) · [Magyar](FELHASZNALOI_KEZIKONYV.md)
 
@@ -9,7 +9,7 @@
 4. [Shopping list](#4-shopping-list)
 5. [Typing and dictation](#5-typing-and-dictation)
 6. [Weekly meals](#6-weekly-meals)
-7. [Diets and free-from labels](#7-diets-and-free-from-labels)
+7. [Diets and free-from labels](#7-diets-and-free-from-labels), [My lists and Shop](#my-lists-and-shop)
 8. [What do you have?](#8-what-do-you-have)
 9. [AI planner](#9-ai-planner)
 10. [Family sharing](#10-family-sharing)
@@ -24,7 +24,7 @@ To switch language: **Beállítások / Settings → Nyelv / Language**.
 ## 1. Install and update
 You need Android 10 or newer. Download [ZoShop.apk](https://github.com/zgabor11/zoshop/releases/latest/download/ZoShop.apk), open it and, if asked, allow installs from that source.
 
-At start the app checks for a new version and offers **Update** or **Later**. Your phone asks you to approve the install, and your data is kept. Manually: **Settings → Updates → Check for updates**.
+At start the app checks for a new version and offers **Update**, **In browser** or **Later**. The first time you need to allow ZoShop to install apps: it takes you there, then tap **Update** again. Your phone asks you to approve the install, and your data is kept. If it fails inside the app, **In browser** downloads the file and you open it to install; do not uninstall the app. Manually: **Settings → Updates → Check for updates**.
 
 ## 2. First steps
 There are five tabs: **Home**, **Meals**, **Shop**, **My lists**, **Settings**.
@@ -36,21 +36,30 @@ There are five tabs: **Home**, **Meals**, **Shop**, **My lists**, **Settings**.
 5. **Finish trip.**
 
 ## 3. Home
-<img src="images/en/home.png" width="240" alt="Home">
+<img src="images/en/home-empty.png" width="240" alt="Empty list"> <img src="images/en/home.png" width="240" alt="Shopping is waiting"> <img src="images/en/home-shopping.png" width="240" alt="While shopping">
 
-- **Top card – what to do next:** with an empty shopping list, load your weekly list with one button; with items on it, **Start shopping**; while shopping, the progress and **Continue**.
-- **Anything else?:** frequent items with one tap, or **🎤 Say what you need**.
+The top card always shows **what to do next**:
+
+| Situation | The card | Button |
+|---|---|---|
+| Shopping list empty | Let’s get ready to shop | **Load** your weekly list (the saved list named “weekly”, or the first one), **From another list** |
+| Items on it | Shopping is waiting, count and estimated price | **Start shopping** |
+| While shopping | How many are in the basket, progress bar | **Continue** |
+
+When there is something to buy, **🔊 Read the list aloud** is here too (the phone’s own voice).
+
+Below it:
+
+- **Anything else?:** frequent items with one tap. With **🎤 Say what you need** you can dictate them; the app shows what it heard.
+- **Idea for today:** a different meal each day; **Let’s cook it** or **Another**.
+- **Past trips:** the last trip, and the earlier ones with **Add again**.
 - **Family meals:** picked meals, and ideas from what you have.
-- **Try it out:** **Load sample** adds a list, this week's meals, pantry items and a past trip. **Remove sample** takes out only those; your own items stay.
+- **Try it out:** **Load sample** adds a list, this week’s meals, pantry items and a past trip. **Remove sample** takes out only those; your own items stay.
 - **Family:** headcount and diet, with a shortcut to Settings.
 
 <table>
 <tr><td align="center"><img src="images/en/dark-home.png" width="190" alt="Dark home"><br><sub>Dark home</sub></td></tr>
 </table>
-
-Home also offers **🔊 Read the list aloud** (the phone’s own voice), **Anything else?** (frequent items, one tap to add) and **Idea for today** (a different meal each day).
-
-**Past trips** is a card on Home: it shows the last trip, and opens the earlier ones with **Add again**.
 
 ## 4. Shopping list
 <img src="images/en/list.png" width="240" alt="Shopping list"> <img src="images/en/edit.png" width="240" alt="Editing an item">
@@ -138,32 +147,36 @@ Cooking oil and fat are not counted (1 tbsp of oil is about 120 kcal).
 <tr><td align="center"><img src="images/en/diet.png" width="190" alt="Diet"><br><sub>Diet</sub></td></tr>
 </table>
 
-### Dictating, saved lists, units
+## My lists and Shop
+The bottom bar has two separate places:
+
+- **Shop:** the shopping list; you shop from it. Fill it with **📋 Add from a list**, ask questions with **✨ AI**.
+- **My lists:** saved lists (e.g. Weekly, Monthly, Party). They are templates: shopping never changes them. Your family sees them.
+
+<img src="images/en/lists.png" width="240" alt="My lists"> <img src="images/en/saved.png" width="240" alt="Editing a saved list">
+
+- Tap a list to edit it; the arrow at the top takes you back.
+- **🛒 Add all to shopping** copies the items. What is already on the shopping list gets a tick and is not doubled.
+- In the editor a row’s **+** copies one item.
+- **⋮** menu: open, add, replace the shopping list, **Rename**, **Copy**, **Delete contents**, delete.
+- **+ New list** and **Save the shopping list as a list** are at the bottom.
+
+**Every family phone needs 7.9:** an older version can still tick off and finish a saved list.
+
+### Dictation and units
 Tap **🎤** and say everything at once: “two kilos potatoes milk and ten eggs” becomes three items. If something splits wrongly, say “and” between items.
 
-**Two places in the bottom bar:** **Shop** holds the shopping list (you shop from it; fill it with **📋 Add from a list**), **My lists** holds the saved lists (e.g. Weekly, Monthly). Your family sees them.
+Typed without a quantity, a product gets its usual unit (milk 1 l, potatoes 1 kg, 10 eggs), anything else one piece. Change it any time with the quantity button (✎): pcs, kg, dkg, g, l, dl, ml, pack, box or bottle.
 
-**Every family phone needs 7.9**: an older version can still tick off and finish a saved list. Items already on the Shopping list get a tick and are not doubled.
+### AI help on the list
+**✨ AI:** where things usually are, which kind to buy, substitutes. It needs your own Claude or ChatGPT key; it does not know a particular shop’s layout, so check its answers. You can ask by voice (**🎤**): the spoken question is sent at once, the answer is read aloud, and **🎤 Continue by voice** carries on. Closing the window forgets it.
 
-**Saved lists:** named lists (e.g. Weekly) are templates. Shopping never changes them: copy from them with the row's **+** button or **Add all to the shopping list**, and shop from the **Shopping list**. Items added from meals and suggestions go there too.
-
-![Saved list](images/en/saved.png)
-
-In **My lists**, tap a list to edit it; **🛒 Add all to shopping** copies it. The **⋮** menu has: add, replace, **Rename**, **Copy**, **Delete contents**, delete. **+ New list** is at the bottom. In **Past trips** you can name, date or delete a trip.
-
-Typed without a quantity, a product gets its usual unit (milk 1 l, potatoes 1 kg, 10 eggs).
-
-![My lists](images/en/lists.png)
-
-**✨ AI** (List tab): where things usually are, which kind to buy, substitutes. It needs your own Claude or ChatGPT key; it does not know a particular shop’s layout, so check its answers. You can ask by voice (**🎤**): the spoken question is sent at once, the answer is read aloud, and **🎤 Continue by voice** carries on the conversation. Closing the window forgets it.
-
-**Buttons on the list:** the **basket** button on the left (**↩** for items already in it: back to the list), **✕** deletes (with undo), the quantity button (✎) edits; the editor’s **✕** closes without changes. **🗑 Empty the list** deletes every item of the Shopping list after asking; for a saved list use **My lists → ⋮ → Delete contents**.
-
-Items are alphabetical within each aisle.
-
-**Brand and type:** two separate fields under the pencil, e.g. brand “Szentkirályi”, type/size “still, 1.5 l”.
-
-**Units:** tap an item’s pencil and pick pcs, kg, dkg, g, l, dl, ml, pack, box or bottle.
+### Buttons on the list, brand and type
+- On the left the **basket** button (**↩** for items already in it: back to the list).
+- On the right the quantity button (✎) edits; next to it **✕** deletes, with undo.
+- **🗑 Empty the list** deletes every item of the shopping list after asking; for a saved list use **My lists → ⋮ → Delete contents**.
+- The editor has separate fields for **brand** (e.g. “Szentkirályi”) and **type/size** (e.g. “still, 1.5 l”).
+- Items are alphabetical within each aisle.
 
 ### Instructions and passing a recipe on
 At the bottom of **Details** is **How to make it**; **Edit instructions** writes your own, and an own recipe can have them from the start.
@@ -196,7 +209,7 @@ On Home or Meals: **What can I cook from what I have?** Tick your ingredients. *
 **What the provider receives:** headcount, diet, picky eating notes, picked meals, always-at-home items and your wishes. The call is billed to your key.
 
 ## 10. Family sharing
-**Send:** List tab → share icon → pick a messenger.
+**Send:** Shop tab → share icon → pick a messenger.
 **Receive:** share the message to ZoShop on the other phone, or copy the whole message and use **⋮ → Paste a list**, then **Merge**.
 
 - The newer version of each item wins; ticks carry over.
@@ -225,7 +238,7 @@ The family sees one list: when someone ticks an item, it moves to the basket for
 **Joining, for the others:** share the invite message to ZoShop (or use **⋮ → Paste a list**), type your name, **Join**. No account needed.
 
 - The invite is the secret key of the list: send it to family only. Whoever has it can read and change the list. If it leaked, start a new list.
-- The shopping list is shared (items, quantities, ticks, deletions), and so are the **brand and small photo** you set for a product (pencil icon), even when the product is not on the list. Recipes, past trips and settings stay on the phone.
+- The shopping list is shared (items, quantities, ticks, deletions), and so are the **brand and small photo** you set for a product (quantity button), even when the product is not on the list. Recipes, past trips and settings stay on the phone.
 - If several people change the brand or photo of the same product, the last change wins.
 - Items are encrypted before upload; Google cannot read them.
 - **Finish trip** removes the basket items for everyone.
@@ -246,7 +259,7 @@ The family sees one list: when someone ticks an item, it moves to the basket for
 Long-press the home screen → **Widgets** → **ZoShop**. It shows what is still to buy. Tap an item to tick it, tap the title to open the app.
 
 ## 13. Settings
-<img src="images/en/settings.png" width="240" alt="Settings"> <img src="images/en/help.png" width="240" alt="Help">
+<img src="images/en/settings.png" width="240" alt="Settings"> <img src="images/en/help.png" width="240" alt="Help"> <img src="images/en/help-lists.png" width="240" alt="Help: My lists">
 
 - **Help:** topics that open one at a time.
 - **Family:** adults and children.
@@ -269,6 +282,7 @@ Long-press the home screen → **Widgets** → **ZoShop**. It shows what is stil
 | “Could not reach the provider” | Check your connection |
 | “The family code is damaged” | Ask for it again, or send it by e-mail |
 | No update offered | Settings → Updates → Check for updates |
+| The update does not install | In the update window tap **In browser**, then open the downloaded file. Do not uninstall the app: its data would be lost |
 
 ## 15. Your data
 The app has no server of its own, no account, ads or tracking. If you turn on the shared list, items are stored encrypted in your family’s own Firebase project. Data lives on the phone; if Android backup is on, the list and settings may be included in it. API keys are stored encrypted and left out of backups. Uninstalling deletes the data, so back up to a file first.

@@ -66,6 +66,14 @@ class DocShotTest {
     private fun tap(text: String) = rule.onAllNodesWithText(text).onFirst().performClick()
 
     private fun home(en: Boolean) { show(en, 0); shot(en, "home") }
+    private fun homeShopping(en: Boolean) { show(en, 0) { s -> s.update { st -> st.copy(items = st.items.mapIndexed { i, x -> x.copy(done = i < 3) }) } }; shot(en, "home-shopping") }
+    private fun homeEmpty(en: Boolean) {
+        show(en, 0) { s -> s.update { copyList(it, if (en) "Weekly" else "Heti") }; s.update { st -> st.copy(items = st.items.filter { it.list.isNotEmpty() }, list = "") } }
+        shot(en, "home-empty")
+    }
+    private fun helpLists(en: Boolean) { show(en, 3); rule.onNodeWithText(if (en) "Help" else "Súgó").performScrollTo().performClick()
+        rule.onNodeWithText(if (en) "▸ My lists (saved lists)" else "▸ Listáim (mentett listák)").performScrollTo().performClick()
+        rule.onNodeWithText(if (en) "▾ My lists (saved lists)" else "▾ Listáim (mentett listák)").performScrollTo(); shot(en, "help-lists") }
     private fun list(en: Boolean) { show(en, 2); shot(en, "list") }
     private fun edit(en: Boolean) { show(en, 2)
         val pencil = if (en) "Edit Milk" else "Tej módosítása"
@@ -176,6 +184,12 @@ class DocShotTest {
     }
     @Test fun huQr() = qr(false)
     @Test fun enQr() = qr(true)
+    @Test fun huHomeEmpty() = homeEmpty(false)
+    @Test fun enHomeEmpty() = homeEmpty(true)
+    @Test fun huHomeShopping() = homeShopping(false)
+    @Test fun enHomeShopping() = homeShopping(true)
+    @Test fun huHelpLists() = helpLists(false)
+    @Test fun enHelpLists() = helpLists(true)
     @Test fun huLists() = lists(false)
     @Test fun enLists() = lists(true)
     @Test fun huSaved() = saved(false)

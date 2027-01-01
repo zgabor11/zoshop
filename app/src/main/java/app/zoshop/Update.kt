@@ -5,7 +5,10 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageInstaller
+import android.net.Uri
+import android.provider.Settings
 import android.widget.Toast
+import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
@@ -92,8 +95,21 @@ class InstallReceiver : BroadcastReceiver() {
                 context.startActivity(confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             }
             PackageInstaller.STATUS_SUCCESS, PackageInstaller.STATUS_FAILURE_ABORTED -> {}
-            else -> Toast.makeText(context, t("A frissítés telepítése nem sikerült.", "The update could not be installed."), Toast.LENGTH_LONG).show()
+            else -> {
+                // A rendszer indoka látszódjon, különben nem derül ki, miért akadt el.
+                val why = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE).orEmpty()
+                Toast.makeText(context, t("A frissítés telepítése nem sikerült. Próbáld a „Böngészőben” gombbal. ", "The update could not be installed. Try the “In browser” button. ") + why, Toast.LENGTH_LONG).show()
+            }
         }
+    }
+}
+
+/** A böngésző letölti a fájlt; ez akkor is működik, ha az alkalmazáson belüli telepítést a telefon letiltja. */
+private fun openOutside(context: Context, intent: Intent) {
+    try {
+        context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    } catch (e: android.content.ActivityNotFoundException) {
+        Toast.makeText(context, t("Ezt a telefon nem tudja megnyitni.", "This phone cannot open that."), Toast.LENGTH_LONG).show()
     }
 }
 
@@ -105,6 +121,8 @@ fun UpdatePrompt(manual: Boolean) {
     var release by remember { mutableStateOf<Release?>(null) }
     var status by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
+    // Az első frissítés előtt a telefonon engedélyezni kell, hogy a ZoShop telepíthessen.
+    var permissionNeeded by remember { mutableStateOf(false) }
     fun check() = scope.launch {
         status = ""
         try {
@@ -126,15 +144,29 @@ fun UpdatePrompt(manual: Boolean) {
         AlertDialog(
             onDismissRequest = { if (!busy) release = null },
             title = { Text(t("Új verzió: ${r.name}", "New version: ${r.name}")) },
-            text = { Text(if (busy) t("Letöltés…", "Downloading…") else t("Letöltöd és telepíted? A listád megmarad.", "Download and install? Your list is kept.")) },
+            text = {
+                Text(
+                    if (busy) t("Letöltés…", "Downloading…")
+                    else if (permissionNeeded) t("Engedélyezd a ZoShopnak a telepítést a megnyílt képernyőn, lépj vissza, majd koppints újra a Frissítés gombra.", "On the screen that opened, allow ZoShop to install apps, come back, then tap Update again.")
+                    else t("Letöltöd és telepíted? A listád megmarad.", "Download and install? Your list is kept."),
+                )
+            },
             confirmButton = {
                 Button(enabled = !busy, onClick = {
+                    if (!context.packageManager.canRequestPackageInstalls()) {
+                        permissionNeeded = true
+                        openOutside(context, Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${context.packageName}")))
+                        return@Button
+                    }
                     busy = true
                     scope.launch {
                         try {
                             withContext(Dispatchers.IO) { downloadAndInstall(context.applicationContext, r) }
-                        } catch (e: java.io.IOException) {
-                            Toast.makeText(context, t("A letöltés nem sikerült.", "Download failed."), Toast.LENGTH_LONG).show()
+                        } catch (e: kotlinx.coroutines.CancellationException) {
+                            throw e
+                        } catch (e: Exception) {
+                            // A telepítő biztonsági hibát is dobhat; ettől nem állhat le az app.
+                            Toast.makeText(context, t("A frissítés nem sikerült: ", "The update failed: ") + e.message.orEmpty(), Toast.LENGTH_LONG).show()
                         } finally {
                             busy = false
                             release = null
@@ -142,7 +174,12 @@ fun UpdatePrompt(manual: Boolean) {
                     }
                 }) { Text(t("Frissítés", "Update")) }
             },
-            dismissButton = { TextButton(enabled = !busy, onClick = { release = null }) { Text(t("Később", "Later")) } },
+            dismissButton = {
+                Row {
+                    TextButton(enabled = !busy, onClick = { openOutside(context, Intent(Intent.ACTION_VIEW, Uri.parse(r.apk))); release = null }) { Text(t("Böngészőben", "In browser")) }
+                    TextButton(enabled = !busy, onClick = { release = null }) { Text(t("Később", "Later")) }
+                }
+            },
         )
     }
 }

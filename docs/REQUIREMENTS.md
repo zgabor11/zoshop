@@ -27,7 +27,7 @@ Planning a family's (adults and children) weekly meals and shopping on one or mo
 ### Functional requirements
 **List**
 - F1. Add items by typing or dictation, several at once.
-- F2. Recognise quantity and unit; no quantity means one; pieces round up.
+- F2. Recognise quantity and unit; without a quantity the product's usual unit (milk 1 l, potatoes 1 kg), otherwise one piece; pieces round up.
 - F3. Add up identical items.
 - F4. Family member tags (Dad, Mum, Kids).
 - F5. Grouping by section on foldable cards with selectable colours.
@@ -60,7 +60,9 @@ Planning a family's (adults and children) weekly meals and shopping on one or mo
 **AI planner and updates**
 - F19. Claude or ChatGPT with your own key; the answer is added only after approval.
 - F20. A running request survives screen rotation.
-- F21. Update check at start and on demand.
+- F21. Update check at start and on demand; the app asks for the install permission first, shows why an install failed and offers a browser download.
+- F22. The home screen shows the next step (load the weekly list, start, continue), with one-tap and dictated additions.
+- F23. Separate Shop and My lists tabs; in-app help by topic.
 - Saved lists (7.9): named lists are templates that shopping never changes; their items are copied to the Shopping list without doubling; they can be renamed, copied, emptied and deleted; past trips can be named, dated and deleted.
 
 ### Non-functional requirements
@@ -73,7 +75,7 @@ Planning a family's (adults and children) weekly meals and shopping on one or mo
 - **Privacy:** no server of its own, no account, ads or tracking; the shared list (if enabled) is stored encrypted in the family’s own Firebase project. If Android backup is on, the list and settings may be included in it.
 
 ### Limitations
-- No automatic sync between phones.
+- Automatic sync needs the family's own Firebase project; changes show while the app is running.
 - Prices and nutrition are estimates; prices are in forints.
 - Free-from labels are based on ingredient names and do not replace reading the packaging.
 - Deletions travel with family messages for 30 days.
@@ -82,6 +84,7 @@ Planning a family's (adults and children) weekly meals and shopping on one or mo
 ### Screenshots
 
 <table>
+<tr><td align="center"><img src="images/en/home.png" width="190" alt="Home"><br><sub>Home</sub></td><td align="center"><img src="images/en/lists.png" width="190" alt="My lists"><br><sub>My lists</sub></td><td align="center"><img src="images/en/home-shopping.png" width="190" alt="While shopping"><br><sub>While shopping</sub></td><td align="center"><img src="images/en/saved.png" width="190" alt="Saved list"><br><sub>Saved list</sub></td></tr>
 <tr><td align="center"><img src="images/en/list.png" width="190" alt="Shopping list"><br><sub>Shopping list</sub></td><td align="center"><img src="images/en/bought.png" width="190" alt="Who bought it"><br><sub>Who bought it</sub></td><td align="center"><img src="images/en/meals.png" width="190" alt="Weekly meals"><br><sub>Weekly meals</sub></td><td align="center"><img src="images/en/details.png" width="190" alt="Meal details"><br><sub>Meal details</sub></td></tr>
 <tr><td align="center"><img src="images/en/sync.png" width="190" alt="Shared list setup"><br><sub>Shared list setup</sub></td><td align="center"><img src="images/en/join.png" width="190" alt="Joining by invite"><br><sub>Joining by invite</sub></td><td align="center"><img src="images/en/units.png" width="190" alt="Units and currency"><br><sub>Units and currency</sub></td><td align="center"><img src="images/en/dark-list.png" width="190" alt="Dark list"><br><sub>Dark list</sub></td></tr>
 </table>
@@ -113,7 +116,7 @@ Család (felnőttek és gyerekek) heti étkezésének és bevásárlásának ter
 ### Funkcionális követelmények
 **Lista**
 - F1. Tétel felvétele gépeléssel vagy diktálással, több tétel egyszerre.
-- F2. Mennyiség és mértékegység felismerése; mennyiség nélkül 1 darab; darabáru egészre kerekítve.
+- F2. Mennyiség és mértékegység felismerése; mennyiség nélkül a termék szokásos egysége (tej 1 l, krumpli 1 kg), különben 1 darab; darabáru egészre kerekítve.
 - F3. Azonos tételek összeadása.
 - F4. Családtag-jelölés (Apa, Anya, Gyerek).
 - F5. Csoportosítás polcsorok szerint, összecsukható, átszínezhető kártyákon.
@@ -146,7 +149,9 @@ Család (felnőttek és gyerekek) heti étkezésének és bevásárlásának ter
 **AI tervező és frissítés**
 - F19. Claude vagy ChatGPT saját kulccsal; a válasz csak jóváhagyás után kerül a listára.
 - F20. A folyamatban lévő kérés a képernyő elforgatását is túléli.
-- F21. Frissítés keresése induláskor és kézzel.
+- F21. Frissítés keresése induláskor és kézzel; az app előbb kéri a telepítési engedélyt, kiírja, miért nem sikerült a telepítés, és böngészős letöltést kínál.
+- F22. A kezdőlap a következő teendőt mutatja (heti lista betöltése, indulás, folytatás), egykoppintásos és diktált felvétellel.
+- F23. Külön Bevásárlás és Listáim fül; témakörös súgó az appban.
 - Mentett listák (7.9): a névvel ellátott listák sablonok, a vásárlás nem módosítja őket; tételeik duplázás nélkül másolhatók a Bevásárlólistára; átnevezhetők, másolhatók, kiüríthetők, törölhetők; a korábbi vásárlások elnevezhetők, dátumozhatók, törölhetők.
 
 ### Nem funkcionális követelmények
@@ -159,7 +164,7 @@ Család (felnőttek és gyerekek) heti étkezésének és bevásárlásának ter
 - **Adatvédelem:** nincs saját szerver, fiók, reklám és követés; a közös lista (ha bekapcsolják) titkosítva a család saját Firebase projektjében van. Ha az Android biztonsági mentése be van kapcsolva, a lista és a beállítások abba is bekerülhetnek.
 
 ### Korlátok
-- Nincs automatikus szinkron a telefonok között.
+- Az automatikus szinkronhoz a család saját Firebase projektje kell; a változás akkor látszik, amikor az app fut.
 - Az árak és tápértékek becslések; az árak forintban értendők.
 - A mentes jelölés a hozzávalók nevén alapul, nem helyettesíti a csomagolás elolvasását.
 - A törlések 30 napig terjednek a családi üzenettel.
@@ -168,6 +173,7 @@ Család (felnőttek és gyerekek) heti étkezésének és bevásárlásának ter
 ### Képernyőképek
 
 <table>
+<tr><td align="center"><img src="images/hu/home.png" width="190" alt="Kezdőlap"><br><sub>Kezdőlap</sub></td><td align="center"><img src="images/hu/lists.png" width="190" alt="Listáim"><br><sub>Listáim</sub></td><td align="center"><img src="images/hu/home-shopping.png" width="190" alt="Vásárlás közben"><br><sub>Vásárlás közben</sub></td><td align="center"><img src="images/hu/saved.png" width="190" alt="Mentett lista"><br><sub>Mentett lista</sub></td></tr>
 <tr><td align="center"><img src="images/hu/list.png" width="190" alt="Bevásárlólista"><br><sub>Bevásárlólista</sub></td><td align="center"><img src="images/hu/bought.png" width="190" alt="Ki vette meg"><br><sub>Ki vette meg</sub></td><td align="center"><img src="images/hu/meals.png" width="190" alt="Heti ételek"><br><sub>Heti ételek</sub></td><td align="center"><img src="images/hu/details.png" width="190" alt="Étel részletei"><br><sub>Étel részletei</sub></td></tr>
 <tr><td align="center"><img src="images/hu/sync.png" width="190" alt="Közös lista beállítása"><br><sub>Közös lista beállítása</sub></td><td align="center"><img src="images/hu/join.png" width="190" alt="Csatlakozás meghívóval"><br><sub>Csatlakozás meghívóval</sub></td><td align="center"><img src="images/hu/units.png" width="190" alt="Mértékegység és pénznem"><br><sub>Mértékegység és pénznem</sub></td><td align="center"><img src="images/hu/dark-list.png" width="190" alt="Sötét lista"><br><sub>Sötét lista</sub></td></tr>
 </table>

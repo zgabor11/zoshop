@@ -49,7 +49,7 @@ fun SyncSettings(store: Store) {
         label = { Text(t("A neved (pl. Anya)", "Your name (e.g. Mum)")) })
     val link = Cloud.link
     if (link == null) {
-        Text(t("Meghívót kaptál? Olvasd be a QR-kódját, vagy oszd meg az üzenetet a ZoShoppal, vagy a Lista fülön ⋮ → Lista beillesztése.", "Got an invite? Scan its QR code, share the message to ZoShop, or on the List tab use ⋮ → Paste a list."), style = small)
+        Text(t("Meghívót kaptál? Olvasd be a QR-kódját, vagy oszd meg az üzenetet a ZoShoppal, vagy a Bevásárlás fülön ⋮ → Lista beillesztése.", "Got an invite? Scan its QR code, share the message to ZoShop, or on the Shop tab use ⋮ → Paste a list."), style = small)
         Button(onClick = {
             problem = ""
             scanQr(context, INVITE_LINK, t("Ez nem ZoShop meghívó.", "This is not a ZoShop invite."), { scanned = it }) { problem = it }

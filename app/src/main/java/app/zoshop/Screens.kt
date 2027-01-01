@@ -167,7 +167,7 @@ private fun AiDialog(store: Store, base: String, send: (String) -> Unit) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     wishOptions.forEach { (hu, en) ->
                         val on = hu in wishes
-                        FilterChip(selected = on, onClick = { store.update { it.copy(wishes = if (on) it.wishes - hu else it.wishes + hu) } }, label = { Text(t(hu, en)) })
+                        Choice(selected = on, onClick = { store.update { it.copy(wishes = if (on) it.wishes - hu else it.wishes + hu) } }, label = { Text(t(hu, en)) })
                     }
                 }
                 OutlinedTextField(
@@ -227,7 +227,7 @@ internal fun FamilyScreen(store: Store) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Diet.entries.forEach { d ->
                 val on = d in s.family.diets
-                FilterChip(selected = on, onClick = { family { it.copy(diets = if (on) it.diets - d else it.diets + d) } }, label = { Text(shown(d.label)) })
+                Choice(selected = on, onClick = { family { it.copy(diets = if (on) it.diets - d else it.diets + d) } }, label = { Text(shown(d.label)) })
             }
         }
         OutlinedTextField(s.family.diet, { v -> family { it.copy(diet = v) } }, Modifier.fillMaxWidth(),
@@ -239,7 +239,7 @@ internal fun FamilyScreen(store: Store) {
       Heading(t("Alkalmazás", "App"))
       Group(t("Megjelenés", "Appearance")) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Theme.entries.forEach { t -> FilterChip(selected = s.theme == t, onClick = { store.update { it.copy(theme = t) } }, label = { Text(shown(t.label)) }) }
+            Theme.entries.forEach { t -> Choice(selected = s.theme == t, onClick = { store.update { it.copy(theme = t) } }, label = { Text(shown(t.label)) }) }
         }
         Text(t("Az app színe: ${s.accent.label}", "App colour: ${shown(s.accent.label)}"))
         Swatches(Accent.entries.map { it.light to it.dark }, s.accent.ordinal, Accent.entries.map { shown(it.label) }) { i -> store.update { it.copy(accent = Accent.entries[i]) } }
@@ -253,7 +253,7 @@ internal fun FamilyScreen(store: Store) {
       }
       Group("Nyelv / Language") {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Language.entries.forEach { l -> FilterChip(selected = s.language == l, onClick = { store.update { it.copy(language = l) } }, label = { Text(l.label) }) }
+            Language.entries.forEach { l -> Choice(selected = s.language == l, onClick = { store.update { it.copy(language = l) } }, label = { Text(l.label) }) }
         }
       }
       Group(t("Mértékegység és pénznem", "Units and currency")) { UnitSettings(store) }
@@ -261,7 +261,7 @@ internal fun FamilyScreen(store: Store) {
       Heading(t("Adatok", "Data"))
       Group(t("Családi megosztás", "Family sharing")) {
         Text(
-            t("A Lista fülön koppints a megosztás ikonra, és küldd el üzenetben. A másik telefonon oszd meg az üzenetet a ZoShoppal, vagy illeszd be a ⋮ menüből.", "Tap the share icon on the List tab and send the message. On the other phone, share it to ZoShop or paste it from the ⋮ menu."),
+            t("A Bevásárlás fülön koppints a megosztás ikonra, és küldd el üzenetben. A másik telefonon oszd meg az üzenetet a ZoShoppal, vagy illeszd be a ⋮ menüből.", "Tap the share icon on the Shop tab and send the message. On the other phone, share it to ZoShop or paste it from the ⋮ menu."),
             style = MaterialTheme.typography.bodySmall,
         )
       }
@@ -276,11 +276,11 @@ internal fun FamilyScreen(store: Store) {
 private fun UnitSettings(store: Store) {
     val s = store.state
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        FilterChip(selected = !s.imperial, onClick = { store.update { it.copy(imperial = false) } }, label = { Text(t("Metrikus (g, l)", "Metric (g, l)")) })
-        FilterChip(selected = s.imperial, onClick = { store.update { it.copy(imperial = true) } }, label = { Text(t("Angolszász (lb, fl oz)", "US (lb, fl oz)")) })
+        Choice(selected = !s.imperial, onClick = { store.update { it.copy(imperial = false) } }, label = { Text(t("Metrikus (g, l)", "Metric (g, l)")) })
+        Choice(selected = s.imperial, onClick = { store.update { it.copy(imperial = true) } }, label = { Text(t("Angolszász (lb, fl oz)", "US (lb, fl oz)")) })
     }
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Currency.entries.forEach { c -> FilterChip(selected = s.currency == c, onClick = { store.update { it.copy(currency = c) } }, label = { Text("${c.name} (${c.symbol})") }) }
+        Currency.entries.forEach { c -> Choice(selected = s.currency == c, onClick = { store.update { it.copy(currency = c) } }, label = { Text("${c.name} (${c.symbol})") }) }
     }
     if (s.currency != Currency.HUF) {
         var rate by remember(s.currency) { mutableStateOf(s.rate(s.currency).toString()) }
@@ -324,7 +324,7 @@ private fun AiSettings() {
     val focus = LocalFocusManager.current
     var model by remember(provider) { mutableStateOf(keys.model(provider)) }
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Provider.entries.forEach { p -> FilterChip(selected = provider == p, onClick = { provider = p; keys.provider = p }, label = { Text(p.label) }) }
+        Provider.entries.forEach { p -> Choice(selected = provider == p, onClick = { provider = p; keys.provider = p }, label = { Text(p.label) }) }
     }
     OutlinedTextField(
         key, { key = it }, Modifier.fillMaxWidth(), singleLine = true,

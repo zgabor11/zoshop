@@ -48,6 +48,16 @@ class ScreenshotTest {
         assertEquals(s.state, store().state)
     }
 
+    @Test fun unitMigrationKeepsTimestamps() {
+        val dir = ApplicationProvider.getApplicationContext<android.content.Context>().filesDir
+        val old = State(items = listOf(Item("Tej", 1.0, "x", Section.DAIRY, id = 1, uid = "a", updated = 5)))
+        java.io.File(dir, "kosar.json").writeText(toJson(old).toString())
+        java.io.File(dir, "egysegek-1").delete()
+        val item = store().state.items.single()
+        assertEquals("l", item.unit)
+        assertEquals(5L, item.updated)
+    }
+
     @Test fun menuToList() {
         val s = store()
         show(s, 1, dark = true)
