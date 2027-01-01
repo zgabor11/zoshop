@@ -96,24 +96,34 @@ internal fun PantrySheet(store: Store, toList: () -> Unit, close: () -> Unit) {
     val adapted = s.allMeals.map { adapt(it, s.family.diets) }
     val names = adapted.flatMap { m -> m.ingredients.map { it.name } }.distinct().sortedBy { fold(it) }
     val staples = homeNames(s.family.atHome)
-    val found = ideas(adapted, s.pantry + staples).filter { idea -> idea.meal.ingredients.any { it.name in s.pantry } }.take(6)
+    val found = ideas(adapted, s.pantry + staples).filter { idea -> idea.meal.ingredients.any { it.name in s.pantry } }
+    // Elöl, ami bevásárlás nélkül megfőzhető; utána csak az, amihez legfeljebb két dolog kell.
+    val ready = found.filter { it.missing.isEmpty() }.take(10)
+    val near = found.filter { it.missing.size in 1..2 }.take(6)
     ModalBottomSheet(onDismissRequest = close, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).navigationBarsPadding(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(t("Mi van itthon?", "What do you have?"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-            if (found.isEmpty()) Text(t("Jelöld be az alapanyagokat, és itt jelennek meg az ételötletek.", "Tick your ingredients and meal ideas appear here."))
-            found.forEach { idea ->
-                Card(Modifier.fillMaxWidth()) {
-                    Column(Modifier.padding(12.dp)) {
-                        Text(shown(idea.meal.name), fontWeight = FontWeight.Bold)
-                        Text(t("${forWhom(s.family)} · ${nutrition(idea.meal).first.kcal.roundToInt()} kcal/adag", "${forWhom(s.family)} · ${nutrition(idea.meal).first.kcal.roundToInt()} kcal/serving"), style = MaterialTheme.typography.bodySmall)
-                        Text(
-                            if (idea.missing.isEmpty()) t("Minden megvan hozzá.", "You have everything.") else t("Hiányzik: ${amounts(idea.meal.copy(ingredients = idea.missing), s.family).joinToString()}", "Missing: ${amounts(idea.meal.copy(ingredients = idea.missing), s.family).joinToString()}"),
-                            style = MaterialTheme.typography.bodyMedium,
-                        )
-                        if (idea.missing.isNotEmpty()) TextButton(onClick = {
-                            store.add(scale(idea.meal.copy(ingredients = idea.missing), s.family.adults, s.family.kids))
-                            close(); toList()
-                        }) { Text(t("Hiányzók a listára", "Add missing to list")) }
+            if (ready.isEmpty() && near.isEmpty()) Text(
+                if (s.pantry.isEmpty()) t("Jelöld be, mi van itthon, és megmutatom, mit lehet belőle összerakni.", "Tick what you have and see what you can make of it.")
+                else t("Ezekből még nem jön ki étel. Jelölj be többet is.", "No meal comes out of these yet. Tick some more."),
+            )
+            listOf(t("Ebből most megfőzhető", "You can cook now") to ready, t("1–2 dolog hiányzik hozzá", "Just 1–2 things missing") to near).forEach { (title, list) ->
+                if (list.isNotEmpty()) Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+                list.forEach { idea ->
+                    Card(Modifier.fillMaxWidth()) {
+                        Column(Modifier.padding(12.dp)) {
+                            Text(shown(idea.meal.name), fontWeight = FontWeight.Bold)
+                            Text(t("${forWhom(s.family)} · ${nutrition(idea.meal).first.kcal.roundToInt()} kcal/adag", "${forWhom(s.family)} · ${nutrition(idea.meal).first.kcal.roundToInt()} kcal/serving"), style = MaterialTheme.typography.bodySmall)
+                            Text(
+                                if (idea.missing.isEmpty()) t("Minden megvan hozzá: ", "You have everything: ") + amounts(idea.meal, s.family).joinToString()
+                                else t("Hiányzik: ", "Missing: ") + amounts(idea.meal.copy(ingredients = idea.missing), s.family).joinToString(),
+                                style = MaterialTheme.typography.bodyMedium,
+                            )
+                            if (idea.missing.isNotEmpty()) TextButton(onClick = {
+                                store.add(scale(idea.meal.copy(ingredients = idea.missing), s.family.adults, s.family.kids))
+                                close(); toList()
+                            }) { Text(t("Hiányzók a listára", "Add missing to list")) }
+                        }
                     }
                 }
             }

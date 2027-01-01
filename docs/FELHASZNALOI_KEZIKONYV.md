@@ -140,7 +140,7 @@ Az ételek ilyenkor átalakítva jelennek meg, például:
 ## 8. Mi van itthon?
 <img src="images/hu/pantry.png" width="240" alt="Mi van itthon">
 
-A Kezdőlapon vagy az Ételek fülön: **Mit főzzek abból, ami itthon van?** Pipáld be az alapanyagokat. Az app legfeljebb hat ételt ajánl, azzal az eggyel kezdve, amelyhez a legkevesebb hiányzik. A **Hiányzók a listára** gomb felveszi őket.
+A Kezdőlapon vagy az Ételek fülön: **Mit főzzek abból, ami itthon van?** Pipáld be az alapanyagokat. Az **Ebből most megfőzhető** alatt azok az ételek vannak, amelyekhez minden megvan (a mindig itthon lévők is számítanak). Utánuk jön az **1–2 dolog hiányzik hozzá**, ahol a **Hiányzók a listára** gomb felveszi, ami kell.
 
 ## 9. AI tervező
 <img src="images/hu/ai.png" width="240" alt="AI tervező">

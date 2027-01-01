@@ -140,7 +140,7 @@ Cooking oil and fat are not counted (1 tbsp of oil is about 120 kcal).
 ## 8. What do you have?
 <img src="images/en/pantry.png" width="240" alt="What do you have">
 
-On Home or Meals: **What can I cook from what I have?** Tick your ingredients. Up to six meals are suggested, those missing least first. **Add missing to list** adds the rest.
+On Home or Meals: **What can I cook from what I have?** Tick your ingredients. **You can cook now** lists the meals you have everything for (things always at home count too); **Just 1–2 things missing** follows, and **Add missing to list** adds those.
 
 ## 9. AI planner
 <img src="images/en/ai.png" width="240" alt="AI planner">
