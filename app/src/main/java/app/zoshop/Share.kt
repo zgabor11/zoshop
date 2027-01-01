@@ -159,6 +159,10 @@ fun mergeShared(mine: State, other: Shared): State {
     val own = mine.own + other.own.filter { o -> mine.own.none { it.name == o.name } }
     // Ami nálam már be van állítva, marad.
     val brands = other.brands.filter { mine.products[it.key]?.brand.isNullOrEmpty() }
-        .mapValues { (name, p) -> (mine.products[name] ?: Product()).copy(brand = p.brand) }
+        .mapValues { (name, p) ->
+            val old = mine.products[name]
+            // Újabb időbélyeg, hogy a közös listára is felmenjen.
+            if (p.brand.isEmpty()) old ?: Product() else (old ?: Product()).copy(brand = p.brand, updated = if (old == null) 0 else old.updated + 1)
+        }
     return mine.copy(items = items.filter { (deleted[it.uid] ?: -1) < it.updated }, deleted = deleted, own = own, products = mine.products + brands)
 }

@@ -85,9 +85,10 @@ fun stamp(old: State, new: State, now: Long): State {
     // A márka és a fotó is időbélyeget kap; a törölt adat üres bejegyzésként marad, hogy a törlés is átmenjen.
     val products = (old.products.keys + new.products.keys).associateWith { name ->
         val was = old.products[name]
-        val p = new.products[name] ?: if (was?.empty == true) was else Product()
+        // A hiányzó bejegyzés (pl. régi mentés visszaállítása) nem törlés; törölni csak kiürítve lehet.
+        val p = new.products[name] ?: was!!
         // Változatlan adatnál a régi időbélyeg marad, akkor is, ha a szerkesztő új példányt adott vissza.
-        if (was != null && was.brand == p.brand && was.photo == p.photo) was else p.copy(updated = now)
+        if (was != null && was.brand == p.brand && was.photo == p.photo) was else p.copy(updated = maxOf(now, (was?.updated ?: 0) + 1))
     }
     return new.copy(items = items, deleted = recent(new.deleted + gone, now), products = products)
 }

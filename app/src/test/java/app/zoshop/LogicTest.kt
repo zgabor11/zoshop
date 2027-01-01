@@ -422,9 +422,9 @@ class SyncTest {
 
     @Test fun readingAloudSkipsTheBasketAndSaysPieces() {
         Lang.en = false
-        val said = speechText(listOf(Item("Tej", 2.0, "x"), Item("Vaj", 1.0, "x", done = true)))
-        assertEquals("A bevásárlólistán 1 tétel van. Tej, 2 darab.", said)
-        assertEquals("A bevásárlólista üres.", speechText(emptyList()))
+        val said = speechLines(listOf(Item("Tej", 2.0, "x"), Item("Vaj", 1.0, "x", done = true)))
+        assertEquals(listOf("A bevásárlólistán 1 tétel van.", "Tej, 2 darab."), said)
+        assertEquals(listOf("A bevásárlólista üres."), speechLines(emptyList()))
     }
 
     @Test fun brandAndPhotoTravelEncryptedAndTheNewerWins() {
@@ -440,6 +440,10 @@ class SyncTest {
         assertTrue(readChange("x", 50, productText(change, null)) == null)
         assertEquals(emptyList<Pair<String, ProductChange>>(), outgoingProducts(mine, mapOf(id to 50L), key))
 
+        // Régi mentés visszaállítása nem törli a család adatait, és siető óra sem akasztja el a módosítást.
+        assertEquals(mine.products, stamp(mine, State(), 55).products)
+        assertEquals(51, stamp(mine, mine.withProduct("Tej", Product("Pöttyös", "abc123.jpg")), 10).product("Tej")!!.updated)
+        assertTrue(State().withProduct("Tej", Product()).products.isEmpty())
         val removed = stamp(mine, mine.withProduct("Tej", Product()), 60)
         val gone = outgoingProducts(removed, mapOf(id to 50L), key).single().second
         assertTrue(gone.product.empty)

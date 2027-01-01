@@ -142,7 +142,15 @@ object Cloud {
     private fun savePhotoBytes(name: String, bytes: ByteArray?) {
         if (name.isEmpty() || bytes == null) return
         val file = File(photos, name)
-        if (!file.exists()) file.writeBytes(bytes)
+        if (file.exists()) return
+        try {
+            // Előbb ideiglenes fájlba, hogy félbeszakadt írás ne hagyjon sérült képet.
+            val tmp = File(file.path + ".tmp")
+            tmp.writeBytes(bytes)
+            tmp.renameTo(file)
+        } catch (e: java.io.IOException) {
+            fail(e)
+        }
     }
 
     private fun fail(e: Exception) {

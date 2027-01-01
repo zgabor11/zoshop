@@ -45,7 +45,8 @@ fun photoDir(context: Context): File = File(context.filesDir, "photos").apply { 
 fun State.product(name: String): Product? = products[fold(name)]
 
 fun State.withProduct(name: String, product: Product): State =
-    copy(products = if (product.empty) products - fold(name) else products + (fold(name) to product))
+    // Törléskor üres bejegyzés marad, hogy a család is törölje; ha nem volt mit, nem jön létre.
+    copy(products = if (product.empty && fold(name) !in products) products else products + (fold(name) to product))
 
 /** Kicsinyítve menti a képet, és a fájlnevet adja vissza. */
 fun savePhoto(context: Context, bitmap: Bitmap): String {
