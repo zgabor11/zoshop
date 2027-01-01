@@ -107,7 +107,7 @@ The app offers later versions itself. It does not run on iPhone.
 
 ### What changed
 
-- **7.5** – Invite with a QR code, past trips on Home, keyboard hides after dictation, colourful Home with suggestions and read-aloud, brands and photos on the shared list.
+- **7.5** – Invite with a QR code (scanned inside ZoShop), brands and photos on the shared list, past trips on Home, colourful Home with suggestions and read-aloud, “What can I cook” shows what you can make now, new vegan, nut-free and pork-free diets, keyboard hides after dictation.
 - **7.4** – Shared family list in your own Firebase project: updates by itself and shows who bought what.
 - **7.3** – Choice of units and currency, default product icons.
 - **7.2** – Stricter free-from labels (none for unknown ingredients), fuller meat, dairy, egg and gluten word lists; fixed prices (cl, garlic cloves), English “always at home” field, shorter family message, safer undo; the AI answer survives rotation; brand and photo per product; detailed help.
@@ -235,7 +235,7 @@ A későbbi verziókat az app maga ajánlja fel. iPhone-on nem fut.
 
 ### Változások
 
-- **7.5** – Meghívó QR-kóddal, korábbi vásárlások a Kezdőlapon, diktálás után eltűnik a billentyűzet, színes Kezdőlap javaslatokkal és a lista felolvasásával, márka és fotó a közös listán.
+- **7.5** – Meghívó QR-kóddal (a ZoShopban olvasható be), márka és fotó a közös listán, korábbi vásárlások a Kezdőlapon, színes Kezdőlap javaslatokkal és felolvasással, a „Mit főzzek” a most megfőzhetőt mutatja, új vegán, dió- és mogyorómentes, sertésmentes étrend, diktálás után eltűnik a billentyűzet.
 - **7.4** – Közös családi lista saját Firebase projekttel: magától frissül, és látszik, ki mit vett meg.
 - **7.3** – Választható mértékegység és pénznem, alapikonok a termékekhez.
 - **7.2** – Szigorúbb mentes jelölés (ismeretlen hozzávalónál nincs címke), teljesebb hús-, tej-, tojás- és gluténszólista; javított árak (cl, gerezd), angol „mindig itthon” mező, rövidebb családi üzenet, biztonságosabb visszavonás; az AI-válasz elforgatáskor sem vész el; márka és fotó a termékekhez; részletes súgó.
