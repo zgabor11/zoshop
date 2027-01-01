@@ -176,6 +176,10 @@ The family sees one list: when someone ticks an item, it moves to the basket for
 6. On the phone: **Settings → Shared family list → Start a new shared list → Load google-services.json**.
 7. **Send invite to the family.**
 
+**With a QR code:** **Invite with a QR code** → the family member scans it with the phone camera, ZoShop opens, they type their name and tap **Join**. The app must be installed first. If the camera does not open the link, send the invite as a message.
+
+<img src="images/en/qr.png" width="190" alt="Invite QR code">
+
 **Joining, for the others:** share the invite message to ZoShop (or use **⋮ → Paste a list**), type your name, **Join**. No account needed.
 
 - The invite is the secret key of the list: send it to family only. Whoever has it can read and change the list. If it leaked, start a new list.

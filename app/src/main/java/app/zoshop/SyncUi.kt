@@ -5,10 +5,13 @@ import android.content.ClipboardManager
 import android.content.Context
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 
@@ -36,6 +39,7 @@ fun SyncSettings(store: Store) {
     var problem by remember { mutableStateOf("") }
     var leaving by remember { mutableStateOf(false) }
     var guide by remember { mutableStateOf(false) }
+    var qr by remember { mutableStateOf(false) }
     val small = MaterialTheme.typography.bodySmall
     OutlinedTextField(store.state.me, { v -> store.update { it.copy(me = v.take(20)) } }, Modifier.fillMaxWidth(), singleLine = true,
         label = { Text(t("A neved (pl. Anya)", "Your name (e.g. Mum)")) })
@@ -68,6 +72,8 @@ fun SyncSettings(store: Store) {
             else -> t("Csatlakozás…", "Connecting…")
         }, style = MaterialTheme.typography.bodyMedium)
         Button(onClick = { share(context, link.invite()) }, Modifier.fillMaxWidth()) { Text(t("Meghívó küldése a családnak", "Send invite to the family")) }
+        OutlinedButton(onClick = { qr = true }, Modifier.fillMaxWidth()) { Text(t("Meghívó QR-kóddal", "Invite with a QR code")) }
+        if (qr) InviteQr(link) { qr = false }
         Text(t("A meghívó a lista titkos kulcsa: csak családtagnak küldd el.", "The invite is the secret key of the list: send it to family only."), style = small)
         TextButton(onClick = { leaving = true }) { Text(t("Kilépés a közös listából", "Leave the shared list")) }
     }
@@ -78,6 +84,30 @@ fun SyncSettings(store: Store) {
         text = { Text(t("A mostani lista a telefonodon marad, de nem szinkronizál tovább. Visszalépni új meghívóval lehet.", "The current list stays on your phone but stops syncing. You can return with an invite.")) },
         confirmButton = { Button(onClick = { Cloud.leave(context); leaving = false }) { Text(t("Kilépés", "Leave")) } },
         dismissButton = { TextButton(onClick = { leaving = false }) { Text(t("Mégse", "Cancel")) } },
+    )
+}
+
+/** A QR-kód pontjai; a szélén a beolvasáshoz szükséges üres sávval. */
+fun qrBitmap(text: String): android.graphics.Bitmap {
+    val m = com.google.zxing.qrcode.QRCodeWriter().encode(text, com.google.zxing.BarcodeFormat.QR_CODE, 0, 0)
+    val pixels = IntArray(m.width * m.height) { if (m.get(it % m.width, it / m.width)) android.graphics.Color.BLACK else android.graphics.Color.WHITE }
+    return android.graphics.Bitmap.createBitmap(pixels, m.width, m.height, android.graphics.Bitmap.Config.ARGB_8888)
+}
+
+@Composable
+fun InviteQr(link: FamilyLink, close: () -> Unit) {
+    val image = remember(link) { qrBitmap(link.link()).asImageBitmap() }
+    AlertDialog(
+        onDismissRequest = close,
+        title = { Text(t("Meghívó QR-kód", "Invite QR code")) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                // Éles pontok: nagyításkor nem simítunk.
+                Image(image, t("Meghívó QR-kód", "Invite QR code"), Modifier.fillMaxWidth().aspectRatio(1f), filterQuality = FilterQuality.None)
+                Text(t("A családtag a telefonja kamerájával olvassa be; előtte telepítenie kell a ZoShopot. Csak családtagnak mutasd.", "A family member scans it with the phone camera; ZoShop must be installed first. Show it to family only."), style = MaterialTheme.typography.bodySmall)
+            }
+        },
+        confirmButton = { TextButton(onClick = close) { Text(t("Bezárás", "Close")) } },
     )
 }
 

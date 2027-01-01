@@ -420,6 +420,17 @@ class SyncTest {
         assertTrue(link.familyId != FamilyLink.fromConfig(config)!!.familyId)
     }
 
+    @Test fun qrLinkReadsBackAsTheSameInvite() {
+        val link = FamilyLink.fromConfig(config)!!
+        assertTrue(link.link().startsWith("zoshop://join/HKS1:"))
+        assertEquals(link, FamilyLink.fromInvite(link.link()))
+        val m = com.google.zxing.qrcode.QRCodeWriter().encode(link.link(), com.google.zxing.BarcodeFormat.QR_CODE, 0, 0)
+        val scale = 4
+        val pixels = IntArray(m.width * scale * m.height * scale) { if (m.get(it % (m.width * scale) / scale, it / (m.width * scale) / scale)) 0 else 0xFFFFFF }
+        val image = com.google.zxing.BinaryBitmap(com.google.zxing.common.HybridBinarizer(com.google.zxing.RGBLuminanceSource(m.width * scale, m.height * scale, pixels)))
+        assertEquals(link.link(), com.google.zxing.qrcode.QRCodeReader().decode(image).text)
+    }
+
     @Test fun sealedItemsOpenOnlyWithTheSameKeyAndId() {
         val link = FamilyLink.fromConfig(config)!!
         val sealed = seal(link.key, "aaaa", changeText(Change("aaaa", 10, cucumber)))

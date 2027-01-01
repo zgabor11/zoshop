@@ -157,6 +157,14 @@ class DocShotTest {
     @Test fun enDarkHome() = darkHome(true)
     @Test fun huDarkList() = darkList(false)
     @Test fun enDarkList() = darkList(true)
+    private fun qr(en: Boolean) {
+        Lang.en = en
+        val link = FamilyLink("example-family", "1:1:android:1", "example", "0".repeat(32), java.util.Base64.getEncoder().encodeToString(ByteArray(32)))
+        rule.setContent { KosarTheme(false, Accent.GREEN, emptyMap()) { InviteQr(link) {} } }
+        shot(en, "qr")
+    }
+    @Test fun huQr() = qr(false)
+    @Test fun enQr() = qr(true)
     @Test fun huHome() = home(false)
     @Test fun huList() = list(false)
     @Test fun huEdit() = edit(false)

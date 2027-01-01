@@ -11,8 +11,8 @@ android {
         applicationId = "app.zoshop"
         minSdk = 29
         targetSdk = 36
-        versionCode = 19
-        versionName = "7.4"
+        versionCode = 20
+        versionName = "7.5"
         // Ide kerül az update.json címe; üresen az app nem keres frissítést. Lásd release.sh.
         buildConfigField("String", "UPDATE_URL", "\"${project.findProperty("updateUrl") ?: ""}\"")
     }
@@ -50,6 +50,8 @@ dependencies {
     implementation(platform("com.google.firebase:firebase-bom:35.3.0"))
     implementation("com.google.firebase:firebase-auth")
     implementation("com.google.firebase:firebase-firestore")
+    // Csak a meghívó QR-kódjának előállításához; beolvasni a telefon kamerája olvassa be.
+    implementation("com.google.zxing:core:3.5.3")
     testImplementation("org.json:json:20240303")
     debugImplementation("androidx.compose.ui:ui-test-manifest")
     testImplementation(compose)

@@ -165,7 +165,10 @@ private fun AiDialog(store: Store, base: String, send: (String) -> Unit) {
                     wish, { wish = it }, Modifier.fillMaxWidth(),
                     label = { Text(t("Külön kérés (nem kötelező)", "Extra wish (optional)")) }, placeholder = { Text(t("pl. pénteken hal legyen", "e.g. fish on Friday")) },
                 )
+                // A párbeszédablaknak saját fókuszkezelője van.
+                val dialogFocus = LocalFocusManager.current
                 FilledTonalButton(onClick = {
+                    dialogFocus.clearFocus()
                     val i = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
                         .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
                         .putExtra(RecognizerIntent.EXTRA_LANGUAGE, t("hu-HU", "en-US"))

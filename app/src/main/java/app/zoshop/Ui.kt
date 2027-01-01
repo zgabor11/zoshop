@@ -30,6 +30,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -335,11 +337,16 @@ private fun AddBar(store: Store) {
     var text by rememberSaveable { mutableStateOf("") }
     var tag by rememberSaveable { mutableStateOf("") }
     val context = LocalContext.current
+    val focus = LocalFocusManager.current
+    val keyboard = LocalSoftwareKeyboardController.current
+    // Beírás vagy diktálás után a billentyűzet ne takarja a listát.
+    fun done() { focus.clearFocus(); keyboard?.hide() }
     fun add(lines: String) {
         store.add(lines.split(Regex(",(?!\\d)|\\n| és | and ")).mapNotNull { parseLine(it) }.map { if (it.tag.isEmpty()) it.copy(tag = tag) else it })
     }
     val speech = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
         r.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()?.let(::add)
+        done()
     }
     Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)) {
         Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
@@ -356,13 +363,14 @@ private fun AddBar(store: Store) {
                     placeholder = { Text(t("pl. 2x tej, 500g darált hús", "e.g. 2x milk, 500g minced meat")) },
                     singleLine = true, shape = RoundedCornerShape(28.dp),
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
-                    keyboardActions = KeyboardActions(onDone = { add(text); text = "" }),
+                    keyboardActions = KeyboardActions(onDone = { add(text); text = ""; done() }),
                 )
                 FilledIconButton(
                     modifier = Modifier.padding(start = 8.dp).size(56.dp),
                     onClick = {
-                        if (text.isNotBlank()) { add(text); text = "" }
+                        if (text.isNotBlank()) { add(text); text = ""; done() }
                         else {
+                            done()
                             val i = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
                                 .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
                                 .putExtra(RecognizerIntent.EXTRA_LANGUAGE, t("hu-HU", "en-US"))

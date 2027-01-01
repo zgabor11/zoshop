@@ -10,13 +10,19 @@ import javax.crypto.spec.SecretKeySpec
 // ---- Közös családi lista: a logika Firebase nélkül, hogy tesztelhető legyen. ----
 
 const val INVITE_PREFIX = "HKS1:"
+/** A QR-kód linkje: a kamera ezzel nyitja meg az appot. */
+const val INVITE_LINK = "zoshop://join/"
 
 /** Egy család saját Firebase projektje és a lista titkosító kulcsa. Titok: csak a család kapja meg. */
 data class FamilyLink(val projectId: String, val appId: String, val apiKey: String, val familyId: String, val key: String) {
     private fun json() = JSONObject().put("p", projectId).put("a", appId).put("k", apiKey).put("f", familyId).put("s", key)
     fun stored(): String = json().toString()
     fun invite(): String = t("ZoShop meghívó a közös bevásárlólistához. Oszd meg ezt az üzenetet a ZoShoppal:", "ZoShop invite to the shared shopping list. Share this message to ZoShop:") +
-        "\n" + INVITE_PREFIX + Base64.getEncoder().encodeToString(json().toString().toByteArray())
+        "\n" + code()
+
+    fun link(): String = INVITE_LINK + code()
+
+    private fun code() = INVITE_PREFIX + Base64.getEncoder().encodeToString(json().toString().toByteArray())
 
     companion object {
         fun fromStored(text: String): FamilyLink? = try {
