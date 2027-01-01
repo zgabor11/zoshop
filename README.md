@@ -107,6 +107,7 @@ The app offers later versions itself. It does not run on iPhone.
 
 ### What changed
 
+- **7.8** – Lists received before updating to 7.7 are sorted back into their own lists.
 - **7.7** – Several lists shared with the family, AI help while shopping, dictate the whole list at once, units, separate brand and size.
 - **7.6** – 23 more built-in meals; cooking instructions for every recipe; pass a recipe to a guest with a QR code.
 - **7.5** – Invite with a QR code (scanned inside ZoShop), brands and photos on the shared list, past trips on Home, colourful Home with suggestions and read-aloud, “What can I cook” shows what you can make now, new vegan, nut-free and pork-free diets, keyboard hides after dictation.
@@ -237,6 +238,7 @@ A későbbi verziókat az app maga ajánlja fel. iPhone-on nem fut.
 
 ### Változások
 
+- **7.8** – A 7.7-re frissítés előtt megkapott tételek visszakerülnek a saját listájukra.
 - **7.7** – Több, a családdal közös lista, AI-segítség vásárláskor, egyben diktálás, mértékegységek, külön márka és kiszerelés.
 - **7.6** – 23 új beépített étel; elkészítési leírás minden recepthez; recept átadása a vendégnek QR-kóddal.
 - **7.5** – Meghívó QR-kóddal (a ZoShopban olvasható be), márka és fotó a közös listán, korábbi vásárlások a Kezdőlapon, színes Kezdőlap javaslatokkal és felolvasással, a „Mit főzzek” a most megfőzhetőt mutatja, új vegán, dió- és mogyorómentes, sertésmentes étrend, diktálás után eltűnik a billentyűzet.

@@ -116,6 +116,8 @@ fun applyRemote(s: State, changes: List<Change>, now: Long): State {
         deleted.remove(c.uid)
         if (i >= 0) {
             if (c.updated > items[i].updated) items[i] = theirs.copy(id = items[i].id)
+            // A 7.7 előtti app a lista nevét eldobta; frissítés után ugyanazzal az időbélyeggel jön meg újra.
+            else if (c.updated == items[i].updated && items[i].list.isEmpty() && theirs.list.isNotEmpty()) items[i] = items[i].copy(list = theirs.list)
             continue
         }
         // Ketten külön vették fel ugyanazt: mindkét telefon a kisebb azonosítójút tartja meg.

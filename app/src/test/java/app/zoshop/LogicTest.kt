@@ -5,6 +5,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class LogicTest {
+    @Test fun listNameReturnsAfterUpgrade() {
+        val stale = State(items = listOf(Item("Tej", 1.0, "x", Section.OTHER, uid = "a", updated = 5)))
+        val cloud = stale.items[0].copy(list = "Heti")
+        assertEquals("Heti", applyRemote(stale, listOf(Change("a", 5, cloud)), 9).items.single().list)
+    }
+
     @Test fun parsesQuantityAndTag() {
         val i = parseLine("2x tej [Anya]")!!
         assertEquals("2x Tej [Anya]", i.line())
