@@ -47,6 +47,8 @@ There are four tabs: **Home**, **Meals**, **List**, **Settings**.
 <tr><td align="center"><img src="images/en/dark-home.png" width="190" alt="Dark home"><br><sub>Dark home</sub></td></tr>
 </table>
 
+**Past trips** is a card on Home: it shows the last trip, and opens the earlier ones with **Add again**.
+
 ## 4. Shopping list
 <img src="images/en/list.png" width="240" alt="Shopping list"> <img src="images/en/edit.png" width="240" alt="Editing an item">
 

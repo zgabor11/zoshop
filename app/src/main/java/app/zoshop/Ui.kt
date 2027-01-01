@@ -140,7 +140,7 @@ fun App(store: Store, shared: String?, sharedDone: () -> Unit, keepScreenOn: (Bo
 }
 
 @Composable
-private fun TripsDialog(store: Store, close: () -> Unit) {
+internal fun TripsDialog(store: Store, close: () -> Unit) {
     val trips = store.state.trips
     val dates = remember { SimpleDateFormat(t("MMMM d., EEEE", "EEEE, d MMMM"), Locale(t("hu", "en"))) }
     AlertDialog(

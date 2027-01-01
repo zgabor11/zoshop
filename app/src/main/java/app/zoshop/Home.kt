@@ -9,6 +9,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
 /** Kezdőlap: mi a teendő most, egy koppintással. */
@@ -16,6 +17,7 @@ import androidx.compose.ui.unit.dp
 internal fun HomeScreen(store: Store, toMeals: () -> Unit, toList: () -> Unit, toSettings: () -> Unit) {
     val s = store.state
     var pantry by rememberSaveable { mutableStateOf(false) }
+    var pastTrips by rememberSaveable { mutableStateOf(false) }
     val open = s.items.filter { !it.done }
     val (sum, known) = totalPrice(open)
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -23,6 +25,14 @@ internal fun HomeScreen(store: Store, toMeals: () -> Unit, toList: () -> Unit, t
             Text(if (open.isEmpty()) t("Üres", "Empty") else t("${open.size} tétel", "${open.size} items"), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
             if (known > 0) Text(approx(sum), style = MaterialTheme.typography.titleMedium)
             Button(onClick = toList, Modifier.fillMaxWidth().height(56.dp)) { Text(t("Lista megnyitása", "Open the list")) }
+        }
+        Tile(t("Korábbi vásárlások", "Past trips")) {
+            val last = s.trips.firstOrNull()
+            if (last == null) Text(t("Még nincs. A Lista „Vásárlás kész” gombja ide menti a kosárba tett tételeket.", "Nothing yet. “Finish trip” on the list saves the items in your basket here."))
+            else {
+                Text(last.lines.mapNotNull { parseLine(it) }.joinToString(", ") { it.display() }, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                FilledTonalButton(onClick = { pastTrips = true }, Modifier.fillMaxWidth().height(56.dp)) { Text(t("Megnyitás és újra a listára", "Open and add again")) }
+            }
         }
         Tile(t("Ételek a családnak", "Family meals")) {
             if (s.chosen.isNotEmpty()) Text(t("Kijelölve: ", "Picked: ") + s.chosen.joinToString { shown(it) })
@@ -34,7 +44,7 @@ internal fun HomeScreen(store: Store, toMeals: () -> Unit, toList: () -> Unit, t
                 Text(t("Mintaadatok: lista, heti ételek, itthoni alapanyagok és egy korábbi vásárlás. A saját tételeid megmaradnak.", "Sample data: a list, this week's meals, pantry items and a past trip. Your own items stay."))
                 OutlinedButton(onClick = { store.update { loadDemo(it, System.currentTimeMillis()) } }, Modifier.fillMaxWidth().height(56.dp)) { Text(t("Minta betöltése", "Load sample")) }
             } else {
-                Text(t("A minta be van töltve. Nézd meg az Ételek és a Lista fület; a korábbi vásárlás a Lista ⋮ menüjében van.", "The sample is loaded. See the Meals and List tabs; the past trip is in the List ⋮ menu."))
+                Text(t("A minta be van töltve. Nézd meg az Ételek és a Lista fület; a korábbi vásárlás itt, a Kezdőlapon is megvan.", "The sample is loaded. See the Meals and List tabs; the past trip is here on Home too."))
                 OutlinedButton(onClick = { store.update(::removeDemo) }, Modifier.fillMaxWidth().height(56.dp)) { Text(t("Minta törlése", "Remove sample")) }
             }
         }
@@ -45,6 +55,7 @@ internal fun HomeScreen(store: Store, toMeals: () -> Unit, toList: () -> Unit, t
         }
     }
     if (pantry) PantrySheet(store, toList) { pantry = false }
+    if (pastTrips) TripsDialog(store) { pastTrips = false }
 }
 
 @Composable
