@@ -516,6 +516,10 @@ class SyncTest {
         unitChoices().forEach { assertEquals(it, parseLine(withUnit(flour, it).display())!!.unit) }
     }
 
+    @Test fun aiAnswerIsReadWithoutMarkup() {
+        assertEquals(listOf("Polcok", "tej: hűtő", "1,5 l víz"), spokenLines("## Polcok\n- **tej**: hűtő\n---\n\n* 1,5 l víz").map { it.replace(" :", ":") })
+    }
+
     @Test fun veganNutFreeAndPorkFree() {
         listOf("Csirkemell", "Tej", "Tojás", "Méz", "Zselatin").forEach { assertTrue(it, !Diet.VEGAN.accepts(it)) }
         listOf("Tofu", "Növényi kolbász", "Tojáspótló", "Rizs").forEach { assertTrue(it, Diet.VEGAN.accepts(it)) }

@@ -142,7 +142,7 @@ Tap **🎤** and say everything at once: “two kilos potatoes milk and ten eggs
 
 **Several lists:** pick one on Home (**My lists**) or at the top of the List tab. **Manage lists** (or List ⋮ → My lists): new list, save the current one under a new name, **add** another list’s items or **replace** the current one, delete. On the shared family list the others see list names and contents (an empty list appears once it has an item). Every family phone needs version 7.7 or later, otherwise the older app mixes the lists.
 
-**✨ AI** (List tab): where things usually are, which kind to buy, substitutes. It needs your own Claude or ChatGPT key; it does not know a particular shop’s layout, so check its answers.
+**✨ AI** (List tab): where things usually are, which kind to buy, substitutes. It needs your own Claude or ChatGPT key; it does not know a particular shop’s layout, so check its answers. The answer is also read aloud; the button stops or replays it.
 
 **Brand and type:** two separate fields under the pencil, e.g. brand “Szentkirályi”, type/size “still, 1.5 l”.
 

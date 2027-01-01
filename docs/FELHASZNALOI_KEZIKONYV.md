@@ -152,7 +152,7 @@ A recept a saját receptjei között jelenik meg, és a **saját** bevásárlól
 
 **Több lista:** a Kezdőlap **Listáim** kártyáján és a Lista fül tetején választasz. **Listák kezelése** (vagy Lista ⋮ → Listáim): új lista, a mostani mentése új néven, másik lista tételeinek **hozzáadása** vagy a mostani **lecserélése**, törlés. A közös családi listán a listák neve és tartalma a többieknél is megjelenik (üres lista akkor, amikor tétel kerül rá). A család minden telefonján legyen legalább 7.7-es verzió, különben a régebbi app egybemossa a listákat.
 
-**✨ AI** (Lista fül): mi hol szokott lenni, milyen típust vegyél, mivel helyettesíthető. A saját Claude- vagy ChatGPT-kulcsod kell hozzá; egy konkrét bolt elrendezését nem ismeri, a válaszát ellenőrizd.
+**✨ AI** (Lista fül): mi hol szokott lenni, milyen típust vegyél, mivel helyettesíthető. A saját Claude- vagy ChatGPT-kulcsod kell hozzá; egy konkrét bolt elrendezését nem ismeri, a válaszát ellenőrizd. A választ az app fel is olvassa; a gombbal leállítható vagy újra elindítható.
 
 **Márka és típus:** a ceruzánál két külön mező, pl. márka „Szentkirályi”, típus/kiszerelés „szénsavmentes, 1,5 l”.
 

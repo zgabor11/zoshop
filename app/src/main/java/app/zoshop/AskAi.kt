@@ -29,7 +29,7 @@ fun askPrompt(s: State, question: String): String {
     val items = s.listItems.filter { !it.done }.joinToString("\n") { "- ${it.display()}" }
     val diets = s.family.diets.joinToString { shown(it.label) }
     return listOf(
-        t("Bevásárlás közben segítesz. Válaszolj magyarul, röviden és tagoltan. Egy konkrét bolt elrendezését nem ismered: ha helyet kérdeznek, a szokásos polcsort mondd, és jelezd, hogy boltonként eltérhet.", "You help during shopping. Answer briefly and clearly in English. You do not know any particular shop's layout: if asked where something is, name the usual aisle and say it varies by shop."),
+        t("Bevásárlás közben segítesz. Válaszolj magyarul, röviden és tagoltan. Egy konkrét bolt elrendezését nem ismered: ha helyet kérdeznek, a szokásos polcsort mondd, és jelezd, hogy boltonként eltérhet. A választ felolvassák: sima mondatokat írj, jelölések nélkül.", "You help during shopping. Answer briefly and clearly in English. You do not know any particular shop's layout: if asked where something is, name the usual aisle and say it varies by shop. The answer is read aloud: write plain sentences without markup."),
         if (diets.isEmpty()) "" else t("Étrend: $diets.", "Diet: $diets."),
         if (items.isEmpty()) "" else t("A listám:", "My list:") + "\n" + items,
         t("Kérdés: ", "Question: ") + question,
@@ -47,6 +47,7 @@ internal fun AskDialog(store: Store, close: () -> Unit) {
     var answer by rememberSaveable { mutableStateOf("") }
     var error by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
+    var fresh by remember { mutableIntStateOf(0) }
     fun ask() {
         focus.clearFocus()
         val key = keys.get(provider)
@@ -55,9 +56,11 @@ internal fun AskDialog(store: Store, close: () -> Unit) {
         val model = keys.model(provider)
         busy = true
         error = ""
+        answer = ""
         scope.launch {
             try {
                 answer = withContext(Dispatchers.IO) { askAi(provider, key, model, prompt) }
+                fresh++
             } catch (e: AiError) {
                 error = e.message.orEmpty()
             } catch (e: org.json.JSONException) {
@@ -75,7 +78,10 @@ internal fun AskDialog(store: Store, close: () -> Unit) {
                 OutlinedTextField(question, { question = it.take(500) }, Modifier.fillMaxWidth(), label = { Text(t("A kérdésed", "Your question")) })
                 if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
                 if (error.isNotEmpty()) Text(error, color = MaterialTheme.colorScheme.error)
-                if (answer.isNotEmpty()) SelectionContainer { Text(answer) }
+                if (answer.isNotEmpty()) {
+                    SpeakButton(t("🔊 Válasz felolvasása", "🔊 Read the answer aloud"), fresh) { spokenLines(answer) }
+                    SelectionContainer { Text(answer) }
+                }
                 Text(
                     if (keys.has(provider)) t("A(z) ${provider.label} a nyitott tételeket, az étrendet és a kérdést kapja meg; a saját kulcsod számlájára megy.", "${provider.label} receives the open items, diet and your question; billed to your own key.")
                     else t("Nincs ${provider.label} kulcs (Beállítások → AI tervező). Addig a kérdést elküldheted egy AI appnak.", "No ${provider.label} key (Settings → AI planner). Meanwhile you can send the question to an AI app."),

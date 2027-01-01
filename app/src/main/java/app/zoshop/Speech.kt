@@ -32,7 +32,17 @@ fun speechLines(items: List<Item>): List<String> {
 
 /** A telefon saját felolvasójával; hálózat és külön engedély nem kell. */
 @Composable
-fun ReadAloudButton(items: List<Item>) {
+fun ReadAloudButton(items: List<Item>) = SpeakButton(t("🔊 Lista felolvasása", "🔊 Read the list aloud")) { speechLines(items) }
+
+/** Az AI válasza felolvasáshoz: jelölések nélkül, a felolvasó hosszkorlátja alatti darabokban. */
+fun spokenLines(text: String): List<String> = text.lines()
+    .map { it.replace(Regex("[*#`_|>]+"), " ").replace(Regex("^\\s*[-•]\\s+"), "").replace(Regex("\\s+"), " ").trim() }
+    .filter { line -> line.any { it.isLetterOrDigit() } }
+    .flatMap { it.chunked(3000) }
+
+/** Az auto változásakor magától elindul; a gombbal leállítható és újraindítható. */
+@Composable
+fun SpeakButton(label: String, auto: Int = 0, text: () -> List<String>) {
     val context = LocalContext.current
     var engine by remember { mutableStateOf<TextToSpeech?>(null) }
     var speaking by remember { mutableStateOf(false) }
@@ -44,7 +54,8 @@ fun ReadAloudButton(items: List<Item>) {
         speaking = false
     }
     fun start() {
-        val lines = speechLines(items)
+        val lines = text()
+        if (lines.isEmpty()) return
         speaking = true
         engine = TextToSpeech(context.applicationContext) { status ->
             val tts = engine
@@ -65,9 +76,10 @@ fun ReadAloudButton(items: List<Item>) {
             }
         }
     }
+    LaunchedEffect(auto) { if (auto > 0) { stop(); start() } }
     Button(
         onClick = { if (speaking) stop() else start() },
         Modifier.fillMaxWidth().height(56.dp),
         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary, contentColor = MaterialTheme.colorScheme.onSecondary),
-    ) { Text(if (speaking) t("⏹ Felolvasás leállítása", "⏹ Stop reading") else t("🔊 Lista felolvasása", "🔊 Read the list aloud")) }
+    ) { Text(if (speaking) t("⏹ Felolvasás leállítása", "⏹ Stop reading") else label) }
 }
