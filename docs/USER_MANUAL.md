@@ -142,6 +142,10 @@ Tap **🎤** and say everything at once: “two kilos potatoes milk and ten eggs
 
 **Several lists:** pick one on Home (**My lists**) or at the top of the List tab. **Manage lists** (or List ⋮ → My lists): new list, save the current one under a new name, **add** another list’s items or **replace** the current one, delete. On the shared family list the others see list names and contents (an empty list appears once it has an item). Every family phone needs version 7.7 or later, otherwise the older app mixes the lists.
 
+**Manage lists** shows the current list on top. Tap another one: **Switch to it** (nothing changes), **Add into** (nothing is deleted), **Replace** (says what is deleted and asks for a second tap) or delete. Below: **+ Empty list**, **Copy**.
+
+![My lists](images/en/lists.png)
+
 **✨ AI** (List tab): where things usually are, which kind to buy, substitutes. It needs your own Claude or ChatGPT key; it does not know a particular shop’s layout, so check its answers. The answer is also read aloud; the button stops or replays it.
 
 **Buttons on the list:** the **basket** button on the left (a tick for items already in it: back to the list), **✕** deletes (with undo), pencil edits; the editor’s **✕** closes without changes. **🗑 Empty the list** deletes every item of the selected list after asking.

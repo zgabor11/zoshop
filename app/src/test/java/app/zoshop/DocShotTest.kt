@@ -68,6 +68,10 @@ class DocShotTest {
     private fun home(en: Boolean) { show(en, 0); shot(en, "home") }
     private fun list(en: Boolean) { show(en, 2); shot(en, "list") }
     private fun edit(en: Boolean) { show(en, 2); rule.onNodeWithContentDescription(if (en) "Edit Milk" else "Tej módosítása").performClick(); shot(en, "edit") }
+    private fun lists(en: Boolean) {
+        show(en, 0) { s -> s.update { copyList(it, if (en) "Weekend" else "Hétvége") }; s.update { copyList(it, if (en) "Party" else "Buli") } }
+        tap(if (en) "Manage lists" else "Listák kezelése"); shot(en, "lists")
+    }
     private fun meals(en: Boolean) { show(en, 1); shot(en, "meals") }
     private fun details(en: Boolean) { show(en, 1); tap(if (en) "Details" else "Részletek"); shot(en, "details") }
     private fun pantry(en: Boolean) { show(en, 1); tap(if (en) "What can I cook from what I have?" else "Mit főzzek abból, ami itthon van?"); shot(en, "pantry") }
@@ -165,6 +169,8 @@ class DocShotTest {
     }
     @Test fun huQr() = qr(false)
     @Test fun enQr() = qr(true)
+    @Test fun huLists() = lists(false)
+    @Test fun enLists() = lists(true)
     @Test fun huHome() = home(false)
     @Test fun huList() = list(false)
     @Test fun huEdit() = edit(false)
