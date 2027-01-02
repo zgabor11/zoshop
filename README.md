@@ -118,6 +118,7 @@ The app offers later versions itself; the first time, allow ZoShop to install ap
 
 ### What changed
 
+- **8.0** – A note can be added to an item (e.g. only if on offer). While the app is open, a 🔔 card on the Shop tab shows what the family has just added, with the name if set. Code reorganised into packages, automatic checks on GitHub, architecture diagrams.
 - **7.9** – Saved lists are templates: shopping never changes them, you copy from them into the shopping list. Empty lists reach the family too; lists can be renamed, copied and emptied, and past trips can be named, dated and deleted. Update every family phone: an older version can still consume a saved list.
   Separate Shop and My lists tabs, compact rows, usual units, a home screen that shows the next step with a dictation button, clearer selected settings, more detailed help, a sturdier updater with a browser fallback.
 - **7.8** – Lists received before updating to 7.7 are sorted back into their own lists. No more sideways scrolling: lists, suggestions and units wrap onto new lines.
@@ -262,6 +263,7 @@ A későbbi verziókat az app maga ajánlja fel; először engedélyezni kell, h
 
 ### Változások
 
+- **8.0** – A tételhez megjegyzés írható (pl. csak ha akciós). Nyitott appnál a Bevásárlás fülön 🔔 kártya mutatja, mit írt fel most a család, névvel, ha meg van adva. A kód csomagokra bontva, automatikus ellenőrzés a GitHubon, architektúra-ábrák.
 - **7.9** – A mentett listák sablonok: a vásárlás nem módosítja őket, belőlük a Bevásárlólistára másolsz. Az üres listák neve is megjelenik a család telefonjain; a listák átnevezhetők, másolhatók, kiüríthetők, a korábbi vásárlások elnevezhetők, dátumozhatók, törölhetők. A család minden telefonját frissítsd: a régebbi verzió még fogyaszthat a mentett listából.
   Külön Bevásárlás és Listáim fül, kompakt sorok, szokásos mértékegységek, a következő teendőt mutató kezdőlap diktáló gombbal, jobban látható kiválasztás a beállításokban, részletesebb súgó, megbízhatóbb frissítés böngészős tartalékkal.
 - **7.8** – A 7.7-re frissítés előtt megkapott tételek visszakerülnek a saját listájukra. Nem kell oldalra csúsztatni: a listák, javaslatok és egységek több sorba tördelődnek.

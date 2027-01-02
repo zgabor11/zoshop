@@ -1,4 +1,4 @@
-# ZoShop – felhasználói kézikönyv (7.9)
+# ZoShop – felhasználói kézikönyv (8.0)
 
 [English](USER_MANUAL.md) · [Magyar](FELHASZNALOI_KEZIKONYV.md)
 
@@ -93,7 +93,7 @@ Amíg a Bevásárlás fül nyitva van, a kijelző nem kapcsol le.
 <tr><td align="center"><img src="images/hu/bought.png" width="190" alt="Ki vette meg"><br><sub>Ki vette meg</sub></td><td align="center"><img src="images/hu/trips.png" width="190" alt="Korábbi vásárlások"><br><sub>Korábbi vásárlások</sub></td><td align="center"><img src="images/hu/dark-list.png" width="190" alt="Sötét lista"><br><sub>Sötét lista</sub></td></tr>
 </table>
 
-**Megjegyzés a tételhez.** A mennyiség (✎) szerkesztőjében rövid megjegyzést írhatsz, például „csak ha akciós”. A sorban 📝 jellel látszik, és a közös listával a család is megkapja. Ehhez minden telefonon a legújabb verzió kell; a régebbi eldobja a megjegyzést, ha módosítja a tételt.
+**Megjegyzés a tételhez.** A mennyiség (✎) szerkesztőjében rövid megjegyzést írhatsz, például „csak ha akciós”. A sorban 📝 jellel látszik, és a közös listával a család is megkapja. Ehhez minden telefonon 8.0 kell; a régebbi eldobja a megjegyzést, ha módosítja a tételt.
 
 **Új a listán.** Ha vásárlás közben egy családtag felír valamit, a Bevásárlás fül tetején egy 🔔 kártya mutatja (a nevével, ha a telefonján meg van adva), amíg az OK-ra nem koppintasz. Nyitott appnál működik; háttérértesítés nincs.
 

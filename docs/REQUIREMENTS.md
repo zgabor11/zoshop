@@ -1,4 +1,4 @@
-# ZoShop – követelmények · requirements (7.9)
+# ZoShop – követelmények · requirements (8.0)
 
 [Magyar](#magyar) · [English](#english)
 
@@ -64,6 +64,7 @@ Planning a family's (adults and children) weekly meals and shopping on one or mo
 - F22. The home screen shows the next step (load the weekly list, start, continue), with one-tap and dictated additions.
 - F23. Separate Shop and My lists tabs; in-app help by topic.
 - Saved lists (7.9): named lists are templates that shopping never changes; their items are copied to the Shopping list without doubling; they can be renamed, copied, emptied and deleted; past trips can be named, dated and deleted.
+- Item notes and new-item notice (8.0): an item can carry a short note that is shared with it; while the app is open, items the family has just added to the Shopping list are shown on the Shop tab until acknowledged. No chat and no background notifications.
 
 ### Non-functional requirements
 - **Offline:** list and meals work without internet.
@@ -153,6 +154,7 @@ Család (felnőttek és gyerekek) heti étkezésének és bevásárlásának ter
 - F22. A kezdőlap a következő teendőt mutatja (heti lista betöltése, indulás, folytatás), egykoppintásos és diktált felvétellel.
 - F23. Külön Bevásárlás és Listáim fül; témakörös súgó az appban.
 - Mentett listák (7.9): a névvel ellátott listák sablonok, a vásárlás nem módosítja őket; tételeik duplázás nélkül másolhatók a Bevásárlólistára; átnevezhetők, másolhatók, kiüríthetők, törölhetők; a korábbi vásárlások elnevezhetők, dátumozhatók, törölhetők.
+- Megjegyzés és új tétel jelzése (8.0): a tételhez rövid megjegyzés írható, amely vele együtt szinkronizálódik; nyitott appnál a család által most felírt tételek a Bevásárlás fülön látszanak a nyugtázásig. Csevegés és háttérértesítés nincs.
 
 ### Nem funkcionális követelmények
 - **Offline:** a lista és az ételek internet nélkül működnek.
