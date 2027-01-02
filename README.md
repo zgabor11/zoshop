@@ -62,6 +62,7 @@ ZoShop keeps in one place what a family works out every week: what to cook, what
 - Free typing (“2x milk, 500g minced meat and bread”) or dictation
 - Tags for who asked: Dad, Mum, Kids
 - Tap to tick, swipe left to delete, with undo
+- A short note on an item, e.g. “only if on offer”
 - Estimated price and calories per item, estimated total
 - Your own brand and a small photo per product, with a default icon otherwise
 - Metric or US units; forints, euros, dollars or pounds
@@ -77,6 +78,7 @@ ZoShop keeps in one place what a family works out every week: what to cook, what
 
 **Family**
 - Live shared list (optional): updates by itself and shows who bought what
+- While the app is open, a 🔔 card shows what the family has just added
 - Send the list as a message and merge it on the other phone
 - Back up to a file and restore
 - Home-screen widget
@@ -207,6 +209,7 @@ A ZoShop egy helyen kezeli azt, amit a család hetente átgondol: mit főzzünk,
 - Beírás szabadon („2x tej, 500g darált hús és kenyér”) vagy diktálással
 - Jelölés, hogy ki kérte: Apa, Anya, Gyerek
 - Koppintásra pipa, balra húzásra törlés, visszavonással
+- Rövid megjegyzés a tételhez, pl. „csak ha akciós”
 - Becsült ár és kalória tételenként, becsült végösszeg
 - Termékenként saját márka és kis fotó, fotó híján alapikon
 - Metrikus vagy angolszász mértékegység; forint, euró, dollár vagy font
@@ -222,6 +225,7 @@ A ZoShop egy helyen kezeli azt, amit a család hetente átgondol: mit főzzünk,
 
 **Család**
 - Élő közös lista (választható): magától frissül, és látszik, ki mit vett meg
+- Nyitott appnál 🔔 kártya mutatja, mit írt fel most a család
 - Lista elküldése üzenetben, összefésülés a másik telefonon
 - Mentés fájlba és visszaállítás
 - Kezdőképernyős widget

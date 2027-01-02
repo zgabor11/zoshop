@@ -97,6 +97,8 @@ The screen stays on while the Shop tab is open.
 
 **New on the list.** If a family member adds something while you shop, a 🔔 card at the top of the Shop tab shows it, with their name if set on their phone, until you tap OK. It works while the app is open; there are no background notifications.
 
+<p><img src="images/en/from-family.png" width="260" alt="New from the family"></p>
+
 ## 5. Typing and dictation
 
 | You type | You get |

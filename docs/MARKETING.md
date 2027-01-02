@@ -38,6 +38,13 @@ With your family’s own free Firebase project the list updates by itself and sh
 <tr><td align="center"><img src="images/en/qr.png" width="230" alt="Invite with QR"><br><sub>Invite with QR</sub></td><td align="center"><img src="images/en/join.png" width="230" alt="Join"><br><sub>Join</sub></td><td align="center"><img src="images/en/bought.png" width="230" alt="Who bought it"><br><sub>Who bought it</sub></td></tr>
 </table>
 
+### Nothing gets forgotten
+Someone at home adds tomatoes while you are in the shop: with the app open, a 🔔 card tells you, and the note says which ones to get.
+
+<table>
+<tr><td align="center"><img src="images/en/from-family.png" width="230" alt="New from the family"><br><sub>New from the family, with a note</sub></td></tr>
+</table>
+
 ### What shall we cook?
 51 meals with instructions, calories and estimated price, scaled to your family, adapted to your diet, or picked from what you already have.
 
@@ -88,6 +95,13 @@ A család saját, ingyenes Firebase projektjével a lista magától frissül, é
 
 <table>
 <tr><td align="center"><img src="images/hu/qr.png" width="230" alt="Meghívás QR-kóddal"><br><sub>Meghívás QR-kóddal</sub></td><td align="center"><img src="images/hu/join.png" width="230" alt="Csatlakozás"><br><sub>Csatlakozás</sub></td><td align="center"><img src="images/hu/bought.png" width="230" alt="Ki vette meg"><br><sub>Ki vette meg</sub></td></tr>
+</table>
+
+### Semmi nem marad ki
+Otthon valaki felírja a paradicsomot, amíg te a boltban vagy: nyitott appnál 🔔 kártya szól, a megjegyzés pedig megmondja, milyet vegyél.
+
+<table>
+<tr><td align="center"><img src="images/hu/from-family.png" width="230" alt="Új a családtól"><br><sub>Új a családtól, megjegyzéssel</sub></td></tr>
 </table>
 
 ### Mit főzzünk?

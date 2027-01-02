@@ -97,6 +97,8 @@ Amíg a Bevásárlás fül nyitva van, a kijelző nem kapcsol le.
 
 **Új a listán.** Ha vásárlás közben egy családtag felír valamit, a Bevásárlás fül tetején egy 🔔 kártya mutatja (a nevével, ha a telefonján meg van adva), amíg az OK-ra nem koppintasz. Nyitott appnál működik; háttérértesítés nincs.
 
+<p><img src="images/hu/from-family.png" width="260" alt="Új a családtól"></p>
+
 ## 5. Beírás és diktálás
 
 | Ezt írod | Ez lesz |

@@ -1,5 +1,7 @@
 package app.zoshop
 
+import app.zoshop.sync.Change
+import app.zoshop.model.guessSection
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
@@ -95,6 +97,13 @@ class DocShotTest {
     private fun helpLists(en: Boolean) { show(en, 3); rule.onNodeWithText(if (en) "Help" else "Súgó").performScrollTo().performClick()
         rule.onNodeWithText(if (en) "▸ My lists (saved lists)" else "▸ Listáim (mentett listák)").performScrollTo().performClick()
         rule.onNodeWithText(if (en) "▾ My lists (saved lists)" else "▾ Listáim (mentett listák)").performScrollTo(); shot(en, "help-lists") }
+    private fun fromFamily(en: Boolean) {
+        show(en, 2) { s ->
+            val theirs = Item("Paradicsom", 1.0, "kg", guessSection("Paradicsom"), uid = "tole", updated = Long.MAX_VALUE, by = "Anya", note = if (en) "ripe ones" else "az érettebbből")
+            s.receive(listOf(Change("tole", theirs.updated, theirs)))
+        }
+        shot(en, "from-family")
+    }
     private fun list(en: Boolean) { show(en, 2); shot(en, "list") }
     private fun edit(en: Boolean) { show(en, 2)
         val pencil = if (en) "Edit Milk" else "Tej módosítása"
@@ -205,6 +214,8 @@ class DocShotTest {
     }
     @Test fun huQr() = qr(false)
     @Test fun enQr() = qr(true)
+    @Test fun huFromFamily() = fromFamily(false)
+    @Test fun enFromFamily() = fromFamily(true)
     @Test fun huHomeEmpty() = homeEmpty(false)
     @Test fun enHomeEmpty() = homeEmpty(true)
     @Test fun huHomeShopping() = homeShopping(false)
