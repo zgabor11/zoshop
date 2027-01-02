@@ -93,6 +93,10 @@ The screen stays on while the Shop tab is open.
 <tr><td align="center"><img src="images/en/bought.png" width="190" alt="Who bought it"><br><sub>Who bought it</sub></td><td align="center"><img src="images/en/trips.png" width="190" alt="Past trips"><br><sub>Past trips</sub></td><td align="center"><img src="images/en/dark-list.png" width="190" alt="Dark list"><br><sub>Dark list</sub></td></tr>
 </table>
 
+**Note on an item.** In the quantity (✎) editor you can add a short note, such as “only if on offer”. It shows as 📝 in the row and reaches your family with the shared list. Phones need the newest version; an older one drops the note when it changes that item.
+
+**New on the list.** If a family member adds something while you shop, a 🔔 card at the top of the Shop tab shows it, with their name if set on their phone, until you tap OK. It works while the app is open; there are no background notifications.
+
 ## 5. Typing and dictation
 
 | You type | You get |

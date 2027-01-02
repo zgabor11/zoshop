@@ -1,5 +1,6 @@
 package app.zoshop
 
+import app.zoshop.sync.Change
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -156,6 +157,20 @@ class ScreenshotTest {
         assertEquals(listOf("Tej", "Alma", "Vaj"), s.state.items.map { it.name })
         assertEquals(3, s.state.items.map { it.id }.toSet().size)
         assertTrue(s.state.deleted.isEmpty())
+    }
+
+    @Test fun newFromFamilyIsShownUntilSeen() {
+        val s = store()
+        s.add(parseList("2x tej\nalma"))
+        val theirs = s.state.items.first().copy(name = "Kenyér", uid = "tole", updated = Long.MAX_VALUE, by = "Anya", note = "a barnából")
+        s.receive(listOf(Change("tole", theirs.updated, theirs)))
+        assertEquals(setOf("tole"), s.incoming)
+        show(s, 2)
+        rule.onNodeWithText("Anya: Kenyér").assertExists()
+        rule.onNodeWithText("📝 a barnából", useUnmergedTree = true).assertExists()
+        shot("uj-tetel")
+        rule.onNodeWithText("OK").performClick()
+        rule.onNodeWithText("Anya: Kenyér").assertDoesNotExist()
     }
 
     @Test fun home() {

@@ -108,6 +108,7 @@ internal fun ListScreen(store: Store, undoable: (String, () -> Unit) -> Unit) {
             FilledTonalButton(onClick = { asking = true }) { Text("✨ AI") }
         }
         if (asking) AskDialog(store) { asking = false }
+        if (!template) NewFromFamily(store)
         if (template) Text(t("Mentett lista: a vásárlás nem módosítja.", "Saved list: shopping never changes it."), Modifier.padding(horizontal = 16.dp), style = MaterialTheme.typography.bodySmall)
         if (items.isNotEmpty() && !template) {
             Column(Modifier.padding(horizontal = 16.dp)) {
@@ -171,6 +172,27 @@ internal fun ListScreen(store: Store, undoable: (String, () -> Unit) -> Unit) {
         dismissButton = { TextButton(onClick = { clearing = false }) { Text(t("Mégse", "Cancel")) } },
     )
     items.firstOrNull { it.id == editing }?.let { item -> EditSheet(store, item, { remove(item) }) { editing = null } }
+}
+
+/** Vásárlás közben is látszik, ha valaki a családból most írt fel valamit; az OK-ig fent marad. */
+@Composable
+private fun NewFromFamily(store: Store) {
+    val new = store.state.items.filter { it.uid in store.incoming && it.list.isEmpty() && !it.done }
+    if (new.isEmpty()) return
+    val haptic = LocalHapticFeedback.current
+    LaunchedEffect(new.size) { haptic.performHapticFeedback(HapticFeedbackType.LongPress) }
+    Card(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp), colors = CardDefaults.cardColors(MaterialTheme.colorScheme.tertiaryContainer)) {
+        Row(Modifier.padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(t("🔔 Új a listán", "🔔 New on the list"), style = MaterialTheme.typography.titleSmall)
+                new.groupBy { it.by }.forEach { (who, items) ->
+                    val names = items.joinToString { shown(it.name) }
+                    Text(if (who.isEmpty()) names else "${shown(who)}: $names", style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
+                }
+            }
+            TextButton(onClick = { store.seenIncoming() }) { Text("OK") }
+        }
+    }
 }
 
 @Composable
@@ -242,6 +264,7 @@ private fun ItemRow(item: Item, product: Product?, diets: Set<Diet>, toggle: () 
         Column(Modifier.weight(1f).padding(vertical = 4.dp)) {
             Text(shown(item.name), style = style)
             if (item.done && item.by.isNotEmpty()) Text("✓ ${shown(item.by)} · ${clock(item.updated)}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+            if (item.note.isNotEmpty()) Text("📝 ${item.note}", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
             val wanted = listOf(product?.brand.orEmpty(), product?.type.orEmpty()).filter { it.isNotEmpty() }.joinToString(" · ")
             if (wanted.isNotEmpty()) Text(wanted, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.tertiary)
             // A sorban csak a mentes figyelmeztetés; a tesztgyőztes márka és a teljes tanács a szerkesztőben.

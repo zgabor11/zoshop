@@ -41,6 +41,7 @@ internal fun EditSheet(store: Store, item: Item, remove: () -> Unit, close: () -
     var line by remember(item.id) { mutableStateOf(listOf(item.shownQty, shown(item.name)).filter { it.isNotEmpty() }.joinToString(" ")) }
     var section by remember(item.id) { mutableStateOf(item.section) }
     var who by remember(item.id) { mutableStateOf(item.tag) }
+    var note by rememberSaveable(item.id) { mutableStateOf(item.note) }
     var brand by rememberSaveable(item.id) { mutableStateOf(store.state.product(item.name)?.brand.orEmpty()) }
     var type by rememberSaveable(item.id) { mutableStateOf(store.state.product(item.name)?.type.orEmpty()) }
     var photo by rememberSaveable(item.id) { mutableStateOf(store.state.product(item.name)?.photo.orEmpty()) }
@@ -74,6 +75,7 @@ internal fun EditSheet(store: Store, item: Item, remove: () -> Unit, close: () -
                     })
                 }
             }
+            OutlinedTextField(note, { note = it.take(80) }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(t("Megjegyzés (pl. csak ha akciós)", "Note (e.g. only if on offer)")) })
             OutlinedTextField(brand, { brand = it.take(60) }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(t("Márka (nem kötelező)", "Brand (optional)")) })
             OutlinedTextField(type, { type = it.take(60) }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(t("Típus / kiszerelés (pl. szénsavmentes, 1,5 l)", "Type / size (e.g. still, 1.5 l)")) })
             PhotoPicker(photo) { photo = it }
@@ -99,7 +101,7 @@ internal fun EditSheet(store: Store, item: Item, remove: () -> Unit, close: () -
                 onClick = {
                     parseLine(line)?.let { typed ->
                         val p = keepQuantity(item, typed)
-                        val changed = item.copy(name = p.name, qty = p.qty, unit = p.unit, section = section, tag = who)
+                        val changed = item.copy(name = p.name, qty = p.qty, unit = p.unit, section = section, tag = who, note = note.trim())
                         store.update { s -> s.copy(items = s.items.map { if (it.id == item.id) changed else it }).withProduct(changed.name, Product(brand.trim(), photo, type = type.trim())) }
                     }
                     close()

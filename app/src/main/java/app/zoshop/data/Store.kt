@@ -99,7 +99,7 @@ fun stamp(old: State, new: State, now: Long): State {
     val before = old.items.associateBy { it.uid }
     val items = new.items.map {
         when {
-            it.uid.isEmpty() -> it.copy(uid = UUID.randomUUID().toString().replace("-", "").take(16), updated = now)
+            it.uid.isEmpty() -> it.copy(uid = UUID.randomUUID().toString().replace("-", "").take(16), updated = now, by = it.by.ifEmpty { new.me.trim() })
             before[it.uid] != it -> it.copy(updated = now)
             else -> it
         }
@@ -118,12 +118,26 @@ fun stamp(old: State, new: State, now: Long): State {
     return new.copy(items = items, deleted = recent(new.deleted + gone, now), products = products, listMarks = marks)
 }
 
+/** A bevásárlólistára most érkezett tételek: ami eddig semmilyen formában nem volt rajta. */
+fun arrivals(old: State, new: State): Set<String> {
+    val known = old.items.map { it.uid }.toSet()
+    // Ha ketten vették fel ugyanazt, az azonosító cserélődik, de a tétel nem új.
+    val names = old.items.filter { it.list.isEmpty() && !it.done }.map { fold(it.name) }.toSet()
+    return new.items.filter { it.list.isEmpty() && !it.done && it.uid !in known && fold(it.name) !in names }.map { it.uid }.toSet()
+}
+
 /** Az egész állapot egy JSON fájl a telefonon; nincs szerver, nincs fiók. */
 class Store(context: Context) {
     private val file = File(context.filesDir, "kosar.json")
     var onSaved: () -> Unit = {}
     var state by mutableStateOf(load())
         private set
+
+    /** A családtól most érkezett, még nem nyugtázott tételek azonosítói. */
+    var incoming by mutableStateOf(emptySet<String>())
+        private set
+
+    fun seenIncoming() { incoming = emptySet() }
 
     init {
         // Egyszer: a korábban mindenre ráírt „1 db” helyett a termék szokásos egysége.
@@ -163,6 +177,7 @@ class Store(context: Context) {
     fun receive(changes: List<Change>, products: List<ProductChange> = emptyList(), lists: List<ListChange> = emptyList()) {
         val next = applyLists(applyProducts(applyRemote(state, changes, System.currentTimeMillis()), products), lists)
         if (next == state) return
+        incoming = incoming + arrivals(state, next)
         state = next
         save(state)
     }

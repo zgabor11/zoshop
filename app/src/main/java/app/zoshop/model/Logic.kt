@@ -27,10 +27,12 @@ data class Item(
     /** Telefonok között is azonosítja a tételt; az updated dönti el, melyik változat az újabb. */
     val uid: String = "",
     val updated: Long = 0,
-    /** Ki tette a kosárba; üres, amíg nincs kipipálva vagy nincs név megadva. */
+    /** Kipipált tételnél: ki tette a kosárba; addig: ki írta fel. Üres, ha nincs név megadva. */
     val by: String = "",
     /** Melyik bevásárlólistán van; üres az alaplista. */
     val list: String = "",
+    /** Rövid megjegyzés a vásárlónak, pl. „az érettebbből”. */
+    val note: String = "",
 ) {
     val qtyText: String
         get() = qty?.let {

@@ -24,12 +24,12 @@ private fun <T> JSONArray?.map(f: (JSONObject) -> T): List<T> = if (this == null
 private fun JSONArray?.strings(): List<String> = if (this == null) emptyList() else List(length()) { getString(it) }
 
 private fun item(i: Item) = JSONObject().put("id", i.id).put("name", i.name).put("qty", i.qty ?: JSONObject.NULL)
-    .put("unit", i.unit).put("section", i.section.name).put("tag", i.tag).put("done", i.done).put("uid", i.uid).put("updated", i.updated).put("by", i.by).put("list", i.list)
+    .put("unit", i.unit).put("section", i.section.name).put("tag", i.tag).put("done", i.done).put("uid", i.uid).put("updated", i.updated).put("by", i.by).put("list", i.list).put("note", i.note)
 
 private fun item(o: JSONObject) = Item(
     o.getString("name"), if (o.isNull("qty")) null else o.getDouble("qty"), o.optString("unit"),
     Section.valueOf(o.getString("section")), o.optString("tag"), o.optBoolean("done"), o.optLong("id"),
-    o.optString("uid").ifEmpty { java.util.UUID.randomUUID().toString() }, o.optLong("updated"), o.optString("by").take(20), o.optString("list").take(30),
+    o.optString("uid").ifEmpty { java.util.UUID.randomUUID().toString() }, o.optLong("updated"), o.optString("by").take(20), o.optString("list").take(30), o.optString("note").take(80),
 )
 
 fun itemJson(i: Item): JSONObject = item(i)
